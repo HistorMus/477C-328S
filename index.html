@@ -115,7 +115,7 @@ footer.gf{max-width:1400px;margin:40px auto 30px;padding:16px clamp(14px,3vw,32p
 <option value="">Cualquier estado</option><option value="pend">Pendiente en mi corporación</option><option value="disc">En discusión (solo esos)</option><option value="vot">Ya votado</option><option value="conc">Requiere conciliación</option>
 </select>
 <select id="fp" aria-label="Proposiciones">
-<option value="">Con o sin proposiciones</option><option value="con">Con alguna proposición</option><option value="sin">Sin ninguna proposición</option><option value="ph">Con proposición del Pacto (2.º debate)</option><option value="ph1">Con proposición del Pacto (1.º o 2.º debate)</option><option value="phal">Bancada PH: con alerta (numeración o documento)</option><option value="pl">Con proposición en plenaria</option><option value="ch">Cambió en la ponencia</option><option value="gr">Con grieta de la coalición (1.er debate)</option>
+<option value="">Con o sin proposiciones</option><option value="con">Con alguna proposición</option><option value="sin">Sin ninguna proposición</option><option value="ph">Con proposición del Pacto (2.º debate)</option><option value="ph1">Con proposición del Pacto (1.º o 2.º debate)</option><option value="phm">Pacto: modificativa o sustitutiva (2.º debate)</option><option value="phs">Pacto: supresiva (2.º debate)</option><option value="pha">Pacto: aditiva (2.º debate)</option><option value="phal">Bancada PH: con alerta (numeración o documento)</option><option value="pl">Con proposición en plenaria</option><option value="ch">Cambió en la ponencia</option><option value="gr">Con grieta de la coalición (1.er debate)</option>
 </select>
 <button type="button" class="fonly live-only" id="fonly" aria-pressed="false">Solo en discusión</button>
 <span class="who" id="who">Conectando…</span><span id="auth"></span>
@@ -601,6 +601,10 @@ function matches(a){
   const nb=bOf(a.n).length;
   if(fp==='ph'&&!(np+nb))return false;
   if(fp==='ph1'&&!(np+nb+(A1[a.n]||[]).filter(p=>(p.phb||[]).length).length))return false;
+  const phT=ts=>bOf(a.n).some(x=>ts.includes(x.tipo))||(PH[a.n]||[]).some(x=>ts.includes(x.tipo));
+  if(fp==='phm'&&!phT(['Modificativa','Sustitutiva']))return false;
+  if(fp==='phs'&&!phT(['Supresiva']))return false;
+  if(fp==='pha'&&!phT(['Aditiva']))return false;
   if(fp==='phal'&&!bOf(a.n).some(p=>p.nivel==='num'||p.nivel==='doc'))return false;
   if(fp==='pl'&&!nl)return false;
   if(fp==='ch'&&a.ch==='sin cambios')return false;
