@@ -154,6 +154,13 @@ main{max-width:1400px;margin:auto;padding:12px clamp(14px,3vw,32px) 170px}
 .row:hover{background:var(--card)}
 .bd.b2{background:color-mix(in srgb,#1F3A8A 14%,transparent);color:inherit;font-weight:600}
 .bd.b2v{background:color-mix(in srgb,var(--bad) 16%,transparent);color:inherit}
+.blqp h3{margin:18px 0 6px}
+.blql{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.blql li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.blql .arts{font-size:14px;color:var(--mut)}.blql .ba{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.blql .ba button{min-height:36px;padding:0 10px}
+.blqf label{display:block;font-weight:600;margin:10px 0 4px}.blqf input{width:100%;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.blqf .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .row.disc{background:color-mix(in srgb,var(--bad) 14%,transparent)}
 .fonly{font:inherit;font-size:14px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--bad);background:transparent;color:inherit;cursor:pointer;white-space:nowrap}
 .fonly[aria-pressed="true"]{background:var(--bad);color:#fff;font-weight:600}
@@ -220,6 +227,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <h2 style="margin:20px 0 10px;font-size:24px">Cómo usar el tablero</h2>
 <ol style="max-width:70ch">
 <li><b>Elija su corporación</b> con los botones «Cámara» o «Senado». Todo lo que registre queda a nombre de esa plenaria.</li>
+<li><b>Conformar bloques:</b> cada corporación tiene sus propios bloques. Con «Cámara» o «Senado» elegido, un operador pulsa «Conformar bloques» en la barra inferior, escribe el nombre y los artículos (2-6, 8, 16 a 19 excepto 17) y guarda. Puede editarlos, borrarlos y ordenarlos; todos los ven al instante en el filtro de bloques, en «Bloques de 2.º debate…» y en la etiqueta de cada artículo («Cámara: …», «Senado: …»).</li>
 <li><b>Bloques de segundo debate:</b> en la barra de filtros, «Todos los bloques de plenaria» deja ver un bloque (0 a 7 y cierre), según la cuadrícula de votación de la plenaria de Cámara. En la barra inferior, «Bloques de 2.º debate…» carga los artículos del bloque y su nombre, listos para marcar en discusión o registrar la votación. La etiqueta «Votación separada sugerida» sigue la marca V de la cuadrícula. La cuadrícula anota que conviene confirmar con la Secretaría si los artículos 89, 90, 97, 106, 107 y 109 también requieren mayoría absoluta.</li>
 <li><b>Reporte en vivo:</b> los operadores pueden escribir notas breves (quién interviene, qué anuncia la Presidencia, cómo va la votación) en el recuadro «Reporte en vivo», arriba. Se publican al instante para todos, con la hora; Ctrl+Enter también publica. «Última actualización» muestra la hora del último cambio hecho por cualquier operador.</li>
 <li><b>Si retiran un artículo de la discusión:</b> escriba su número en la barra inferior y pulse «Sacar de la discusión». Sale del recuadro «en discusión» sin tocar el resto del bloque y queda «Aplazado» (luego puede cambiarle el estado en su ficha).</li>
@@ -253,6 +261,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <button class="x" id="qopen">Abrir ficha</button>
 <button class="x" id="blkclr">Limpiar</button>
 <button class="x" id="qundo" disabled>Deshacer</button>
+<button class="x" id="qblq">Conformar bloques</button>
 <div class="qprev" id="qprev" aria-live="polite">Escriba números o rangos, o marque las casillas. Atajo: tecla «/» para escribir aquí.</div>
 </div></div>
 
@@ -354,6 +363,19 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 </div>
 <div class="acts"><button class="btn" id="bsave">Guardar</button><button class="btn sec2" id="bdel" hidden>Eliminar esta proposición</button></div><p class="msg" id="bmsg"></p>
 </div></div>
+<div class="dlg" id="blqdlg" hidden><div class="pan blqp" role="dialog" aria-modal="true" aria-labelledby="blqh">
+<button class="close" id="blqclose" aria-label="Cerrar">✕</button>
+<h2 id="blqh">Bloques de votación</h2>
+<p class="who" id="blqnote"></p>
+<ol class="blql" id="blql"></ol>
+<form id="blqf" class="blqf">
+<h3 id="blqfh">Nuevo bloque</h3>
+<label for="blqn">Nombre</label><input id="blqn" maxlength="120" placeholder="Ej.: Bloque A · Gasto público" autocomplete="off">
+<label for="blqa">Artículos (numeración de la ponencia)</label><input id="blqa" placeholder="2-6, 8, 16 a 19 excepto 17" autocomplete="off">
+<p class="who" id="blqprev"></p>
+<div class="acts"><button class="hot" type="submit" id="blqsave">Guardar bloque</button><button type="button" class="x" id="blqfromq">Usar los artículos de la barra inferior</button><button type="button" class="x" id="blqcancel" hidden>Cancelar edición</button></div>
+<p class="msg" id="blqmsg" role="status"></p>
+</form></div></div>
 <div id="opsdlg" hidden><div class="op" role="dialog" aria-modal="true" aria-labelledby="opsh">
 <h2 id="opsh">Operadores</h2>
 <p class="who">Las cuentas de Google de esta lista pueden registrar en la página. Cualquier persona puede verla sin cuenta.</p>
@@ -435,15 +457,26 @@ const ST={P:'Pendiente',D:'En discusión',Ap:'Aplazado',A:'Aprobado',M:'Aprobado
 const SC={P:'p',D:'d',Ap:'x',A:'a',M:'m',N:'n'};
 const CN={cam:'Cámara',sen:'Senado'};
 const B2D=[{"k": "0", "n": "Bloque 0 · Mayoría absoluta", "a": [2, 3, 6, 10, 27, 91, 92, 93, 94, 95, 102, 103, 104, 105, 108]}, {"k": "0s", "n": "Votación separada, artículo por artículo", "a": [7, 16, 17, 147]}, {"k": "1", "n": "Bloque 1 · Gasto público, activos del Estado y Rama Judicial", "a": [4, 5, 8, 9, 11, 12, 13, 14, 15, 18, 19, 20, 21, 25, 26, 28]}, {"k": "2", "n": "Bloque 2 · Seguridad social y salud", "a": [29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 112, 113]}, {"k": "3", "n": "Bloque 3 · IVA e impuestos al consumo", "a": [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 54, 55, 56, 57, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75]}, {"k": "4", "n": "Bloque 4 · Combustibles y energía", "a": [22, 23, 24, 51, 52, 53, 58, 76, 77]}, {"k": "5", "n": "Bloque 5 · Renta de personas naturales y empresas", "a": [59, 60, 61, 62, 63, 64, 65, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 98, 99, 100, 101]}, {"k": "6", "n": "Bloque 6 · Finanzas territoriales, regla fiscal y FONPET", "a": [89, 90, 96, 97, 106, 107, 109, 110, 111]}, {"k": "7", "n": "Bloque 7 · Contrabando, administración tributaria y alivios", "a": [114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158]}, {"k": "C", "n": "Cierre · Objeto, vigencia y derogatorias", "a": [1, 159, 160, 161]}];const B2V=new Set([7, 40, 45, 46, 47, 50, 64, 70, 76, 77]);const B2OF={};for(const b of B2D)for(const n of b.a)B2OF[n]=b;
-let REP=[],repAll=false,repSub=null,REPED=null;
+const CNS={cam:'Cámara',sen:'Senado'};
+function blocksOf(c){
+  const bi=c==='cam'?B2D.map(b=>({...b,custom:false})):[];
+  const cu=Object.entries(BLQ).filter(([,b])=>b&&b.corp===c&&Array.isArray(b.a)).map(([id,b])=>({k:'u:'+id,id,n:String(b.n||'Bloque'),a:b.a.map(Number),ord:+b.ord||0,custom:true})).sort((x,y)=>x.ord-y.ord||x.n.localeCompare(y.n));
+  return [...bi,...cu];
+}
+function blockOf(c,n){let r=null;for(const b of blocksOf(c))if(b.a.includes(n)){if(b.custom)return b;r=r||b}return r}
+function blkByKey(c,k){return blocksOf(c).find(b=>b.k===k)}
+function blkBadges(n){const o=[];
+  const c=blockOf('cam',n);
+  if(c){if(c.k==='0s')o.push(`<span class="bd b2v"><b>Votación separada, artículo por artículo</b> · no va en bloque: excluido del Bloque 0 en la plenaria de Cámara (16 dic.)</span>`);else o.push(`<span class="bd b2">Cámara: ${esc(c.custom?c.n:(c.k==='C'?'cierre':'bloque '+c.k))}</span>`)}
+  const s=blockOf('sen',n);if(s)o.push(`<span class="bd b2">Senado: ${esc(s.n)}</span>`);
+  return o.join('')}
+let REP=[],repAll=false,repSub=null,REPED=null,BLQ={},blqSub=null,blqSig='',BLQED=null;
 let BANC={},BDRV={},BOV={},BSYNC=0,AP2N={},bEdit=null,PV=null,ARTS=[],ELIM=[],TAGS={},A1={},PH={},EST={},PP={},LIVE={},LOG=[],db=null,user=null,me=null,canW=true,cur=null,corp='cam',tagF='',sel=new Set(),names={};
 try{corp=localStorage.getItem('rescate.corp')||'cam'}catch(e){}
 
 // ---------- load static data ----------
 Promise.all([Promise.resolve(EMB('d-art')),Promise.resolve(EMB('d-prop'))]).then(([a,p])=>{
   ARTS=a.arts;ELIM=a.elim;TAGS=a.tags;PV=a.pv||null;for(const x of ARTS)if(x.ap)AP2N[x.ap]=x.n;
-  $('#qpre2').insertAdjacentHTML('beforeend',B2D.filter(b=>b.k!=='0s').map(b=>`<option value="${b.k}">${esc(b.n)} (${b.a.length} arts.)</option>`).join(''));
-  $('#fb2').insertAdjacentHTML('beforeend',B2D.map(b=>`<option value="${b.k}">${esc(b.n)} (${b.a.length})</option>`).join(''));
   $('#qpre').insertAdjacentHTML('beforeend',[...new Set(ARTS.map(x=>x.pn?.bl).filter(Boolean))].sort().map(b=>`<option value="${esc(b)}">${esc(b)} (${ARTS.filter(x=>x.pn?.bl===b).length} arts.)</option>`).join(''));
   for(const x of p.a1){if(x.art)(A1[x.art]=A1[x.art]||[]).push(x)}
   A1.nuevo=p.a1.filter(x=>!x.art);
@@ -530,7 +563,7 @@ const who=id=>canW?(names[id]||'Alguien'):'Operador';
   db.collection('est').onSnapshot(s=>{const fc=!!s.metadata?.fromCache;if(!fc){clearTimeout(t);if(!canW)whoSet('En vivo')}for(const ch of s.docChanges()){if(ch.type==='removed')delete EST[ch.doc.id];else EST[ch.doc.id]=ch.doc.data()}refresh(s.docChanges().map(c=>+c.doc.id.split('-')[1]));kpis();updTime();if(cur)fillDetail(false);if(!$('#v-conc').hidden)renderConc();checkSeed(s);if(canW)nm(Object.values(EST).map(x=>x.by)).then(()=>{if(!$('#v-conc').hidden)renderConc()})},err);
   db.collection('pp').onSnapshot(s=>{for(const ch of s.docChanges()){if(ch.type==='removed')delete PP[ch.doc.id];else PP[ch.doc.id]={id:ch.doc.id,...ch.doc.data()}}patchRows(s.docChanges().map(c=>c.doc.data()?.art));kpis();updTime();if(cur)renderPP();if(!$('#v-conc').hidden)renderConc()},err);
   db.collection('live').onSnapshot(s=>{for(const d of s.docs)LIVE[d.id]=d.data();showLive();refresh(ARTS.map(a=>a.n));updTime()},err);
-  subRep();
+  subRep();subBlq();
   document.querySelector('.tabs [data-v=log]')?.addEventListener('click',subLog);
   AUTH.onAuthStateChanged(async u=>{
     isAdmin=false;canW=false;me=null;ME_EMAIL='';for(const k in names)delete names[k];
@@ -615,7 +648,7 @@ function conc(n){
 function matches(a){
   const q=$('#q').value.trim().toLowerCase(),ft=$('#ft').value,fe=$('#fe').value,fp=$('#fp').value;
   if(ft&&a.t!==ft)return false;
-  const fb2=$('#fb2').value;if(fb2&&B2OF[a.n]?.k!==fb2)return false;
+  const fb2=$('#fb2').value;if(fb2&&!blkByKey(corp,fb2)?.a.includes(a.n))return false;
   if(tagF&&!a.tags.includes(tagF))return false;
   const e=est(corp,a.n).s;
   if(fe==='pend'&&e!=='P')return false;
@@ -690,7 +723,7 @@ function xpHTML(a,k){
 function rowHTML(a){
   const c=est('cam',a.n),s=est('sen',a.n),k=conc(a.n);
   const inDisc=(LIVE[corp]?.arts||[]).includes(a.n);
-  const b=[...a.tags.map(t=>`<span class="bd t">${esc(TAGS[t])}</span>`),a.ch!=='sin cambios'?`<span class="bd ch">${a.ch==='nuevo'?'Nuevo en ponencia':'Modificado en ponencia'}</span>`:'',B2OF[a.n]?(B2OF[a.n].k==='0s'?`<span class="bd b2v"><b>Votación separada, artículo por artículo</b> · no va en bloque: excluido del Bloque 0 en la plenaria de Cámara (16 dic.)</span>`:`<span class="bd b2">Plenaria: ${esc(B2OF[a.n].k==='C'?'cierre':'bloque '+B2OF[a.n].k)}</span>`):'',B2V.has(a.n)&&B2OF[a.n]?.k!=='0s'?`<span class="bd b2v">Votación separada sugerida</span>`:'',a.pn?.bl?`<span class="bd">Bloque 1.er deb.: ${esc(a.pn.bl)}</span>`:''].join('');
+  const b=[...a.tags.map(t=>`<span class="bd t">${esc(TAGS[t])}</span>`),a.ch!=='sin cambios'?`<span class="bd ch">${a.ch==='nuevo'?'Nuevo en ponencia':'Modificado en ponencia'}</span>`:'',blkBadges(a.n),B2V.has(a.n)&&blockOf('cam',a.n)?.k!=='0s'?`<span class="bd b2v">Votación separada sugerida</span>`:'',a.pn?.bl?`<span class="bd">Bloque 1.er deb.: ${esc(a.pn.bl)}</span>`:''].join('');
   const sv=(x,cn)=>`<span class="s ${SC[x.s]}">${cn}: ${ST[x.s]}${x.mods?.length?` (${x.mods.length})`:''}${x.si!=null&&x.si!==''?` ${esc(x.si)}–${esc(x.no??'')}`:''}</span>`;
   const ok=OPENX.get(a.n);
   return `<div class="row${inDisc?' disc':''}" id="r-${a.n}"><input type="checkbox" aria-label="Seleccionar artículo ${a.n} para bloque" data-sel="${a.n}" ${sel.has(a.n)?'checked':''}><button class="num" data-open="${a.n}">${a.n}<small>${a.ap?'aprob. '+a.ap:'nuevo'}</small></button><div><button class="ttl" data-open="${a.n}">${esc(a.tema)}</button><div class="badges">${b}</div>${boxesHTML(a)}</div><div class="st">${sv(c,'Cám.')}${sv(s,'Sen.')}${k.k==='bad'?`<span class="cf">${esc(k.t.split(':')[0])}</span>`:''}</div>${ok?xpHTML(a,ok):''}</div>`;
@@ -699,6 +732,7 @@ let TX=null,txP=null;
 function loadTX(){if(!txP)txP=Promise.resolve().then(()=>EMB('d-tx')).then(d=>{TX=d;for(const n of OPENX.keys())patchRows([n])}).catch(()=>{txP=null});return txP}
 
 function render(){
+  blqUI();
   if(!ARTS.length)return;
   let h='',lt='',lc='';
   for(const a of ARTS){if(!matches(a))continue;if(a.tl!==lt){h+=`<div class="grp"><h2>${esc(a.tl)}</h2></div>`;lt=a.tl;lc=''}if(a.cap&&a.cap!==lc){h+=`<div class="grp"><h3>${esc(a.cap)}</h3></div>`;lc=a.cap}h+=rowHTML(a)}
@@ -783,6 +817,64 @@ function renderPP(){
   const l=ppOf(cur.n).sort((x,y)=>(x.ts||0)-(y.ts||0));
   $('#dpp').innerHTML=l.length?l.map(p=>`<div class="pl"><div class="h">${esc(CN[p.corp])} · ${esc(p.tipo)} · ${esc(p.au)} · ${esc(p.av||'aval sin dato')} · <b>${esc(p.es)}</b>${p.si!=null&&p.si!==''?` (Sí ${esc(p.si)} / No ${esc(p.no??'')})`:''} · ${hhmm(p.ts)}</div>${esc(p.tx)}${canW?` <button class="chip" data-pe="${esc(p.id)}">Actualizar resultado</button>`:''}</div>`).join(''):'<p class="who">Aún no hay proposiciones registradas en plenaria para este artículo.</p>';
 }
+// ---------- bloques conformados por los operadores ----------
+function subBlq(){if(blqSub||!db)return;blqSub=db.collection('bloques').onSnapshot(s=>{for(const ch of s.docChanges()){if(ch.type==='removed')delete BLQ[ch.doc.id];else BLQ[ch.doc.id]=ch.doc.data()}blqSig='';render()},()=>{})}
+function blqUI(){
+  const L=blocksOf(corp),sig=corp+'|'+L.map(b=>b.k+':'+b.n+':'+b.a.join('.')).join(';');if(sig===blqSig)return;blqSig=sig;
+  const fv=$('#fb2').value;
+  $('#fb2').innerHTML=`<option value="">Todos los bloques de plenaria (${CNS[corp]})</option>`+L.map(b=>`<option value="${esc(b.k)}">${esc(b.n)} (${b.a.length})</option>`).join('');
+  $('#fb2').value=L.some(b=>b.k===fv)?fv:'';
+  $('#qpre2').innerHTML=`<option value="">Bloques de 2.º debate (${CNS[corp]})…</option>`+L.filter(b=>b.k!=='0s').map(b=>`<option value="${esc(b.k)}">${esc(b.n)} (${b.a.length} arts.)</option>`).join('')+(L.length?'':'<option value="" disabled>Sin bloques: use «Conformar bloques»</option>');
+  if($('#blqdlg')&&!$('#blqdlg').hidden)renderBlq();
+}
+function blqPrev(){
+  const {arts,bad}=parseArts($('#blqa').value);
+  const others=blocksOf(corp).filter(b=>b.custom&&b.id!==BLQED);
+  const dup=arts.filter(n=>others.some(b=>b.a.includes(n)));
+  $('#blqprev').innerHTML=(arts.length?`<b>${arts.length} artículo${arts.length===1?'':'s'}:</b> ${esc(compact(arts))}`:'Escriba números o rangos, como en la barra inferior.')+(bad.length?` <span class="bad">· No reconocidos: ${esc(bad.join(', '))}</span>`:'')+(dup.length?` <span class="bad">· Ya están en otro bloque de ${CNS[corp]}: ${esc(compact(dup))}</span>`:'');
+  return arts;
+}
+function renderBlq(){
+  const L=blocksOf(corp),cu=L.filter(b=>b.custom);
+  $('#blqh').textContent='Bloques de votación · '+CNS[corp];
+  $('#blqnote').textContent=(corp==='cam'?'La cuadrícula de la plenaria de Cámara viene cargada y no se edita aquí; los bloques que conforme se suman a la lista y, si un artículo queda en los dos, manda el bloque conformado. ':'Conforme aquí los bloques que anuncie la Presidencia del Senado. ')+'Los bloques se ven al instante en el filtro «Todos los bloques de plenaria», en «Bloques de 2.º debate…» y en la etiqueta de cada artículo. Para la otra corporación, cierre y cambie el botón Cámara/Senado.';
+  $('#blql').innerHTML=L.length?L.map(b=>{const i=cu.indexOf(b);return `<li><div><b>${esc(b.n)}</b> <span class="who">(${b.a.length} arts.)${b.custom?'':' · cuadrícula'}</span><br><span class="arts">${esc(compact(b.a))}</span></div>${b.custom&&canW&&db?`<div class="ba"><button type="button" class="x" data-blqmv="${esc(b.id)}" data-d="-1" ${i===0?'disabled':''} aria-label="Subir">↑</button><button type="button" class="x" data-blqmv="${esc(b.id)}" data-d="1" ${i===cu.length-1?'disabled':''} aria-label="Bajar">↓</button><button type="button" class="x" data-blqed="${esc(b.id)}">Editar</button><button type="button" class="x" data-blqdel="${esc(b.id)}">Borrar</button></div>`:''}</li>`}).join(''):'<li class="who">Todavía no hay bloques para esta corporación.</li>';
+  $('#blqf').hidden=!(db&&canW);
+  blqPrev();
+}
+function blqReset(){BLQED=null;$('#blqn').value='';$('#blqa').value='';$('#blqfh').textContent='Nuevo bloque';$('#blqcancel').hidden=true;blqPrev()}
+function openBlq(){$('#blqdlg').hidden=false;$('#blqmsg').textContent='';renderBlq();($('#blqf').hidden?$('#blqclose'):$('#blqn')).focus()}
+$('#qblq').onclick=openBlq;
+$('#blqclose').onclick=()=>{$('#blqdlg').hidden=true};
+$('#blqdlg').addEventListener('click',e=>{if(e.target.id==='blqdlg')$('#blqdlg').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#blqdlg').hidden){$('#blqdlg').hidden=true}});
+$('#blqa').addEventListener('input',blqPrev);
+$('#blqfromq').onclick=()=>{$('#blqa').value=$('#qa').value;blqPrev()};
+$('#blqcancel').onclick=()=>{blqReset();$('#blqmsg').textContent=''};
+$('#blqf').addEventListener('submit',async e=>{e.preventDefault();if(!db||!canW)return;
+  const n=$('#blqn').value.trim(),arts=blqPrev();
+  if(!n){$('#blqmsg').textContent='Póngale un nombre al bloque.';$('#blqn').focus();return}
+  if(!arts.length){$('#blqmsg').textContent='Indique los artículos del bloque.';$('#blqa').focus();return}
+  const cu=blocksOf(corp).filter(b=>b.custom),body={corp,n:n.slice(0,120),a:arts,ts:Date.now(),by:me};
+  $('#blqsave').disabled=true;
+  try{
+    if(BLQED){const prev=BLQ[BLQED]||{};await db.doc('bloques/'+BLQED).set({...prev,...body,ord:prev.ord??0})}
+    else await db.collection('bloques').add({...body,ord:cu.length?Math.max(...cu.map(b=>b.ord))+1:1});
+    log(`${BLQED?'Bloque editado':'Bloque conformado'} en ${CNS[corp]}: ${n.slice(0,120)} · ${compact(arts)}`);
+    $('#blqmsg').textContent=BLQED?'Cambios guardados.':'Bloque guardado.';blqReset();
+  }catch(err){$('#blqmsg').textContent='No se pudo guardar ('+(err.code||err.message)+').'}
+  $('#blqsave').disabled=false;
+});
+$('#blql').addEventListener('click',async e=>{
+  const t=e.target,d=t.dataset||{};if(!db||!canW)return;
+  if(d.blqed){const b=BLQ[d.blqed];if(!b)return;BLQED=d.blqed;$('#blqn').value=b.n||'';$('#blqa').value=compact((b.a||[]).map(Number));$('#blqfh').textContent='Editar bloque';$('#blqcancel').hidden=false;$('#blqmsg').textContent='';blqPrev();$('#blqn').focus();return}
+  if(d.blqdel){const b=BLQ[d.blqdel];if(!b)return;
+    if(t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='¿Borrar? Pulse otra vez';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='Borrar'}},5000);return}
+    t.disabled=true;try{await db.doc('bloques/'+d.blqdel).delete();log(`Bloque borrado en ${CNS[b.corp]||''}: ${b.n}`);if(BLQED===d.blqdel)blqReset()}catch(err){$('#blqmsg').textContent='No se pudo borrar ('+(err.code||err.message)+').';t.disabled=false}return}
+  if(d.blqmv){const cu=blocksOf(corp).filter(b=>b.custom),i=cu.findIndex(b=>b.id===d.blqmv),j=i+(+d.d);if(i<0||j<0||j>=cu.length)return;
+    const A=cu[i],B=cu[j];t.disabled=true;
+    try{await db.doc('bloques/'+A.id).set({...BLQ[A.id],ord:j+1});await db.doc('bloques/'+B.id).set({...BLQ[B.id],ord:i+1});for(const [k,b] of cu.entries())if(k!==i&&k!==j&&b.ord!==k+1)await db.doc('bloques/'+b.id).set({...BLQ[b.id],ord:k+1})}catch(err){$('#blqmsg').textContent='No se pudo reordenar ('+(err.code||err.message)+').'}return}
+});
 // ---------- reportes en vivo y hora de actualización ----------
 function subRep(){if(repSub||!db)return;repSub=db.collection('reportes').orderBy('ts','desc').limit(60).onSnapshot(s=>{REP=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.ts||0)-(x.ts||0));if(canW)nm(REP.map(r=>r.by)).then(renderRep);renderRep();updTime()},()=>{})}
 function renderRep(){
@@ -919,7 +1011,7 @@ $('#qa').addEventListener('input',preview);
 $('#qa').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const a=preview();if(a.length===1&&e.shiftKey)openArt(a[0])}});
 $('#list').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(x){const n=+x.dataset.n,k=x.dataset.x;if(OPENX.get(n)===k)OPENX.delete(n);else{OPENX.set(n,k);if(['rad','ap1','cmp'].includes(k))loadTX()}patchRows([n]);document.querySelector(`#r-${n} [data-x="${CSS.escape(k)}"]`)?.focus();return}const o=e.target.closest('[data-open]');if(o)openArt(o.dataset.open)});
 $('#list').addEventListener('change',e=>{const n=+e.target.dataset.sel;if(!n)return;e.target.checked?sel.add(n):sel.delete(n);$('#qa').value=compact([...sel].sort((a,b)=>a-b));preview()});
-$('#qpre2').addEventListener('change',()=>{const b=B2D.find(x=>x.k===$('#qpre2').value);if(!b)return;$('#qa').value=compact(b.a);$('#blkname').value=b.n;$('#qpre2').value='';preview()});
+$('#qpre2').addEventListener('change',()=>{const b=blkByKey(corp,$('#qpre2').value);if(!b)return;$('#qa').value=compact(b.a);$('#blkname').value=b.n;$('#qpre2').value='';preview()});
 $('#qpre').addEventListener('change',()=>{const b=$('#qpre').value;if(!b)return;const ns=ARTS.filter(a=>a.pn?.bl===b).map(a=>a.n);$('#qa').value=compact(ns);if(!$('#blkname').value)$('#blkname').value=`Bloque como ${b} de 1.er debate`;$('#qpre').value='';preview()});
 $('#blkclr').onclick=()=>{$('#qa').value='';$('#blkname').value='';$('#blksi').value='';$('#blkno').value='';preview()};
 $('#qundo').onclick=undoLast;
@@ -1187,6 +1279,6 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
 }
 </script>
 <footer class="gf">Asesoras y asesores · UTLs Pacto Histórico. Fuentes: informe de ponencia mayoritaria para segundo debate (Cámara), texto aprobado en primer debate en comisiones económicas, Anexo 1 de la ponencia y carpeta compartida de proposiciones de la bancada. Textos transcritos por OCR: verificar contra los documentos oficiales.</footer>
-<script>(function(){const v=document.getElementById("v-ayuda");if(v)v.innerHTML="<h2>C\u00f3mo usar esta p\u00e1gina</h2>\n<h3>Para consultar (sin cuenta)</h3><ul>\n<li><b>En vivo:</b> arriba aparece el art\u00edculo o bloque en discusi\u00f3n en C\u00e1mara y en Senado. Los estados (en discusi\u00f3n, aprobado, negado, con modificaciones) y los votos se actualizan solos, sin recargar.</li>\n<li><b>Bloques de segundo debate:</b> el filtro \u00abTodos los bloques de plenaria\u00bb deja ver un bloque (0 a 7 y cierre) seg\u00fan la cuadr\u00edcula de votaci\u00f3n de la plenaria de C\u00e1mara. La etiqueta \u00abVotaci\u00f3n separada sugerida\u00bb sigue la marca V de la cuadr\u00edcula.</li>\n<li><b>Solo en discusi\u00f3n:</b> el bot\u00f3n rojo de la barra de filtros deja visibles solo los art\u00edculos en discusi\u00f3n de la corporaci\u00f3n elegida (\u00abVer C\u00e1mara\u00bb o \u00abVer Senado\u00bb).</li>\n<li><b>Articulado:</b> bajo cada art\u00edculo, los recuadros muestran el proyecto radicado, el texto aprobado en primer debate, la ponencia, la comparaci\u00f3n de versiones (con las diferencias resaltadas) y las proposiciones por tipo. La etiqueta roja \u00abPacto\u00bb marca las de congresistas del Pacto Hist\u00f3rico.</li>\n<li><b>Bancada PH:</b> todas las proposiciones de la bancada para segundo debate, con filtros por congresista, corporaci\u00f3n, tipo y alertas de numeraci\u00f3n.</li>\n<li><b>Conciliaci\u00f3n y Bit\u00e1cora:</b> diferencias entre lo aprobado en C\u00e1mara y en Senado, y el registro cronol\u00f3gico de la sesi\u00f3n.</li>\n</ul>\n<h3>Para registrar (operadores)</h3><ul>\n<li>Pulse <b>\u00abEntrar como operador\u00bb</b> y use la cuenta de Google que le autorizaron. Elija la corporaci\u00f3n que opera (botones \u00abC\u00e1mara\u00bb o \u00abSenado\u00bb).</li>\n<li><b>Marque el art\u00edculo en discusi\u00f3n</b> desde su ficha, o escriba en la barra inferior los art\u00edculos que anuncia la Presidencia (por ejemplo \u00ab2-6, 8, 16 a 19 excepto 17\u00bb) y pulse \u00abMarcar en discusi\u00f3n\u00bb.</li>\n<li><b>Para votar un bloque de segundo debate</b>, elija en la barra inferior \u00abBloques de 2.\u00ba debate\u2026\u00bb: se cargan sus art\u00edculos y su nombre, listos para \u00abMarcar en discusi\u00f3n\u00bb o \u00abRegistrar votaci\u00f3n\u00bb.</li>\n<li><b>Registre la votaci\u00f3n</b> del bloque o del art\u00edculo con el resultado y los votos. Las modificaciones aprobadas y las proposiciones en plenaria se registran en la ficha del art\u00edculo.</li>\n<li><b>Si retiran un art\u00edculo de la discusi\u00f3n:</b> escriba su n\u00famero en la barra inferior y pulse \u00abSacar de la discusi\u00f3n\u00bb: sale del recuadro sin tocar el resto del bloque y queda \u00abAplazado\u00bb.</li>\n<li><b>Si registr\u00f3 algo por error:</b> \u00abDeshacer\u00bb, en la barra inferior, anula su \u00faltimo registro hecho en ese navegador (pide confirmaci\u00f3n con un segundo clic). Para corregir una votaci\u00f3n anterior, escriba los art\u00edculos, elija en el resultado \u00abQuitar votaci\u00f3n: vuelve a \u201cEn discusi\u00f3n\u201d\u00bb (o \u00aba \u201cPendiente\u201d\u00bb) y pulse \u00abRegistrar votaci\u00f3n\u00bb.</li>\n<li>Lo que registre aparece al instante para todos. Si dos operadores cubren la misma corporaci\u00f3n, coordinen qui\u00e9n registra cada votaci\u00f3n.</li>\n</ul>\n<p class=\"who\">Textos transcritos por OCR: verifique contra los documentos oficiales antes de citarlos.</p>"})();</script>
+<script>(function(){const v=document.getElementById("v-ayuda");if(v)v.innerHTML="<h2>C\u00f3mo usar esta p\u00e1gina</h2>\n<h3>Para consultar (sin cuenta)</h3><ul>\n<li><b>En vivo:</b> arriba aparece el art\u00edculo o bloque en discusi\u00f3n en C\u00e1mara y en Senado. Los estados (en discusi\u00f3n, aprobado, negado, con modificaciones) y los votos se actualizan solos, sin recargar.</li>\n<li><b>Bloques por corporaci\u00f3n:</b> el filtro de bloques muestra los de la corporaci\u00f3n elegida (\u00abVer C\u00e1mara\u00bb o \u00abVer Senado\u00bb). Cada art\u00edculo lleva su etiqueta (\u00abC\u00e1mara: \u2026\u00bb, \u00abSenado: \u2026\u00bb).</li>\n<li><b>Bloques de segundo debate:</b> el filtro \u00abTodos los bloques de plenaria\u00bb deja ver un bloque (0 a 7 y cierre) seg\u00fan la cuadr\u00edcula de votaci\u00f3n de la plenaria de C\u00e1mara. La etiqueta \u00abVotaci\u00f3n separada sugerida\u00bb sigue la marca V de la cuadr\u00edcula.</li>\n<li><b>Solo en discusi\u00f3n:</b> el bot\u00f3n rojo de la barra de filtros deja visibles solo los art\u00edculos en discusi\u00f3n de la corporaci\u00f3n elegida (\u00abVer C\u00e1mara\u00bb o \u00abVer Senado\u00bb).</li>\n<li><b>Articulado:</b> bajo cada art\u00edculo, los recuadros muestran el proyecto radicado, el texto aprobado en primer debate, la ponencia, la comparaci\u00f3n de versiones (con las diferencias resaltadas) y las proposiciones por tipo. La etiqueta roja \u00abPacto\u00bb marca las de congresistas del Pacto Hist\u00f3rico.</li>\n<li><b>Bancada PH:</b> todas las proposiciones de la bancada para segundo debate, con filtros por congresista, corporaci\u00f3n, tipo y alertas de numeraci\u00f3n.</li>\n<li><b>Conciliaci\u00f3n y Bit\u00e1cora:</b> diferencias entre lo aprobado en C\u00e1mara y en Senado, y el registro cronol\u00f3gico de la sesi\u00f3n.</li>\n</ul>\n<h3>Para registrar (operadores)</h3><ul>\n<li>Pulse <b>\u00abEntrar como operador\u00bb</b> y use la cuenta de Google que le autorizaron. Elija la corporaci\u00f3n que opera (botones \u00abC\u00e1mara\u00bb o \u00abSenado\u00bb).</li>\n<li><b>Marque el art\u00edculo en discusi\u00f3n</b> desde su ficha, o escriba en la barra inferior los art\u00edculos que anuncia la Presidencia (por ejemplo \u00ab2-6, 8, 16 a 19 excepto 17\u00bb) y pulse \u00abMarcar en discusi\u00f3n\u00bb.</li>\n<li><b>Conformar bloques:</b> con \u00abC\u00e1mara\u00bb o \u00abSenado\u00bb elegido, pulse \u00abConformar bloques\u00bb en la barra inferior, escriba el nombre y los art\u00edculos y guarde. Puede editarlos, borrarlos y ordenarlos; todos los ven al instante.</li>\n<li><b>Para votar un bloque de segundo debate</b>, elija en la barra inferior \u00abBloques de 2.\u00ba debate\u2026\u00bb: se cargan sus art\u00edculos y su nombre, listos para \u00abMarcar en discusi\u00f3n\u00bb o \u00abRegistrar votaci\u00f3n\u00bb.</li>\n<li><b>Registre la votaci\u00f3n</b> del bloque o del art\u00edculo con el resultado y los votos. Las modificaciones aprobadas y las proposiciones en plenaria se registran en la ficha del art\u00edculo.</li>\n<li><b>Si retiran un art\u00edculo de la discusi\u00f3n:</b> escriba su n\u00famero en la barra inferior y pulse \u00abSacar de la discusi\u00f3n\u00bb: sale del recuadro sin tocar el resto del bloque y queda \u00abAplazado\u00bb.</li>\n<li><b>Si registr\u00f3 algo por error:</b> \u00abDeshacer\u00bb, en la barra inferior, anula su \u00faltimo registro hecho en ese navegador (pide confirmaci\u00f3n con un segundo clic). Para corregir una votaci\u00f3n anterior, escriba los art\u00edculos, elija en el resultado \u00abQuitar votaci\u00f3n: vuelve a \u201cEn discusi\u00f3n\u201d\u00bb (o \u00aba \u201cPendiente\u201d\u00bb) y pulse \u00abRegistrar votaci\u00f3n\u00bb.</li>\n<li>Lo que registre aparece al instante para todos. Si dos operadores cubren la misma corporaci\u00f3n, coordinen qui\u00e9n registra cada votaci\u00f3n.</li>\n</ul>\n<p class=\"who\">Textos transcritos por OCR: verifique contra los documentos oficiales antes de citarlos.</p>"})();</script>
 </body>
 </html>
