@@ -973,7 +973,7 @@ function xCard(d,draft){
   return `<div class="xcard"><div class="xm"><b>${hhmm(d.desde)}–${hhmm(d.hasta)}</b><span>${(+d.n||0).toLocaleString('es-CO')} publicaciones${d.muestra&&d.muestra<d.n?` (muestra analizada: ${+d.muestra})`:''}</span><span>Tono: ${pc(t.neg)} % en contra · ${pc(t.neu)} % neutro · ${pc(t.pos)} % a favor</span></div>
 <div class="xbar" aria-hidden="true"><i style="width:${pc(t.neg)}%;background:#c0392b"></i><i style="width:${pc(t.neu)}%;background:#9aa5a0"></i><i style="width:${pc(t.pos)}%;background:#1e8e4e"></i></div>
 ${draft?`<label>Resumen que se publicará<textarea data-xres="${id}">${esc(d.resumen||'')}</textarea></label>`:(d.resumen?`<p>${esc(d.resumen)}</p>`:'')}
-${d.hashtags?.length?`<p><b>Etiquetas más usadas:</b> ${d.hashtags.slice(0,8).map(h=>esc('#'+h[0])+' ('+(+h[1])+')').join(' · ')}</p>`:''}
+${d.hashtags?.length?`<p><b>Etiquetas más usadas:</b> ${d.hashtags.slice(0,8).map(h=>esc('#'+(h.t??h[0]))+' ('+(+(h.c??h[1]))+')').join(' · ')}</p>`:''}
 ${d.posts?.length?`<p><b>Publicaciones con más interacción:</b></p><ul>${d.posts.slice(0,6).map(x=>`<li>${draft?`<input type="checkbox" data-xpost="${id}" value="${esc(x.id)}" checked aria-label="Incluir esta publicación"> `:''}<a href="https://x.com/i/web/status/${encodeURIComponent(x.id)}" target="_blank" rel="noopener">@${esc(x.user||'')}</a>: ${esc(String(x.text||'').slice(0,240))}</li>`).join('')}</ul>`:''}
 ${draft?`<div class="shr"><button type="button" data-xpub="${id}">Publicar</button><button type="button" data-xdel="${id}">Descartar</button></div>`:''}
 <p class="who">${draft?'Borrador automático, pendiente de revisión':'Publicado'} · ${hhmm(d.ts)}. El tono se estima de forma automática y es indicativo.</p></div>`;

@@ -1,0 +1,35 @@
+name: Pulso en X (borrador para revisión)
+
+# Cada 30 minutos entre las 8:00 a. m. y las 11:30 p. m. de Bogotá (UTC-5).
+# Deja un BORRADOR en Firebase; nada se publica sin que un operador lo revise en la pestaña «Tendencias».
+on:
+  schedule:
+    - cron: '0,30 13-23 * * *'
+    - cron: '0,30 0-4 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pulso-x
+  cancel-in-progress: false
+
+jobs:
+  borrador:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet requests google-auth
+      - name: Generar borrador
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          PULSO_MAX_POSTS: ${{ vars.PULSO_MAX_POSTS }}
+          PULSO_QUERY: ${{ vars.PULSO_QUERY }}
+        run: python tools/pulso_x.py
