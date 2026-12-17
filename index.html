@@ -99,6 +99,31 @@ mark.tpend{background:#FFC98A;color:#4a2500;padding:0 3px;border-radius:3px;outl
 .tfbody p{margin:0 0 .7em}.tfbody p.li{padding-left:1.6em;text-indent:-1.6em}
 .tfart .acts a.btn{display:inline-flex;align-items:center;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.tfbtn{animation:none}}
+.aimg{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0 6px;background:var(--card)}
+.aimg h3{margin:0 0 4px;font-size:18px}
+.aimg .resprev{max-width:min(100%,600px);border:1px solid var(--line);border-radius:8px;margin-top:8px}
+.aimged{margin-top:10px}.aimged summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700;color:var(--acc)}
+.aimrow{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.6fr) 130px auto;gap:6px;align-items:start;margin:6px 0;padding-top:6px;border-top:1px solid var(--line)}
+.aimrow input,.aimrow textarea,.aimrow select{font:inherit;font-size:14px;min-height:40px;border:1px solid var(--line);border-radius:8px;padding:6px 8px;background:var(--bg);color:var(--ink);width:100%}
+.aimrow textarea{min-height:58px;resize:vertical}
+.aimrow button{min-height:40px}
+@media (max-width:760px){.aimrow{grid-template-columns:1fr 1fr}.aimrow textarea{grid-column:1/-1}}
+.reph{align-items:center}
+.reptog{display:inline-flex;align-items:center;gap:8px;background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;min-height:44px;padding:4px 14px;cursor:pointer;font:inherit;text-align:left}
+.reptog b{font-family:"Inter Tight",system-ui,sans-serif;font-size:15px;color:#fff}
+.reptog .repst{font-size:14px;color:var(--gl)}
+.reptog .repchev{display:inline-block;transition:transform .2s}.reptog[aria-expanded=true] .repchev{transform:rotate(180deg)}
+.repdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.45);flex:none}
+.reptog.on{border-color:#5fe39a;animation:reppulse 1.6s ease-in-out infinite}.reptog.on .repdot{background:#ff5a4d}
+@keyframes reppulse{0%,100%{background:rgba(0,166,81,.15);box-shadow:0 0 0 0 rgba(95,227,154,0)}50%{background:rgba(0,166,81,.6);box-shadow:0 0 0 5px rgba(95,227,154,.35)}}
+#repbody[hidden]{display:none}
+.repday{border-top:1px solid rgba(255,255,255,.18);margin-top:6px}
+.repday summary{cursor:pointer;min-height:42px;display:flex;align-items:center;gap:10px;font-weight:700;color:#fff}
+.repcnt{font-weight:500;font-size:13px;color:var(--gl)}
+.repday summary{list-style:none}.repday summary::-webkit-details-marker{display:none}.repday summary::before{content:'▸';color:var(--gl)}.repday[open] summary::before{content:'▾'}
+.repempty{color:#cfe3d6;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){.reptog.on{animation:none}}
+
 
 .sens{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin:2px 4px 2px 0;background:#472057;color:#fff;vertical-align:middle}
 .balrt{border:2px solid var(--bad);border-radius:12px;padding:12px 16px;margin:16px 0;background:color-mix(in srgb,var(--bad) 8%,transparent)}
@@ -163,10 +188,11 @@ footer.gf{max-width:1400px;margin:40px auto 30px;padding:16px clamp(14px,3vw,32p
 </div>
 <div class="pacal" id="pacal" role="status" aria-live="polite" hidden></div>
 <div class="rep" id="rep" aria-labelledby="reph">
-<div class="reph"><b id="reph">Reporte en vivo</b><span class="upd" id="upd" aria-live="polite"></span></div>
+<div class="reph"><button type="button" class="reptog" id="reptog" aria-expanded="false" aria-controls="repbody"><span class="repdot" aria-hidden="true"></span><b id="reph">Reporte en vivo</b><span class="repst" id="repst"></span><span class="repchev" aria-hidden="true">▾</span></button><span class="upd" id="upd" aria-live="polite"></span></div>
+<div id="repbody" hidden>
 <form class="repf" id="repf" hidden><select id="repc" aria-label="Corporación del reporte"><option value="cam">Cámara</option><option value="sen">Senado</option><option value="">General</option></select><textarea id="rept" maxlength="1000" rows="2" placeholder="Reporte breve: quién interviene, qué anuncia la Presidencia, cómo va la votación…" aria-label="Texto del reporte"></textarea><button type="submit">Publicar</button><span class="repmsg" id="repmsg" role="status"></span></form>
-<ol class="repl" id="repl"><li class="empty">Todavía no hay reportes.</li></ol>
-<button type="button" class="repmore" id="repmore" hidden>Ver todos los reportes</button>
+<div class="repdays" id="repl"><p class="repempty">Todavía no hay reportes.</p></div>
+</div>
 </div>
 <div class="jorn" id="jorn" aria-live="polite" hidden></div>
 <div class="hact"><button type="button" id="tvbtn">Modo pantalla</button><button type="button" id="resbtn">Resumen de la sesión</button><button type="button" id="segbtn">Artículos que sigo <span id="segn"></span></button></div>
@@ -910,7 +936,7 @@ function kpis(){
   const cb=ARTS.filter(a=>conc(a.n).k==='bad').length;
   $('#kpis').innerHTML=[[f('cam')+'/161','votados en Cámara'],[f('sen')+'/161','votados en Senado'],[Object.keys(PP).length,'proposiciones en plenaria'],[withP,'artículos con alguna proposición'],[161-withP,'artículos sin proposición'],[cb,'requieren conciliación'],[nb,`proposiciones de la bancada PH (${wb} artículos)`]].map(([v,l])=>`<div><strong>${esc(v)}</strong>${esc(l)}</div>`).join('');
 }
-function showLive(){pactoUI();for(const c of ['cam','sen']){const L=LIVE[c];$('#lv-'+c).textContent=L?.arts?.length?(L.arts.length>1?`Bloque: arts. ${L.arts.join(', ')}`:`Art. ${L.arts[0]} · ${ARTS.find(a=>a.n===L.arts[0])?.tema||''}`):'—';$('#lvm-'+c).textContent=L?.ts?`${L.bloque?L.bloque+' · ':''}desde ${hhmm(L.ts)}`:''}}
+function showLive(){pactoUI();repState();for(const c of ['cam','sen']){const L=LIVE[c];$('#lv-'+c).textContent=L?.arts?.length?(L.arts.length>1?`Bloque: arts. ${L.arts.join(', ')}`:`Art. ${L.arts[0]} · ${ARTS.find(a=>a.n===L.arts[0])?.tema||''}`):'—';$('#lvm-'+c).textContent=L?.ts?`${L.bloque?L.bloque+' · ':''}desde ${hhmm(L.ts)}`:''}}
 
 // ---------- detail ----------
 function openArt(n){cur=ARTS.find(a=>a.n===+n);if(!cur)return;$('#dlg').hidden=false;fillDetail(true);$('#dclose').focus()}
@@ -1506,13 +1532,25 @@ $('#blql').addEventListener('click',async e=>{
     try{await db.doc('bloques/'+A.id).set({...BLQ[A.id],ord:j+1});await db.doc('bloques/'+B.id).set({...BLQ[B.id],ord:i+1});for(const [k,b] of cu.entries())if(k!==i&&k!==j&&b.ord!==k+1)await db.doc('bloques/'+b.id).set({...BLQ[b.id],ord:k+1})}catch(err){$('#blqmsg').textContent='No se pudo reordenar ('+(err.code||err.message)+').'}return}
 });
 // ---------- reportes en vivo y hora de actualización ----------
-function subRep(){if(repSub||!db)return;repSub=db.collection('reportes').orderBy('ts','desc').limit(60).onSnapshot(s=>{REP=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.ts||0)-(x.ts||0));if(canW)nm(REP.map(r=>r.by)).then(renderRep);renderRep();updTime()},()=>{})}
+function subRep(){if(repSub||!db)return;repSub=db.collection('reportes').orderBy('ts','desc').limit(400).onSnapshot(s=>{REP=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.ts||0)-(x.ts||0));if(canW)nm(REP.map(r=>r.by)).then(renderRep);renderRep();updTime()},()=>{})}
+let REPOPEN=null,REPLAST=null;
 function renderRep(){
   if(REPED&&document.getElementById('repedt'))return;
-  const L=REP.filter(r=>r&&r.t),sh=repAll?L:L.slice(0,5);
-  $('#repl').innerHTML=sh.length?sh.map(r=>`<li><time>${hhmm(r.ts)}</time>${r.corp?`<span class="rc">${esc(CN[r.corp]||'')}</span>`:''}${REPED===r.id&&canW?`<textarea id="repedt" class="repedt" maxlength="1000" aria-label="Editar reporte">${esc(r.t)}</textarea><button type="button" data-repsave="${esc(r.id)}">Guardar</button><button type="button" data-repcancel="1">Cancelar</button>`:`${esc(r.t)}${r.ed?`<span class="rw">· editado ${hhmm(r.ed)}</span>`:''}${canW?`<span class="rw">· ${esc(who(r.by))}</span><button type="button" data-reped="${esc(r.id)}">Editar</button><button type="button" data-repdel="${esc(r.id)}">Borrar</button>`:''}`}</li>`).join(''):'<li class="empty">Todavía no hay reportes.</li>';
-  $('#repmore').hidden=L.length<=5;$('#repmore').textContent=repAll?'Ver solo los últimos 5':`Ver todos los reportes (${L.length})`;
+  const L=REP.filter(r=>r&&r.t),by=new Map();for(const r of L){const k=dKey(r.ts);if(!by.has(k))by.set(k,[]);by.get(k).push(r)}
+  const keys=[...by.keys()].sort((a,b)=>new Date(b)-new Date(a));if(!REPOPEN)REPOPEN=new Set();if(keys.length&&keys[0]!==REPLAST){REPOPEN.add(keys[0]);REPLAST=keys[0]}
+  const li=r=>`<li><time>${hhmm(r.ts)}</time>${r.corp?`<span class="rc">${esc(CN[r.corp]||'')}</span>`:''}${REPED===r.id&&canW?`<textarea id="repedt" class="repedt" maxlength="1000" aria-label="Editar reporte">${esc(r.t)}</textarea><button type="button" data-repsave="${esc(r.id)}">Guardar</button><button type="button" data-repcancel="1">Cancelar</button>`:`${esc(r.t)}${r.ed?`<span class="rw">· editado ${hhmm(r.ed)}</span>`:''}${canW?`<span class="rw">· ${esc(who(r.by))}</span><button type="button" data-reped="${esc(r.id)}">Editar</button><button type="button" data-repdel="${esc(r.id)}">Borrar</button>`:''}`}</li>`;
+  $('#repl').innerHTML=keys.length?keys.map(k=>{const R=by.get(k),t0=R[0].ts,dn=dNum(t0);return `<details class="repday" data-k="${esc(k)}"${REPOPEN.has(k)?' open':''}><summary>${dn?`Día ${dn} · `:''}${esc(jFecha(t0))}<span class="repcnt">${R.length} reporte${R.length===1?'':'s'}</span></summary><ol class="repl">${R.map(li).join('')}</ol></details>`}).join(''):'<p class="repempty">Todavía no hay reportes.</p>';
+  repState();
 }
+function repState(){try{repState0()}catch(e){}}
+function repState0(){const b=document.getElementById('reptog');if(!b)return;const o=jOpen(),lc=['cam','sen'].filter(c=>(LIVE[c]?.arts||[]).length),on=!!o||lc.length>0;b.classList.toggle('on',on);
+  const L=REP.filter(r=>r&&r.t),hoy=L.filter(r=>dKey(r.ts)===dKey(Date.now())).length;
+  $('#repst').textContent=on?` · sesión en curso${lc.length?' en '+lc.map(c=>CN[c]).join(' y '):''}`:(L.length?` · ${hoy?hoy+' hoy · ':''}${L.length} en total, por día`:'');
+  b.setAttribute('aria-label',`Reporte en vivo${on?', sesión en curso':''}. ${b.getAttribute('aria-expanded')==='true'?'Ocultar':'Desplegar'} los reportes por día`)}
+function setRepOpen(v){$('#reptog').setAttribute('aria-expanded',v);$('#repbody').hidden=!v;try{localStorage.setItem('rescate.repopen',v?'1':'0')}catch(e){}repState()}
+$('#reptog').onclick=()=>setRepOpen($('#reptog').getAttribute('aria-expanded')!=='true');
+try{if(localStorage.getItem('rescate.repopen')==='1')setRepOpen(true)}catch(e){}
+$('#repl').addEventListener('toggle',e=>{const d=e.target;if(!d.matches?.('details.repday')||!REPOPEN)return;if(d.open)REPOPEN.add(d.dataset.k);else REPOPEN.delete(d.dataset.k)},true);
 function repUI(){subRedes();renderJorn();const f=$('#repf');if(f){f.hidden=!(db&&canW);if(!f.hidden&&!$('#rept').value)$('#repc').value=corp}renderRep()}
 function updTime(){
   let m=0;const up=t=>{t=+t||0;if(t>m)m=t};
@@ -1541,7 +1579,6 @@ $('#repl').addEventListener('click',async e=>{
   const id=d.repdel;if(!id||!db||!canW)return;
   if(e.target.dataset.arm!=='1'){e.target.dataset.arm='1';e.target.textContent='¿Borrar? Pulse otra vez';setTimeout(()=>{if(e.target.isConnected){e.target.dataset.arm='';e.target.textContent='Borrar'}},5000);return}
   e.target.disabled=true;try{await db.doc('reportes/'+id).delete()}catch(err){$('#repmsg').textContent='No se pudo borrar ('+(err.code||'')+').';e.target.disabled=false}});
-$('#repmore').onclick=()=>{repAll=!repAll;renderRep()};
 // ---------- deshacer ----------
 const UNDO={st:[],cur:null,off:false,max:15};
 try{UNDO.st=JSON.parse(localStorage.getItem('rescate.undo')||'[]')}catch(e){}
@@ -1778,6 +1815,119 @@ async function genConcImg(){const q=k=>CIMGBOX.querySelector(`[data-c="${k}"]`);
     const d=new Date(),fn=`coinciden-camara-senado-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.png`;
     q('dl').href=u;q('dl').download=fn;q('dl').hidden=false;let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File([b],fn,{type:'image/png'})]}))}catch(e){}
     q('sh').hidden=!can;q('sh').dataset.fn=fn;q('cp').hidden=!(navigator.clipboard&&window.ClipboardItem)},'image/png')}
+// ---------- imagen de lo aprobado ----------
+const AIC={cal:'Calendario',bank:'Banco',tag:'Etiqueta',gauge:'Indicador',people:'Personas',house:'Hogar',pct:'Porcentaje',doc:'Documento',mega:'Megáfono',heart:'Corazón',scale:'Balanza',cut:'Tijeras',car:'Carro'};
+const AIMG0=[
+ {ns:[2],ic:'cal',tit:'Hacienda decide qué gasto se cumple',idea:'En 2027 podrá aplazar o reducir gastos ordenados por ley si el CONFIS no los respalda; el riesgo recae sobre programas sociales.'},
+ {ns:[3],ic:'bank',tit:'Fondos especiales a la caja general',idea:'Los excedentes de liquidez de los fondos especiales pasan cada año al Tesoro y Hacienda decide su uso.'},
+ {ns:[6],ic:'tag',tit:'Rentas atadas al recaudo real',idea:'Si se recauda menos, se gira menos a los sectores con destinación específica, sin discusión en el Congreso.'},
+ {ns:[7],ic:'cut',tit:'Facultades para suprimir entidades',idea:'Seis meses para suprimir, fusionar o escindir ministerios y entidades, sin listado ni metas: un cheque en blanco.'},
+ {ns:[8],ic:'mega',tit:'Vuelve la pauta en impresos',idea:'Se cayó la prohibición de pauta oficial en periódicos impresos y la Presidencia decide toda la publicidad del Ejecutivo.'},
+ {ns:[9],ic:'doc',tit:'Austeridad por decreto',idea:'Revisión de todos los esquemas de protección en seis meses y plantas atadas a la neutralidad fiscal.'},
+ {ns:[11],ic:'bank',tit:'Venta exprés de activos',idea:'Las entidades entregan a CISA los bienes que no usen para venderlos: patrimonio público convertido en caja de una sola vez.'},
+ {ns:[12,13,14,15],ic:'bank',tit:'Venta acelerada de acciones del Estado',idea:'Trabajadores y sector solidario tienen menos tiempo para comprar, y se vende con urgencia y poco margen para negociar.'},
+ {ns:[16],ic:'people',tit:'Recorte del 20 % a la nómina',idea:'En 2028 se suprimen cargos en la rama ejecutiva; el Congreso y los organismos de control quedaron por fuera.'},
+ {ns:[17],ic:'people',tit:'Recorte del 50 % a contratistas',idea:'Menos contratos de prestación de servicios en 2027, sin formalizar a quienes cumplen funciones permanentes.'},
+ {ns:[21],ic:'car',tit:'Impuesto de carros sin descuentos',idea:'Tope al pronto pago y fin de los descuentos territoriales: sube el impuesto y se limita la autonomía de los departamentos.'},
+ {ns:[26],ic:'heart',tit:'25 % para las víctimas',idea:'Un avance: porción fija de los bienes de extinción de dominio, calculada después de lo que el Gobierno declare estratégico.'},
+ {ns:[28],ic:'scale',tit:'Arancel judicial y depósitos olvidados',idea:'Paga quien más litiga para cobrar, pero CDT y dividendos no cobrados pasan a la Rama Judicial a los tres años.'},
+ {ns:[104,105,108],ic:'gauge',tit:'Regla fiscal en manos del Ejecutivo',idea:'Ajuste automático, desviaciones decididas por el CONFIS y presupuesto atado al Marco Fiscal: el recorte cae sobre la inversión.'},
+ {ns:[110,111],ic:'house',tit:'Pensiones territoriales en pausa',idea:'La Nación difiere a diez años su deuda con el FONPET y el aporte queda solo en cabeza de los departamentos.'},
+ {ns:[147],ic:'doc',tit:'Carrera de la DIAN por decreto',idea:'Seis meses de facultades para cambiar el régimen de carrera de la DIAN, sin debate en el Congreso.'},
+ {ns:[153],ic:'pct',tit:'Alivio para quienes no pagaron',idea:'Facilidades de pago y rebajas de sanciones e intereses para deudas tributarias en mora: se premia el incumplimiento.'}];
+const ATEMA=[['combustibles',[22,23]],['salud y cajas de compensación',[31,32,33,34,36,37,38,39,113]],['renta de personas',[59,60,61,63,64,65]],['IVA y consumo',[55,71]],['cerveza',[45,46,47]],['normalización tributaria',[98,99,100]],['alivios a deudores',[154,155,156,157,158]],['contrabando',[117]],['derogatorias',[161]]];
+const aDec=(c,n)=>['A','M','N'].includes(est(c,n).s),aApr=(c,n)=>['A','M'].includes(est(c,n).s);
+function aimgItems(){const L=REDES.img_aprobado?.items;return Array.isArray(L)&&L.length?L:AIMG0}
+function aimgSel(){return aimgItems().map(it=>{const ns=(it.ns||[]).map(Number).filter(n=>AN[n]&&(aApr('cam',n)||aApr('sen',n)));return ns.length&&it.tit?{...it,ns}:null}).filter(Boolean)}
+function aNs(ns){const a=[...ns].sort((x,y)=>x-y);if(a.length>2&&a.every((n,i)=>!i||n===a[i-1]+1))return `${a[0]} a ${a[a.length-1]}`;return a.length===1?String(a[0]):a.slice(0,-1).join(', ')+' y '+a[a.length-1]}
+function aSt(c,ns){const SW={A:['aprobado','aprobados'],M:['aprobado con cambios','aprobados con cambios'],N:['negado','negados'],P:['por votar','por votar']},g={};
+  for(const n of ns){const s=est(c,n).s,k=['A','M','N'].includes(s)?s:'P';(g[k]=g[k]||[]).push(n)}const ks=Object.keys(g);
+  if(ks.length===1)return SW[ks[0]][ns.length>1?1:0];return ks.map(k=>`${aNs(g[k])} ${SW[k][g[k].length>1?1:0]}`).join('; ')}
+function aIcon(ctx,k,x,y,s,col){ctx.save();ctx.translate(x,y);ctx.scale(s/48,s/48);ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;ctx.lineCap='round';ctx.lineJoin='round';const B=()=>ctx.beginPath(),S=()=>ctx.stroke(),R=(a,b,c,d)=>{B();ctx.rect(a,b,c,d);S()},L=(...p)=>{B();ctx.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);S()},C=(a,b,r)=>{B();ctx.arc(a,b,r,0,7);S()};
+  switch(k){case 'cal':R(6,10,36,32);L(6,19,42,19);L(15,5,15,13);L(33,5,33,13);R(16,25,5,10);R(27,25,5,10);break;
+  case 'bank':L(4,18,24,6,44,18,4,18);L(10,22,10,36);L(19,22,19,36);L(29,22,29,36);L(38,22,38,36);R(4,38,40,5);break;
+  case 'tag':L(6,24,24,6,42,6,42,24,24,42,6,24);C(33,15,3.5);break;
+  case 'gauge':B();ctx.arc(24,30,18,Math.PI,2*Math.PI);S();L(24,30,34,18);C(24,30,3);L(6,36,42,36);break;
+  case 'people':C(17,15,6);C(33,17,5);B();ctx.arc(17,40,11,Math.PI,2*Math.PI);S();B();ctx.arc(33,40,9,Math.PI*1.1,2*Math.PI);S();break;
+  case 'house':L(5,23,24,7,43,23);L(10,19,10,42,38,42,38,19);R(20,28,8,14);break;
+  case 'pct':L(12,38,36,10);C(14,14,5);C(34,34,5);break;
+  case 'mega':L(6,19,6,29,14,29,34,39,34,9,14,19,6,19);L(14,29,17,41,23,41,21,31);L(39,17,43,15);L(39,24,44,24);L(39,31,43,33);break;
+  case 'heart':B();ctx.moveTo(24,41);ctx.bezierCurveTo(4,28,4,10,15,9);ctx.bezierCurveTo(20,8,23,11,24,14);ctx.bezierCurveTo(25,11,28,8,33,9);ctx.bezierCurveTo(44,10,44,28,24,41);S();break;
+  case 'scale':L(24,6,24,40);L(14,42,34,42);L(8,13,40,13);L(8,13,3,27);L(8,13,13,27);B();ctx.arc(8,27,5,0,Math.PI);S();L(40,13,35,27);L(40,13,45,27);B();ctx.arc(40,27,5,0,Math.PI);S();break;
+  case 'cut':C(13,35,6);C(35,35,6);L(17,30,34,6);L(31,30,14,6);break;
+  case 'car':L(5,30,9,18,39,18,43,30);R(4,30,40,9);C(13,40,3.5);C(35,40,3.5);break;
+  case 'x':L(12,12,36,36);L(36,12,12,36);break;
+  default:L(12,5,30,5,38,13,38,43,12,43,12,5);L(30,5,30,13,38,13);L(18,22,32,22);L(18,29,32,29);L(18,36,27,36)}
+  ctx.restore()}
+async function drawAprImg(){await ensureMont();try{await document.fonts?.ready}catch(e){}
+  const W=1200,P=54,G=16,CW=(W-2*P-G)/2,M=PANM,FB='"Inter",system-ui,sans-serif',TE='#1F7A6B',MI='#7EF2DC';
+  const items=aimgSel(),CI=coinc(),neg=CI.ok.filter(x=>x.s==='N').map(x=>x.n).sort((a,b)=>a-b);
+  const pend=n=>!aDec('cam',n)&&!aDec('sen',n),pS=Object.keys(SENS).map(Number).filter(pend),used=new Set(),temas=[];
+  for(const [t,ns] of ATEMA)if(ns.some(n=>pend(n)&&SENS[n])){temas.push(t);ns.forEach(n=>used.add(n))}
+  for(const n of pS.sort((a,b)=>a-b))if(!used.has(n)&&PLAB[n]){const l=PLAB[n],w0=l.split(/\s/)[0];temas.push(w0===w0.toUpperCase()?l:l[0].toLowerCase()+l.slice(1))}
+  const nc=voted('cam').filter(x=>['A','M','N'].includes(x.s)).length,ns_=voted('sen').filter(x=>['A','M','N'].includes(x.s)).length,tot=ARTS.length||161;
+  const now=new Date(),corte=now.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long'})+', '+now.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+  const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+  const wr=(t,f,w)=>{ctx.font=f;return wrapTxt(ctx,t,w)};
+  const TX=106,TW=CW-TX-24,FL=`800 17px ${M}`,FS=`600 15px ${M}`,FT=`800 28px ${M}`,FI=`400 20px ${FB}`;
+  const cards=items.map(it=>{const both=it.ns.every(n=>aApr('cam',n)&&aApr('sen',n));const st=both?(it.ns.length>1?'Aprobados en las dos cámaras':'Aprobado en las dos cámaras'):`Cámara: ${aSt('cam',it.ns)} · Senado: ${aSt('sen',it.ns)}`;
+    return {k:'a',lab:(it.ns.length>1?'ARTS. ':'ART. ')+aNs(it.ns).toUpperCase(),st:wr(st,FS,TW),tit:wr(it.tit,FT,TW),idea:wr(it.idea||'',FI,TW),ic:it.ic||'doc',both}});
+  if(neg.length)cards.push({k:'n',lab:(neg.length>1?'ARTS. ':'ART. ')+aNs(neg).toUpperCase()+' · SE CAYERON',st:[],tit:wr(neg.length>1?`${neg.length} artículos negados en las dos cámaras`:'Negado en las dos cámaras',FT,TW),idea:wr(neg.map(n=>PLAB[n]||('art. '+n)).join(' · '),FI,TW),ic:'x'});
+  for(const c of cards)c.h=Math.max(150,26+22+6+c.st.length*20+(c.st.length?8:0)+c.tit.length*34+10+c.idea.length*27+26);
+  const rows=[];for(let i=0;i<cards.length;i+=2)rows.push([cards[i],cards[i+1]].filter(Boolean));
+  ctx.font=`900 56px ${M}`;const t1='Lo que ya se aprobó…',t2='y por qué preocupa',w1=ctx.measureText(t1+' ').width;ctx.font=`italic 900 56px ${M}`;const w2=ctx.measureText(t2).width,oneT=w1+w2<=W-2*P;
+  const sub=wr(`Corte: ${corte}${/\.$/.test(corte)?'':'.'} Cámara: ${nc} de ${tot} artículos decididos · Senado: ${ns_} de ${tot}. Lo aprobado en una sola cámara todavía debe pasar por la otra.`,`400 24px ${FB}`,W-2*P);
+  const tl=temas.length?wr('Todavía no se vota: '+temas.join(' · '),`600 22px ${FB}`,W-2*P-48):[];
+  const foot=wr(`Fuente: seguimiento de las plenarias de Cámara y Senado y análisis publicados en ${String(PUB_URL).replace(/^https?:\/\//,'').replace(/\/$/,'')}`,`400 15px ${FB}`,W-2*P-330);
+  let H=40+46+34+(oneT?66:132)+12+sub.length*32+22;const y0=H;for(const r of rows)H+=Math.max(...r.map(c=>c.h))+G;if(!cards.length)H+=120;
+  const yBar=H+4;if(tl.length)H+=tl.length*30+36+16;const yFoot=H+10;H+=Math.max(foot.length*20,40)+34;
+  const Sc=Math.min(2,Math.sqrt(16e6/(W*H)));cv.width=Math.round(W*Sc);cv.height=Math.round(H*Sc);ctx.scale(Sc,Sc);ctx.textBaseline='alphabetic';
+  ctx.fillStyle='#F2F2F2';ctx.fillRect(0,0,W,H);
+  // etiqueta superior
+  ctx.font=`700 22px ${M}`;const tag='‹  Ley de Rescate · Lo aprobado hasta ahora  ›',tw=ctx.measureText(tag).width;ctx.fillStyle=MI;ctx.fillRect(0,40,P+tw+28,46);ctx.fillStyle='#111';ctx.fillText(tag,P+6,71);
+  let y=40+46+34+50;ctx.fillStyle='#111';ctx.font=`900 56px ${M}`;ctx.fillText(t1,P,y);ctx.font=`italic 900 56px ${M}`;if(oneT)ctx.fillText(t2,P+w1,y);else{y+=66;ctx.fillText(t2,P,y)}
+  y+=16;ctx.fillStyle='#555';ctx.font=`400 24px ${FB}`;for(const l of sub){y+=32;ctx.fillText(l,P,y)}
+  y=y0;
+  for(const r of rows){const rh=Math.max(...r.map(c=>c.h));r.forEach((c,i)=>{const x=P+i*(CW+G),dk=c.k==='n';
+    ctx.fillStyle=dk?'#3A3A3A':'#fff';ctx.fillRect(x,y,CW,rh);ctx.fillStyle=dk?'#C8642A':(c.both?'#1E7E45':TE);ctx.fillRect(x,y,7,rh);
+    if(dk){ctx.strokeStyle='#C8642A';ctx.lineWidth=3;ctx.strokeRect(x+28,y+28,52,52);aIcon(ctx,'x',x+30,y+30,48,'#C8642A')}else aIcon(ctx,c.ic,x+28,y+28,54,'#1d1d1d');
+    let ty=y+26+17;ctx.fillStyle=dk?'#F0A15C':TE;ctx.font=FL;try{ctx.letterSpacing='1px'}catch(e){}ctx.fillText(c.lab,x+TX,ty);try{ctx.letterSpacing='0px'}catch(e){}ty+=6;
+    ctx.fillStyle='#6b6b6b';ctx.font=FS;for(const l of c.st){ty+=20;ctx.fillText(l,x+TX,ty)}if(c.st.length)ty+=8;
+    ctx.fillStyle=dk?'#fff':'#111';ctx.font=FT;for(const l of c.tit){ty+=34;ctx.fillText(l,x+TX,ty)}ty+=10;
+    ctx.fillStyle=dk?'#D6D6D6':'#333';ctx.font=FI;for(const l of c.idea){ty+=27;ctx.fillText(l,x+TX,ty)}});y+=rh+G}
+  if(!cards.length){ctx.fillStyle='#555';ctx.font=`400 24px ${FB}`;ctx.fillText('Aún no hay análisis publicados de artículos aprobados.',P,y+60)}
+  if(tl.length){const bh=tl.length*30+36;ctx.fillStyle='#3A3A3A';ctx.fillRect(P,yBar,W-2*P,bh);let by=yBar+18;const lab='Todavía no se vota: ';
+    tl.forEach((l,i)=>{by+=30;let x=P+24;if(i===0&&l.startsWith(lab)){ctx.font=`600 22px ${FB}`;ctx.fillStyle='#E6E6E6';ctx.fillText(lab,x,by);x+=ctx.measureText(lab).width;l=l.slice(lab.length)}ctx.font=`700 22px ${FB}`;ctx.fillStyle=MI;ctx.fillText(l,x,by)})}
+  ctx.fillStyle='#777';ctx.font=`400 15px ${FB}`;let fy=yFoot;for(const l of foot){fy+=20;ctx.fillText(l,P,fy)}
+  ctx.textAlign='right';ctx.fillStyle='#222';ctx.font=`800 17px ${M}`;ctx.fillText('Análisis de las UTLs',W-P,yFoot+20);ctx.fillText('del Pacto Histórico',W-P,yFoot+41);ctx.textAlign='left';
+  return cv}
+let AIMGBOX=null,AIMGSIG='',AIMGT=null,AIMGB=null,AIMGTS=0;
+function aimgParse(t){const out=[];for(const m of String(t).matchAll(/(\d{1,3})(?:\s*(?:-|–|a)\s*(\d{1,3}))?/g)){const a=+m[1],b=m[2]?+m[2]:a;for(let n=Math.min(a,b);n<=Math.max(a,b)&&n-a<40;n++)out.push(n)}return [...new Set(out)].filter(n=>n>=1&&n<=161)}
+function aimgRow(it){return `<div class="aimrow"><input data-f="ns" aria-label="Artículos" placeholder="Ej.: 12-15" value="${esc((it.ns||[]).length?aNs(it.ns).replace(' y ',', '):'')}"><input data-f="tit" maxlength="45" aria-label="Título corto" placeholder="Título corto" value="${esc(it.tit||'')}"><textarea data-f="idea" maxlength="160" aria-label="Idea principal" placeholder="Idea principal en una o dos líneas">${esc(it.idea||'')}</textarea><select data-f="ic" aria-label="Ícono">${Object.entries(AIC).map(([k,v])=>`<option value="${k}"${(it.ic||'doc')===k?' selected':''}>${v}</option>`).join('')}</select><button type="button" class="lnk" data-arm="1">Quitar</button></div>`}
+function aimgEdFill(){const box=AIMGBOX.querySelector('[data-c="rows"]');if(!box)return;box.innerHTML=aimgItems().map(aimgRow).join('');aimgMiss()}
+function aimgMiss(){const el=AIMGBOX.querySelector('[data-c="miss"]');if(!el)return;const cov=new Set(aimgItems().flatMap(it=>(it.ns||[]).map(Number))),miss=Object.keys(AN).map(Number).filter(n=>!cov.has(n)&&(aApr('cam',n)||aApr('sen',n))).sort((a,b)=>a-b);
+  el.innerHTML=miss.length?`Análisis publicados que aún no están en la imagen: ${miss.map(n=>'art. '+n).join(', ')}. <button type="button" class="lnk" data-c="addmiss">Agregarlos como filas</button>`:''}
+function aimgUI(){const op=!!(canW&&db);
+  if(!AIMGBOX){AIMGBOX=document.createElement('section');AIMGBOX.className='aimg';AIMGBOX.setAttribute('aria-labelledby','aimgt');
+    AIMGBOX.innerHTML=`<h3 id="aimgt">Imagen de lo aprobado</h3><p class="who">Recoge las ideas principales de los análisis publicados sobre artículos ya aprobados, lo que se cayó en las dos cámaras y los temas sensibles que todavía no se votan. Se actualiza sola.</p><div class="shr"><a data-c="dl" download hidden>Descargar imagen</a><button type="button" data-c="sh" hidden>Compartir imagen</button><button type="button" data-c="cp" hidden>Copiar imagen</button><span class="who" data-c="m" role="status"></span></div><img data-c="img" class="resprev" alt="Imagen con las ideas principales de lo aprobado hasta ahora" hidden><details class="aimged" data-c="ed" hidden><summary>Editar los textos de la imagen (solo operadores)</summary><p class="who">Una fila por tarjeta: artículos (uno o un grupo, p. ej. «12-15» o «104, 105, 108»), título corto, idea principal e ícono. Una tarjeta solo aparece cuando al menos uno de sus artículos está aprobado y tiene análisis publicado.</p><p class="who" data-c="miss"></p><div data-c="rows"></div><div class="shr"><button type="button" data-c="add">Agregar fila</button><button type="button" data-c="save">Guardar textos de la imagen</button><span class="who" data-c="em" role="status"></span></div></details>`;
+    const q=k=>AIMGBOX.querySelector(`[data-c="${k}"]`);
+    q('sh').onclick=async()=>{if(!AIMGB)return;try{await navigator.share({files:[new File([AIMGB],q('sh').dataset.fn,{type:'image/png'})],title:'Lo aprobado hasta ahora'})}catch(e){if(e.name!=='AbortError')q('m').textContent='No se pudo compartir; use «Descargar imagen».'}};
+    q('cp').onclick=async()=>{if(!AIMGB)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':AIMGB})]);q('m').textContent='Imagen copiada: péguela en WhatsApp Web o en el chat.'}catch(e){q('m').textContent='No se pudo copiar; use «Descargar imagen».'}};
+    q('ed').addEventListener('toggle',()=>{if(q('ed').open)aimgEdFill()});
+    AIMGBOX.addEventListener('click',async e=>{const t=e.target,d=t.dataset||{};
+      if(d.c==='add'){q('rows').insertAdjacentHTML('beforeend',aimgRow({}));q('rows').lastElementChild.querySelector('input').focus();return}
+      if(d.c==='addmiss'){const cov=new Set([...q('rows').querySelectorAll('[data-f=ns]')].flatMap(i=>aimgParse(i.value)));for(const n of Object.keys(AN).map(Number).filter(n=>!cov.has(n)&&(aApr('cam',n)||aApr('sen',n))).sort((a,b)=>a-b))q('rows').insertAdjacentHTML('beforeend',aimgRow({ns:[n],tit:PLAB[n]||'',ic:'doc'}));q('em').textContent='Complete el título y la idea de las filas nuevas y guarde.';return}
+      if(d.arm){t.closest('.aimrow')?.remove();return}
+      if(d.c==='save'){if(!(canW&&db))return;const items=[...q('rows').querySelectorAll('.aimrow')].map(r=>{const g=f=>r.querySelector(`[data-f="${f}"]`).value.trim();return {ns:aimgParse(g('ns')),tit:g('tit').slice(0,45),idea:g('idea').slice(0,160),ic:g('ic')}}).filter(it=>it.ns.length&&it.tit);
+        t.disabled=true;q('em').textContent='Guardando…';try{await db.doc('redes/img_aprobado').set({items,ts:Date.now(),by:me});q('em').textContent=`Guardado: ${items.length} filas. La imagen se actualiza en unos segundos.`;AIMGSIG=''}catch(err){q('em').textContent='No se pudo guardar ('+(err.code||err.message)+').'}t.disabled=false}});}
+  const ph=$('#aimgph');if(ph)ph.replaceWith(AIMGBOX);AIMGBOX.querySelector('[data-c="ed"]').hidden=!op;if(op)aimgMiss();
+  const sig=JSON.stringify([aimgSel().map(it=>[it.ns,it.tit,it.idea,it.ic,it.ns.map(n=>[est('cam',n).s,est('sen',n).s])]),coinc().ok.filter(x=>x.s==='N').map(x=>x.n),Object.keys(SENS).filter(n=>!aDec('cam',+n)&&!aDec('sen',+n)),voted('cam').length,voted('sen').length]);
+  if(sig!==AIMGSIG||Date.now()-AIMGTS>120000){AIMGSIG=sig;AIMGTS=Date.now();clearTimeout(AIMGT);AIMGT=setTimeout(genAprImg,500)}}
+async function genAprImg(){const q=k=>AIMGBOX.querySelector(`[data-c="${k}"]`);const cv=await drawAprImg();
+  cv.toBlob(b=>{if(!b)return;AIMGB=b;const u=URL.createObjectURL(b),img=q('img');if(img.dataset.u)URL.revokeObjectURL(img.dataset.u);img.dataset.u=u;img.src=u;img.hidden=false;
+    const d=new Date(),fn=`lo-aprobado-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.png`;
+    q('dl').href=u;q('dl').download=fn;q('dl').hidden=false;let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File([b],fn,{type:'image/png'})]}))}catch(e){}
+    q('sh').hidden=!can;q('sh').dataset.fn=fn;q('cp').hidden=!(navigator.clipboard&&window.ClipboardItem)},'image/png')}
 // ---------- jornadas, sensibles, análisis y alertas del Pacto ----------
 const PROP_SENS={"2":{"c":["pod","pop"],"nota":"Faculta al Gobierno (MinHacienda) para aplazar o reducir transferencias del PGN ya aprobado por el Congreso.","prop":1},"3":{"c":["pod"],"nota":"Traslada al Tesoro Nacional los excedentes de liquidez de los Fondos Especiales al cierre de cada año.","prop":1},"6":{"c":["pop"],"nota":"Las rentas de destinación específica atadas a los ingresos de la Nación se liquidan con el recaudo efectivo (salvo el SGP): si se recauda menos, se gira menos.","prop":1},"7":{"c":["pod"],"nota":"Facultades extraordinarias al Presidente por seis meses para suprimir, fusionar o escindir ministerios y entidades. La ponencia alternativa no las otorga.","prop":1},"11":{"c":["pod"],"nota":"Programa de enajenación de activos del Estado con traslado obligatorio a CISA; la alternativa deja el inventario obligatorio y la venta facultativa.","prop":1},"12":{"c":["pod"],"nota":"Modifica la Ley 226 de 1995 para acelerar la venta de participaciones del Estado; la alternativa no la modifica.","prop":1},"13":{"c":["pod"],"nota":"Procedimiento abreviado para vender participaciones del Estado (art. 10A Ley 226 de 1995); la alternativa no lo incluye.","prop":1},"14":{"c":["pod"],"nota":"Contratación de estudios, valoración y servicios de bolsa para la venta de participaciones estatales (Ley 226 de 1995).","prop":1},"15":{"c":["pod"],"nota":"Promoción de la enajenación de participaciones del Estado (art. 25 Ley 226 de 1995).","prop":1},"16":{"c":["cm","pop"],"nota":"Los gastos de personal del PGN deben bajar 20 % nominal en 2028 (sin incluir la fuerza pública).","prop":1},"17":{"c":["cm","pop"],"nota":"Reduce 50 % el gasto en contratos de prestación de servicios en 2027.","prop":1},"20":{"c":["cm","pop"],"nota":"Elimina descuentos y tarifas diferenciales en la prima del SOAT.","prop":1},"22":{"c":["pop","cm"],"nota":"El ingreso al productor de gasolina y ACPM refleja el precio internacional de referencia.","prop":1},"23":{"c":["pop","cm"],"nota":"Precios de combustibles líquidos con costos eficientes y precios de mercado.","prop":1},"31":{"c":["cm","pop"],"nota":"La cotización a salud del trabajador sube por tramos: 4,5 % entre 2 y 3 SMLMV hasta 9 % entre 20 y 25 SMLMV. La alternativa no la sube.","prop":1},"32":{"c":["pop"],"nota":"Traslada a la ADRES 0,5 de los 4 puntos del aporte a las cajas de compensación; la alternativa no toca ese aporte.","prop":1},"33":{"c":["pop"],"nota":"Saldos del Fondo de Fomento al Empleo y Protección al Cesante se destinan a pasivos de salud de las cajas.","prop":1},"34":{"c":["pop"],"nota":"Excedentes del FOSFEC (protección al cesante) cambian de destinación.","prop":1},"36":{"c":["pop"],"nota":"Los ahorros de quienes se trasladaron de régimen (Ley 2381 de 2024) siguen en las AFP hasta consolidar la pensión.","prop":1},"37":{"c":["pop","cm"],"nota":"Subsidio familiar en dinero solo para trabajadores de hasta 2 SMLMV (3 SMLMV sumando el cónyuge).","prop":1},"45":{"c":["reg","pop"],"nota":"Base gravable del impuesto a las cervezas; la alternativa no modifica ese impuesto.","prop":1},"46":{"c":["reg","pop"],"nota":"Sube las tarifas del impuesto al consumo de cervezas; la alternativa no lo modifica.","prop":1},"47":{"c":["reg","pop"],"nota":"Distribución de los ingresos adicionales del impuesto a las cervezas.","prop":1},"55":{"c":["cm"],"nota":"Limita la exclusión de IVA de boletas de cine y espectáculos a las de hasta 4 UVT y ajusta la de servicios educativos.","prop":1},"59":{"c":["cm","reg"],"nota":"Baja a 630 UVT al año el tope de la renta exenta del 25 % de los pagos laborales; la alternativa no lo reduce.","prop":1},"60":{"c":["cm","reg"],"nota":"Crea un tramo del 9 % entre 720 y 1.090 UVT; la alternativa sube el umbral exento a 1.400 UVT y grava más las rentas muy altas.","prop":1},"61":{"c":["reg"],"nota":"Dividendos de personas naturales: tarifa especial del 10 % sobre lo que supere 300 UVT, por fuera de la tabla progresiva.","prop":1},"63":{"c":["cm"],"nota":"Rentas exentas y deducciones de la cédula general limitadas al 40 % y a 1.180 UVT al año.","prop":1},"64":{"c":["cm"],"nota":"Retención en la fuente de los salarios ajustada a la nueva tabla.","prop":1},"65":{"c":["cm"],"nota":"Baja los topes para no declarar renta: ingresos de 1.040 UVT y renta líquida de 720 UVT.","prop":1},"71":{"c":["cm"],"nota":"Sube al 10 % el impuesto al consumo de vehículos familiares de menos de USD 30.000.","prop":1},"98":{"c":["reg"],"nota":"Crea el RUGE: estabilidad tributaria para grandes inversiones; la alternativa no crea regímenes de excepción.","prop":1},"99":{"c":["reg"],"nota":"Impuesto de normalización tributaria por activos omitidos; la alternativa no lo incluye.","prop":1},"100":{"c":["reg"],"nota":"Normalización tributaria de criptoactivos; la alternativa no la incluye.","prop":1},"104":{"c":["pod","pop"],"nota":"Si la cuenta de control llega a −0,5 % del PIB, el Gobierno adopta un ajuste fiscal por ley o por actos administrativos.","prop":1},"105":{"c":["pod"],"nota":"El CONFIS identifica y cuantifica la desviación de la meta de balance estructural y propone la senda de retorno.","prop":1},"108":{"c":["pod","pop"],"nota":"Ancla el gasto del proyecto de PGN a los niveles fijados en el Marco Fiscal de Mediano Plazo, documento del Ministerio de Hacienda que el Congreso no vota como ley.","prop":1},"110":{"c":["pop"],"nota":"La Nación paga en diez cuotas anuales, desde 2027, lo que le debe al FONPET (pensiones territoriales).","prop":1},"111":{"c":["pop"],"nota":"El aporte del 10 % de los ingresos corrientes de libre destinación al FONPET queda a cargo de los departamentos; según el senador Wilson Arias, municipios y distritos dejan de aportar.","prop":1},"113":{"c":["pop"],"nota":"Permite reducir, reorganizar o suspender los Equipos Básicos de Salud financiados por el PGN.","prop":1},"117":{"c":["pop"],"nota":"Baja a 25 SMLMV el umbral del contrabando penal; según la alternativa, lleva a la vía penal a pequeños comerciantes.","prop":1},"147":{"c":["pod"],"nota":"Facultades extraordinarias para reestructurar la DIAN.","prop":1},"153":{"c":["reg"],"nota":"Facilidad de pago abreviada para deudas tributarias; la alternativa no incluye alivios.","prop":1},"154":{"c":["reg"],"nota":"Reducción transitoria de sanciones e intereses moratorios; la alternativa no la incluye.","prop":1},"155":{"c":["reg"],"nota":"Reducción transitoria de sanciones e intereses por omisión o corrección; la alternativa no la incluye.","prop":1},"156":{"c":["reg"],"nota":"Terminación por mutuo acuerdo de procesos tributarios con rebajas; la alternativa no la incluye.","prop":1},"157":{"c":["reg"],"nota":"Conciliación contencioso-administrativa tributaria con rebajas; la alternativa no la incluye.","prop":1},"158":{"c":["reg"],"nota":"Concurrencia de los beneficios de los alivios tributarios.","prop":1},"161":{"c":["pop"],"nota":"Deroga el art. 243 del ET: los 9 puntos de renta destinados a ICBF, SENA, salud, primera infancia e IES públicas. La alternativa no lo deroga.","prop":1}};
 let REDES={},redSub=null,andSub=null,JOR=[],SENS={...PROP_SENS},AN={},AND={},JED=null,APRED=null,bAllOpen=false;
@@ -1826,7 +1976,7 @@ function jGroups(L){const m=new Map();for(const j of JOR)m.set(j,[]);const sin=n
   const out=[...m.entries()].map(([j,items])=>({j,lab:jLab(j),st:jEstado(j),items,ini:j.ini}));
   for(const g of sin.values())out.push({j:null,lab:`Día ${dNum(g.t)} · ${jFecha(g.t)}`,st:'',items:g.items,ini:g.t});
   return out.sort((a,b)=>a.ini-b.ini)}
-function renderJorn(){const el=$('#jorn');if(!el)return;const o=jOpen(),op=!!(canW&&db),R=JOR.filter(j=>!j.prog),last=R[R.length-1],next=JOR.find(j=>j.prog&&j.ini>Date.now()-12*3600e3);
+function renderJorn(){repState();const el=$('#jorn');if(!el)return;const o=jOpen(),op=!!(canW&&db),R=JOR.filter(j=>!j.prog),last=R[R.length-1],next=JOR.find(j=>j.prog&&j.ini>Date.now()-12*3600e3);
   let t='';if(o)t=`<span class="jdot" aria-hidden="true"></span><b>${esc(jLab(o))}</b> · jornada en curso desde las ${hhmm(o.ini)}`;
   else if(last)t=`<b>${esc(jLab(last))}</b> · jornada cerrada (${jFecha(last.fin)}, ${hhmm(last.fin)})`;else{const K=dayKeys();if(K.length){const t0=new Date(K[K.length-1]).getTime()+12*3600e3;t=`<b>Día ${K.length} · ${jFecha(t0)}</b> · última jornada con votaciones`}else if(op)t='Aún no hay jornadas registradas.'}
   if(next)t+=`${t?' · ':''}Próxima: <b>${esc(jLab(next))}</b>`;
@@ -1894,14 +2044,14 @@ function aCard(c,x,both){const n=x.n,ar=ARTS.find(a=>a.n===n),op=!!(canW&&db),dr
 function aChips(c,L){return L.length?`<div class="chips">${L.sort((a,b)=>a.n-b.n).map(x=>`<button type="button" class="chip" data-open="${x.n}" title="${esc(ARTS.find(a=>a.n===x.n)?.tema||'')}">${x.n}${PLAB[x.n]?' · '+esc(PLAB[x.n]):''}${x.si!=null&&x.si!==''?` <span class="who">(${x.si}–${x.no??''})</span>`:''}</button>`).join('')}</div>`:'<p class="who">Ninguno por ahora.</p>'}
 function renderApr(){const v=$('#v-apr');if(!v||v.hidden)return;const ae=document.activeElement;if(APRED!=null&&ae&&v.contains(ae)&&ae.tagName==='TEXTAREA')return;
   const CI=coinc(),by=k=>CI.ok.filter(x=>x.s===k).map(x=>({...x.c,n:x.n}));
-  let h=`<h2>Lo aprobado</h2><p class="who" style="max-width:85ch">Lo que ya decidieron las plenarias y las alertas sobre los artículos más sensibles para la clase media, los sectores populares, la progresividad tributaria y los límites del poder.</p>`+refBox();
+  let h=`<h2>Lo aprobado</h2><p class="who" style="max-width:85ch">Lo que ya decidieron las plenarias y las alertas sobre los artículos más sensibles para la clase media, los sectores populares, la progresividad tributaria y los límites del poder.</p>`+refBox()+'<div id="aimgph"></div>';
   h+=`<section class="asec"><h3>Aprobado igual en las dos cámaras (no requiere conciliación)</h3><p class="who">Artículos con el mismo resultado en Cámara y Senado. La comparación supone que las dos plenarias partieron del mismo texto de ponencia.</p>
 <h4>Aprobados como venían en las dos (${by('A').length})</h4>${by('A').length?by('A').sort((a,b)=>a.n-b.n).map(x=>aCard('ambas',x,CI.ok.find(o=>o.n===x.n))).join(''):'<p class="who">Ninguno por ahora.</p>'}<h4>Negados o suprimidos en las dos (${by('N').length})</h4>${aChips('ambas',by('N'))}${by('M').length?`<h4>Aprobados con las mismas modificaciones (${by('M').length})</h4>${by('M').sort((a,b)=>a.n-b.n).map(x=>aCard('ambas',x,CI.ok.find(o=>o.n===x.n))).join('')}`:''}${CI.bad.length?`<p class="who" style="margin-top:10px">${CI.bad.length} artículo${CI.bad.length===1?'':'s'} con resultado distinto: ver la pestaña «Conciliación».</p>`:''}</section>`;
   for(const c of ['cam','sen']){const all=voted(c).filter(x=>['A','M','N'].includes(x.s)),k=s=>all.filter(x=>x.s===s),okN=new Set(CI.ok.filter(o=>['A','M'].includes(o.s)).map(o=>o.n)),sens0=all.filter(x=>['A','M'].includes(x.s)&&(SENS[x.n]?.c||[]).length).sort((a,b)=>a.n-b.n),sens=sens0.filter(x=>!okN.has(x.n)),sAmb=sens0.filter(x=>okN.has(x.n)).map(x=>x.n);
     h+=`<section class="asec"><h3>${CN[c]}: ${all.length} artículo${all.length===1?'':'s'} decidido${all.length===1?'':'s'}</h3>
 <h4>Alertas sobre lo aprobado (${sens.length})</h4>${sens.length?sens.map(x=>aCard(c,x)).join(''):`<p class="who">${Object.keys(SENS).length?(sAmb.length?'Fuera de los aprobados igual en las dos cámaras, ninguno de los artículos marcados como sensibles ha sido aprobado aún en esta cámara.':'Ninguno de los artículos marcados como sensibles ha sido aprobado aún en esta cámara.'):'La clasificación de artículos sensibles aún no está cargada. Los operadores la marcan desde la ficha de cada artículo.'}</p>`}${sAmb.length?`<p class="who">Sensibles ya aprobados igual en las dos cámaras (su análisis está arriba): ${sAmb.map(n=>'art. '+n).join(', ')}.</p>`:''}
 <h4>Aprobados como venían en la ponencia (${k('A').length})</h4>${aChips(c,k('A'))}<h4>Aprobados con modificaciones (${k('M').length})</h4>${(()=>{const inS=new Set(sens.map(x=>x.n)),ms=k('M').sort((a,b)=>a.n-b.n),rest=ms.filter(x=>!inS.has(x.n)),dup=ms.filter(x=>inS.has(x.n)).map(x=>x.n);return (rest.length?rest.map(x=>aCard(c,x)).join(''):'')+(dup.length?`<p class="who">Con su análisis arriba, en «Alertas sobre lo aprobado»: ${dup.map(n=>'art. '+n).join(', ')}.</p>`:'')+(!ms.length?'<p class="who">Ninguno por ahora.</p>':'')})()}<h4>Negados o suprimidos (${k('N').length})</h4>${aChips(c,k('N'))}</section>`}
-  const op0=[...v.querySelectorAll('details.xref')].map(d=>d.open);v.innerHTML=h;[...v.querySelectorAll('details.xref')].forEach((d,i)=>{if(op0[i])d.open=true});if(APRED!=null)document.getElementById('aedt')?.focus()}
+  const op0=[...v.querySelectorAll('details.xref')].map(d=>d.open);v.innerHTML=h;aimgUI();[...v.querySelectorAll('details.xref')].forEach((d,i)=>{if(op0[i])d.open=true});if(APRED!=null)document.getElementById('aedt')?.focus()}
 $('#v-apr').addEventListener('click',e=>{const t=e.target.closest('[data-tfopen]');if(t)openTF(+t.dataset.tfopen)});
 $('#v-apr').addEventListener('click',async e=>{const d=e.target.dataset||{};if(!db||!canW)return;
   if(d.aedit){APRED=d.aedit;renderApr();return}
