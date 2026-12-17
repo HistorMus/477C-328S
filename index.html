@@ -53,9 +53,14 @@ header .sub{color:var(--gl);margin:4px 0 14px;font-size:15px}
 .repmsg{font-size:13px;color:#ffd0c6;flex-basis:100%;min-height:0}
 .kpis{display:flex;flex-wrap:wrap;gap:8px 26px;padding:10px 0 14px;border-top:1px solid rgba(255,255,255,.18)}
 .kpis div{font-size:13px;color:#cfe3d6}.kpis strong{display:block;font:700 26px/1.1 "Inter Tight";color:#fff}
-.tabs{display:flex;gap:4px;flex-wrap:wrap}
-.tabs button{background:none;border:0;color:#cfe3d6;padding:10px 14px;border-radius:10px 10px 0 0;min-height:44px;font-weight:600}
-.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tabhint{color:var(--gl);font-size:13px;font-weight:600;margin:14px 0 6px;letter-spacing:.02em}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:flex-end}
+.tabs button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.5);border-bottom:0;color:#fff;padding:12px 20px;border-radius:12px 12px 0 0;min-height:50px;font-weight:700;font-size:16px;cursor:pointer;box-shadow:inset 0 -3px 0 rgba(0,0,0,.2);transition:background .15s}
+.tabs button::after{content:"▾";margin-left:8px;font-size:.8em;opacity:.85}
+.tabs button:hover{background:rgba(255,255,255,.28)}
+.tabs button:focus-visible{outline:3px solid #F5B800;outline-offset:-3px}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);border-color:var(--bg);box-shadow:inset 0 5px 0 #F5B800;font-size:17px}
+@media (max-width:600px){.tabs{display:grid;grid-template-columns:1fr 1fr;padding-bottom:12px}.tabs button{border-radius:12px;border-bottom:1px solid rgba(255,255,255,.5);font-size:15px;padding:10px 12px;box-shadow:none}.tabs button[aria-selected=true]{font-size:15px;box-shadow:inset 0 0 0 3px #F5B800}}
 .jorn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;color:#e6f5c8;font-size:14px}
 .jorn .jtx b{color:#fff}
 .jorn .jdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#FBC928;margin-right:6px;vertical-align:middle}
@@ -170,13 +175,12 @@ footer.gf{max-width:1400px;margin:40px auto 30px;padding:16px clamp(14px,3vw,32p
 <div class="hact"><button type="button" id="tvbtn">Modo pantalla</button><button type="button" id="resbtn">Resumen de la sesión</button><button type="button" id="segbtn">Artículos que sigo <span id="segn"></span></button></div>
 <p class="snap" id="snap"><span class="live-dot" aria-hidden="true"></span><b>En vivo</b><span id="vis"></span></p>
 <div class="kpis" id="kpis"></div>
-<nav class="tabs" role="tablist">
+<p class="tabhint" id="tabhint">Secciones del tablero · toque una pestaña para desplegar su contenido</p>
+<nav class="tabs" role="tablist" aria-labelledby="tabhint">
 <button role="tab" data-v="art" aria-selected="true">Articulado</button>
 <button role="tab" data-v="apr" aria-selected="false">Lo aprobado</button>
 <button role="tab" data-v="bph" aria-selected="false">Bancada PH</button>
 <button role="tab" data-v="conc" aria-selected="false">Conciliación</button>
-<button role="tab" data-v="log" aria-selected="false">Bitácora</button>
-<button role="tab" data-v="ayuda" aria-selected="false">Cómo usar</button>
 </nav>
 </div></header>
 
