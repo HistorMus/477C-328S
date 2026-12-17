@@ -646,7 +646,7 @@ async function contarVisita(){
   try{ya=sessionStorage.getItem('rescate.vis')==='1'}catch(e){}
   if(!ya){
     try{await ref.update({n:firebase.firestore.FieldValue.increment(1)})}
-    catch(e){if(e.code==='not-found'){try{await ref.set({n:1})}catch(e2){}}}
+    catch(e){if(e.code==='not-found'||e.code==='permission-denied'){try{await ref.set({n:1})}catch(e2){}}}
     try{sessionStorage.setItem('rescate.vis','1')}catch(e){}
   }
   verVisitas();
