@@ -1,11 +1,8 @@
-name: Pulso en X (borrador para revisión)
+name: Pulso en X (desactivado; solo manual)
 
 # Cada 30 minutos entre las 8:00 a. m. y las 11:30 p. m. de Bogotá (UTC-5).
 # Deja un BORRADOR en Firebase; nada se publica sin que un operador lo revise en la pestaña «Tendencias».
 on:
-  schedule:
-    - cron: '0,30 13-23 * * *'
-    - cron: '0,30 0-4 * * *'
   workflow_dispatch: {}
 
 permissions:

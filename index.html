@@ -56,6 +56,43 @@ header .sub{color:var(--gl);margin:4px 0 14px;font-size:15px}
 .tabs{display:flex;gap:4px;flex-wrap:wrap}
 .tabs button{background:none;border:0;color:#cfe3d6;padding:10px 14px;border-radius:10px 10px 0 0;min-height:44px;font-weight:600}
 .tabs button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.jorn{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px;color:#e6f5c8;font-size:14px}
+.jorn .jtx b{color:#fff}
+.jorn .jdot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#FBC928;margin-right:6px;vertical-align:middle}
+.jorn button{min-height:36px;border-radius:999px;border:1.5px solid rgba(255,255,255,.55);background:rgba(255,255,255,.08);color:#fff;padding:0 12px;font-weight:600;cursor:pointer}
+.jorn button.jgo{background:#FBC928;color:#1d1d1d;border-color:#FBC928}
+.pacal{border:2px solid #ff6b6b;border-radius:12px;padding:10px 14px;margin:0 0 12px;color:#fff;background:rgba(200,16,46,.3);animation:pacpulse 1.8s ease-in-out infinite}
+.pacal b.t{display:block;font-size:15px;margin-bottom:4px}
+.pacal ul{margin:4px 0 8px;padding-left:18px}.pacal li{margin:2px 0;font-size:14px}
+.pacal button{min-height:36px;border-radius:999px;border:0;background:#fff;color:#8b0d20;font-weight:700;padding:0 14px;cursor:pointer}
+@keyframes pacpulse{0%,100%{background:rgba(200,16,46,.22);box-shadow:0 0 0 0 rgba(255,107,107,0)}50%{background:rgba(200,16,46,.55);box-shadow:0 0 0 5px rgba(255,107,107,.35)}}
+.tabs button.alrt,.tabs button.alrt[aria-selected=true]{background:#C8102E;color:#fff;animation:tabpulse 1.8s ease-in-out infinite}
+.tabs button .acount{display:inline-block;min-width:20px;padding:0 6px;margin-left:6px;border-radius:999px;background:#fff;color:#8b0d20;font-size:12px;font-weight:800}
+@keyframes tabpulse{0%,100%{opacity:1}50%{opacity:.55}}
+@media (prefers-reduced-motion:reduce){.pacal,.tabs button.alrt{animation:none}}
+.sens{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:2px 8px;margin:2px 4px 2px 0;background:#472057;color:#fff;vertical-align:middle}
+.balrt{border:2px solid var(--bad);border-radius:12px;padding:12px 16px;margin:16px 0;background:color-mix(in srgb,var(--bad) 8%,transparent)}
+.balrt.none{border-color:var(--line);background:none}
+.balrt h2{margin:0 0 6px;font-size:22px}
+.balrt .bgrp h3{margin:12px 0 6px}
+details.ball{margin:22px 0}details.ball>summary{cursor:pointer;font-weight:700;font-size:17px;min-height:44px;display:flex;align-items:center}
+.apr h2{margin:20px 0 6px;font-size:26px}
+.apr .asec{margin:18px 0 30px;padding-top:6px;border-top:1px solid var(--line)}
+.apr h4{margin:14px 0 6px;font-size:16px}
+.apr .aitem{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0;background:var(--card)}
+.apr .ahd{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline}
+.apr .ahd b{font-size:16.5px}
+.apr .anl{border-left:4px solid #472057;padding:4px 12px;margin:10px 0 2px}
+.apr .anl p{margin:6px 0;max-width:85ch}
+.apr .afirma{font-size:12.5px;color:var(--mut)}
+.apr .aed textarea{width:100%;min-height:150px;font:inherit}
+.apr .aed input{width:100%}
+.apr .chips{display:flex;flex-wrap:wrap;gap:6px}
+.apr .chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13.5px;background:var(--bg);color:var(--ink);cursor:pointer;min-height:32px}
+.apr .stt{font-size:12.5px;font-weight:700;border-radius:999px;padding:2px 8px;color:#fff}
+.dsens{margin:8px 0}.dsens label{margin-right:12px;display:inline-flex;gap:6px;align-items:center;min-height:36px}
+.jrow{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;border-bottom:1px solid var(--line);padding:10px 0}
+.jrow b{min-width:60px}
 </style>
 <style>
 .brand{background:#fff;color:#1b2a5e}
@@ -95,21 +132,23 @@ footer.gf{max-width:1400px;margin:40px auto 30px;padding:16px clamp(14px,3vw,32p
 <div class="lv"><b>Cámara · en discusión</b><div class="now" id="lv-cam">—</div><div class="meta" id="lvm-cam"></div></div>
 <div class="lv"><b>Senado · en discusión</b><div class="now" id="lv-sen">—</div><div class="meta" id="lvm-sen"></div></div>
 </div>
+<div class="pacal" id="pacal" role="status" aria-live="polite" hidden></div>
 <div class="rep" id="rep" aria-labelledby="reph">
 <div class="reph"><b id="reph">Reporte en vivo</b><span class="upd" id="upd" aria-live="polite"></span></div>
 <form class="repf" id="repf" hidden><select id="repc" aria-label="Corporación del reporte"><option value="cam">Cámara</option><option value="sen">Senado</option><option value="">General</option></select><textarea id="rept" maxlength="1000" rows="2" placeholder="Reporte breve: quién interviene, qué anuncia la Presidencia, cómo va la votación…" aria-label="Texto del reporte"></textarea><button type="submit">Publicar</button><span class="repmsg" id="repmsg" role="status"></span></form>
 <ol class="repl" id="repl"><li class="empty">Todavía no hay reportes.</li></ol>
 <button type="button" class="repmore" id="repmore" hidden>Ver todos los reportes</button>
 </div>
+<div class="jorn" id="jorn" aria-live="polite" hidden></div>
 <div class="hact"><button type="button" id="tvbtn">Modo pantalla</button><button type="button" id="resbtn">Resumen de la sesión</button><button type="button" id="segbtn">Artículos que sigo <span id="segn"></span></button></div>
 <p class="snap" id="snap"><span class="live-dot" aria-hidden="true"></span><b>En vivo</b><span id="vis"></span></p>
 <div class="kpis" id="kpis"></div>
 <nav class="tabs" role="tablist">
 <button role="tab" data-v="art" aria-selected="true">Articulado</button>
+<button role="tab" data-v="apr" aria-selected="false">Lo aprobado</button>
 <button role="tab" data-v="bph" aria-selected="false">Bancada PH</button>
 <button role="tab" data-v="conc" aria-selected="false">Conciliación</button>
 <button role="tab" data-v="log" aria-selected="false">Bitácora</button>
-<button role="tab" data-v="tend" aria-selected="false">Tendencias</button>
 <button role="tab" data-v="ayuda" aria-selected="false">Cómo usar</button>
 </nav>
 </div></header>
@@ -263,7 +302,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <section class="view" id="v-bph" hidden></section>
 <section class="view" id="v-conc" hidden></section>
 <section class="view" id="v-log" hidden></section>
-<section class="view" id="v-tend" hidden></section>
+<section class="view apr" id="v-apr" hidden></section>
 <section class="view" id="v-ayuda" hidden>
 <h2 style="margin:20px 0 10px;font-size:24px">Cómo usar el tablero</h2>
 <ol style="max-width:70ch">
@@ -283,6 +322,9 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <li><b>Modificaciones aprobadas:</b> en la ficha de cada artículo, la sección «Modificaciones aprobadas» guarda cada cambio (tipo, aparte, origen y texto). Para un bloque, escriba los artículos en la barra inferior y pulse «Modificaciones…»: aparece una casilla por artículo; llene solo los que cambiaron. Luego registre la votación como «Aprobado»: los artículos con modificaciones quedan como «Aprobado con modificaciones». La conciliación compara estas modificaciones entre Cámara y Senado.</li>
 <li><b>Proposiciones en plenaria:</b> regístrelas en la ficha del artículo (o como artículo nuevo) con autor, tipo, aval del Gobierno y resultado.</li>
 <li><b>Recuadros bajo cada artículo:</b> «Proyecto de ley» (texto radicado cuando está disponible), «Primer debate» (texto aprobado en comisiones), «Ponencia 2.º debate», «Comparar versiones» (las tres en columnas), las proposiciones por tipo (primer debate, bancada y las registradas en plenaria), la posición de la ponencia alternativa y lo ocurrido en comisiones. Cada recuadro se abre y se cierra con un clic.</li>
+<li><b>Alertas del Pacto:</b> cuando un artículo marcado «en discusión» tiene proposiciones de congresistas del Pacto, la pestaña «Bancada PH» se enciende en rojo (pulso lento) y arriba aparece un aviso con el artículo, el tipo y los autores; el detalle está al inicio de «Bancada PH». El listado completo sigue plegado al final de esa pestaña.</li>
+<li><b>Jornadas:</b> al empezar la sesión pulse «Abrir jornada» (arriba) y al terminar «Cerrar jornada». Cada votación queda en su jornada (Día 1, Día 2…); en «Editar jornadas» se corrigen horas y se anotan las programadas. El resumen de la sesión se puede ver por jornadas, solo la jornada actual o todo lo votado.</li>
+<li><b>Lo aprobado y artículos sensibles:</b> en la ficha marque si el artículo es sensible (clase media, sectores populares, regresivo en impuestos, facultades y contrapesos). En «Lo aprobado», los sensibles aprobados muestran «Escribir análisis»: guarde el borrador y publíquelo tras revisarlo; sale firmado por las UTLs del Pacto Histórico.</li>
 <li><b>Bancada Pacto Histórico:</b> el recuadro rojo bajo cada artículo y la pestaña «Bancada PH» muestran las proposiciones de la carpeta compartida en Drive: tipo, congresista, qué propone, texto completo y justificación. Cada una está asociada al artículo de la ponencia con el que se vota; si el documento cita la numeración del texto aprobado u otra distinta, aparece una alerta roja con el número correcto. Desde «Editar estado, artículo o nota» se registra si se radicó, avaló, aprobó o negó, se corrige el artículo y se deja una nota; «Registrar proposición» agrega una que aún no esté en el Drive. Las proposiciones del Drive se actualizan cuando se pide a Claude sincronizar la carpeta; los estados y notas del equipo se conservan.</li>
 <li><b>Conciliación:</b> compara artículo por artículo lo aprobado en cada plenaria y señala dónde hay diferencias. Arriba trae la «Imagen de las coincidencias» (artículos con el mismo resultado en las dos plenarias y los que requieren conciliación), para descargar, copiar o compartir; se actualiza sola.</li>
 </ol>
@@ -413,13 +455,20 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <div class="dlg" id="resdlg" hidden><div class="pan" role="dialog" aria-modal="true" aria-labelledby="resh">
 <button class="close" id="resx" aria-label="Cerrar">✕</button>
 <h2 id="resh">Resumen de la sesión</h2>
-<div class="resf"><label>Corporación <select id="resc"><option value="cam">Cámara</option><option value="sen">Senado</option><option value="ambas">Ambas</option></select></label><label>Periodo <select id="resp"><option value="hoy">Hoy</option><option value="todo">Todo lo votado</option></select></label><label>Diseño de la imagen <select id="resd"><option value="panal">Panal</option><option value="tarjeta">Tarjeta</option><option value="cuadricula">Cuadrícula</option></select></label></div>
+<div class="resf"><label>Corporación <select id="resc"><option value="cam">Cámara</option><option value="sen">Senado</option><option value="ambas">Ambas</option></select></label><label>Periodo <select id="resp"><option value="jor">Por jornadas</option><option value="act">Jornada actual</option><option value="todo">Todo lo votado</option></select></label><label>Diseño de la imagen <select id="resd"><option value="panal">Panal</option><option value="tarjeta">Tarjeta</option><option value="cuadricula">Cuadrícula</option></select></label></div>
 <h3>Imagen del estado de la votación</h3>
 <div class="shr"><a id="resdl" download hidden>Descargar imagen</a><button type="button" id="resshare" hidden>Compartir imagen</button><button type="button" id="rescpimg" hidden>Copiar imagen</button></div>
 <img id="resprev" class="resprev" alt="Cuadrícula con el estado de la votación de cada artículo por bloque" hidden>
 <h3>Texto para WhatsApp</h3>
 <pre id="rest" class="rest"></pre>
 <div class="shr"><a id="reswa" target="_blank" rel="noopener">Compartir texto por WhatsApp</a><button type="button" id="rescopy">Copiar texto</button><span class="who" id="resm" role="status"></span></div>
+</div></div>
+<div class="dlg" id="jordlg" hidden><div class="pan" role="dialog" aria-modal="true" aria-labelledby="jorh">
+<button class="close" id="jorx" aria-label="Cerrar">✕</button>
+<h2 id="jorh">Jornadas de sesión</h2>
+<p class="who">Cada votación queda en la jornada que estaba abierta cuando se registró. Aquí puede corregir horas, agregar jornadas pasadas o anotar las programadas (aparecen como «próxima»). Deje «Fin» vacío si la jornada sigue abierta.</p>
+<div id="jorl"></div>
+<div class="shr"><button type="button" id="joradd">Agregar jornada</button><button type="button" id="jorsave">Guardar cambios</button><span class="who" id="jorm" role="status"></span></div>
 </div></div>
 <div id="toasts" aria-live="assertive"></div>
 <div class="dlg" id="blqdlg" hidden><div class="pan blqp" role="dialog" aria-modal="true" aria-labelledby="blqh">
@@ -449,6 +498,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <p class="who" id="dsub"></p>
 <h2 id="dt"></h2>
 <div class="badges" id="dbadges"></div>
+<div class="dsens" id="dsens"></div>
 <div class="shr"><a id="dwa" target="_blank" rel="noopener">Compartir por WhatsApp</a><button type="button" id="dcopy">Copiar enlace</button><button type="button" id="dfollow" aria-pressed="false">Seguir este artículo</button><span class="who" id="dshm" role="status"></span></div>
 <div class="sec live-only"><h3>Registro en <span id="dcorp"></span></h3>
 <div class="frm">
@@ -620,8 +670,8 @@ const who=id=>canW?(names[id]||'Alguien'):'Operador';
   whoSet('Conectando…');
   const t=setTimeout(()=>whoSet('Sin conexión a los datos en vivo todavía; lo que vea puede estar desactualizado.'),10000);
   const err=e=>{whoSet('Error de datos: '+(e.code||''))};
-  db.collection('est').onSnapshot(s=>{const fc=!!s.metadata?.fromCache;if(!fc){clearTimeout(t);if(!canW)whoSet('En vivo')}for(const ch of s.docChanges()){if(ch.type==='removed')delete EST[ch.doc.id];else EST[ch.doc.id]=ch.doc.data()}refresh(s.docChanges().map(c=>+c.doc.id.split('-')[1]));kpis();updTime();if(cur)fillDetail(false);if(!$('#v-conc').hidden)renderConc();checkSeed(s);if(canW)nm(Object.values(EST).map(x=>x.by)).then(()=>{if(!$('#v-conc').hidden)renderConc()})},err);
-  db.collection('pp').onSnapshot(s=>{for(const ch of s.docChanges()){if(ch.type==='removed')delete PP[ch.doc.id];else PP[ch.doc.id]={id:ch.doc.id,...ch.doc.data()}}patchRows(s.docChanges().map(c=>c.doc.data()?.art));kpis();updTime();if(cur)renderPP();if(!$('#v-conc').hidden)renderConc()},err);
+  db.collection('est').onSnapshot(s=>{const fc=!!s.metadata?.fromCache;if(!fc){clearTimeout(t);if(!canW)whoSet('En vivo')}for(const ch of s.docChanges()){if(ch.type==='removed')delete EST[ch.doc.id];else EST[ch.doc.id]=ch.doc.data()}refresh(s.docChanges().map(c=>+c.doc.id.split('-')[1]));kpis();updTime();if(cur)fillDetail(false);if(!$('#v-conc').hidden)renderConc();if(!$('#v-apr').hidden)renderApr();checkSeed(s);if(canW)nm(Object.values(EST).map(x=>x.by)).then(()=>{if(!$('#v-conc').hidden)renderConc();if(!$('#v-apr').hidden)renderApr()})},err);
+  db.collection('pp').onSnapshot(s=>{for(const ch of s.docChanges()){if(ch.type==='removed')delete PP[ch.doc.id];else PP[ch.doc.id]={id:ch.doc.id,...ch.doc.data()}}patchRows(s.docChanges().map(c=>c.doc.data()?.art));kpis();updTime();if(cur)renderPP();if(!$('#v-conc').hidden)renderConc();if(!$('#v-apr').hidden)renderApr()},err);
   db.collection('live').onSnapshot(s=>{for(const d of s.docs)LIVE[d.id]=d.data();showLive();refresh(ARTS.map(a=>a.n));updTime()},err);
   subRep();subBlq();
   contarVisita();setInterval(()=>verVisitas(),5*60*1000);
@@ -810,7 +860,7 @@ function rowHTML(a){
 let TX=null,txP=null;
 function loadTX(){if(!txP)txP=Promise.resolve().then(()=>EMB('d-tx')).then(d=>{TX=d;for(const n of OPENX.keys())patchRows([n])}).catch(()=>{txP=null});return txP}
 
-function render(){
+function render(){pactoUI();
   blqUI();
   if(!ARTS.length)return;
   let h='',lt='',lc='';
@@ -830,7 +880,7 @@ function kpis(){
   const cb=ARTS.filter(a=>conc(a.n).k==='bad').length;
   $('#kpis').innerHTML=[[f('cam')+'/161','votados en Cámara'],[f('sen')+'/161','votados en Senado'],[Object.keys(PP).length,'proposiciones en plenaria'],[withP,'artículos con alguna proposición'],[161-withP,'artículos sin proposición'],[cb,'requieren conciliación'],[nb,`proposiciones de la bancada PH (${wb} artículos)`]].map(([v,l])=>`<div><strong>${esc(v)}</strong>${esc(l)}</div>`).join('');
 }
-function showLive(){for(const c of ['cam','sen']){const L=LIVE[c];$('#lv-'+c).textContent=L?.arts?.length?(L.arts.length>1?`Bloque: arts. ${L.arts.join(', ')}`:`Art. ${L.arts[0]} · ${ARTS.find(a=>a.n===L.arts[0])?.tema||''}`):'—';$('#lvm-'+c).textContent=L?.ts?`${L.bloque?L.bloque+' · ':''}desde ${hhmm(L.ts)}`:''}}
+function showLive(){pactoUI();for(const c of ['cam','sen']){const L=LIVE[c];$('#lv-'+c).textContent=L?.arts?.length?(L.arts.length>1?`Bloque: arts. ${L.arts.join(', ')}`:`Art. ${L.arts[0]} · ${ARTS.find(a=>a.n===L.arts[0])?.tema||''}`):'—';$('#lvm-'+c).textContent=L?.ts?`${L.bloque?L.bloque+' · ':''}desde ${hhmm(L.ts)}`:''}}
 
 // ---------- detail ----------
 function openArt(n){cur=ARTS.find(a=>a.n===+n);if(!cur)return;$('#dlg').hidden=false;fillDetail(true);$('#dclose').focus()}
@@ -839,6 +889,7 @@ function fillDetail(full){
   shareUI(a);
   $('#dt').textContent=`Artículo ${a.n}. ${a.tema}`;
   $('#dsub').textContent=`${a.tl}${a.cap?' · '+a.cap:''} · ${a.ap?'artículo '+a.ap+' del texto aprobado en primer debate':'artículo nuevo de la ponencia'}`;
+  setTimeout(fillSens,0);
   $('#dbadges').innerHTML=(ORG.has(a.n)?`<span class="bd org" title="${ORGT}">Votación orgánica · mayoría absoluta (art. 151 CP)</span>`:'')+a.tags.map(t=>`<span class="bd t">${esc(TAGS[t])}</span>`).join('')+(a.ch!=='sin cambios'?`<span class="bd ch">${a.ch==='nuevo'?'Nuevo en ponencia':'Modificado en ponencia'}</span>`:'');
   $('#dcorp').textContent=CN[corp];
   const focused=document.activeElement&&document.activeElement.closest('.frm');
@@ -948,15 +999,21 @@ function renderTV(){
 }
 setInterval(()=>{if(!$('#tv').hidden)renderTV()},30000);
 function resText(){
-  const cs=$('#resc').value==='ambas'?['cam','sen']:[$('#resc').value],hoy=$('#resp').value==='hoy',today=new Date().toDateString();
-  const out=['*Ley de Rescate Económico (PL 477/2026C – 328/2026S)*',`Resumen de votaciones ${hoy?'de hoy':'acumulado'} · ${new Date().toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`];
+  const cs=$('#resc').value==='ambas'?['cam','sen']:[$('#resc').value],per=$('#resp').value,cj=jCur();
+  const head=per==='act'&&cj?`Resumen de la jornada ${jLab(cj)}${cj.fin==null?' (en curso)':''}`:per==='jor'?'Resumen por jornadas':'Resumen acumulado';
+  const out=['*Ley de Rescate Económico (PL 477/2026C – 328/2026S)*',`${head} · corte ${new Date().toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`];
+  const cnts=L=>{const k=s=>L.filter(x=>x.s===s).length,p=[k('A')?`${k('A')} aprobado${k('A')>1?'s':''} como venía${k('A')>1?'n':''}`:'',k('M')?`${k('M')} con modificaciones`:'',k('N')?`${k('N')} negado${k('N')>1?'s':''}`:'',k('Ap')?`${k('Ap')} aplazado${k('Ap')>1?'s':''}`:''].filter(Boolean);return p.join(' · ')};
+  const lines=L=>groupVotes(L).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(g=>`• ${g.label}: *${ST[g.s]}*${g.si!=null&&g.si!==''?` (${g.si} a ${g.no??''})`:''}`);
   for(const c of cs){
-    const all=voted(c),L=hoy?all.filter(x=>x.ts&&new Date(+x.ts).toDateString()===today):all,cnt=s=>L.filter(x=>x.s===s).length;
-    out.push('',`*${CN[c].toUpperCase()}*`,`Votados en total: ${nVot(c)} de ${ARTS.length} artículos.`,`${hoy?'Hoy':'En total'}: ${cnt('A')} aprobados como venían · ${cnt('M')} aprobados con modificaciones · ${cnt('N')} negados · ${cnt('Ap')} aplazados.`);
-    const gs=groupVotes(L).reverse();
-    for(const g of gs)out.push(`• ${g.label}: *${ST[g.s]}*${g.si!=null&&g.si!==''?` (${g.si} a ${g.no??''})`:''}`);
-    if(!gs.length)out.push('• Sin votaciones registradas'+(hoy?' hoy.':'.'));
-    const Lv=LIVE[c];if(Lv?.arts?.length)out.push(`En discusión ahora: ${Lv.bloque?Lv.bloque+' · ':''}${Lv.arts.length===1?'art. ':'arts. '}${compact(Lv.arts)}${orgIn(Lv.arts).length?` (votación orgánica, mayoría absoluta: ${orgIn(Lv.arts).length===1?'art.':'arts.'} ${compact(orgIn(Lv.arts))})`:''}`);
+    const all=voted(c),nv=nVot(c);
+    out.push('',`*${CN[c].toUpperCase()}*`,`Avance: ${nv} de ${ARTS.length} artículos votados · ${ARTS.length-nv} por votar.`);
+    if(per==='todo'){out.push(`En total: ${cnts(all)||'sin votaciones'}.`,...lines(all));if(!all.length)out.push('• Sin votaciones registradas.')}
+    else{let G=jGroups(all);if(per==='act')G=G.filter(g=>g.j&&g.j===cj);
+      if(!G.length)out.push(per==='act'?'• No hay una jornada registrada todavía.':'• Sin votaciones registradas.');
+      for(const g of G){if(g.st==='programada'){out.push('',`_${g.lab} (programada)_`);continue}
+        const L=g.items.filter(x=>['A','M','N','Ap'].includes(x.s));out.push('',`_${g.lab}${g.st?` (${g.st})`:''}_ — ${L.length?`${L.length} artículo${L.length===1?'':'s'}: ${cnts(L)}`:'sin votaciones'}`);
+        out.push(...lines(L))}}
+    const Lv=LIVE[c];if(Lv?.arts?.length)out.push('',`En discusión ahora: ${Lv.bloque?Lv.bloque+' · ':''}${Lv.arts.length===1?'art. ':'arts. '}${compact(Lv.arts)}${orgIn(Lv.arts).length?` (votación orgánica, mayoría absoluta: ${orgIn(Lv.arts).length===1?'art.':'arts.'} ${compact(orgIn(Lv.arts))})`:''}`);
   }
   {const CI=coinc();out.push('',`*COINCIDEN EN CÁMARA Y SENADO* (${CI.ok.length} artículo${CI.ok.length===1?'':'s'})`);
    if(!CI.ok.length)out.push('• Aún no hay artículos con el mismo resultado en las dos plenarias.');
@@ -976,46 +1033,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#resdlg').hidde
 function routeHash(){const h=decodeURIComponent(location.hash.slice(1)),m=h.match(/^art-(\d{1,3})$/);if(m&&ARTS.length){openArt(+m[1]);return}if(h==='pantalla')openTV()}
 addEventListener('hashchange',routeHash);
 {const rh=setInterval(()=>{if(ARTS.length){clearInterval(rh);routeHash()}},300)}
-const TRQ=['reforma tributaria','ley de rescate'];
-function trendsSrc(){const req={comparisonItem:TRQ.map(k=>({keyword:k,geo:'CO',time:'now 7-d'})),category:0,property:''},eq=`q=${TRQ.map(encodeURIComponent).join(',')}&geo=CO&date=now 7-d`;return 'https://trends.google.com/trends/embed/explore/TIMESERIES?req='+encodeURIComponent(JSON.stringify(req))+'&tz=300&eq='+encodeURIComponent(eq)}
-function renderTend(){
-  const v=$('#v-tend');
-  if(!v.dataset.init){v.dataset.init='1';v.innerHTML=`<div class="tend"><h2>Tendencias</h2>
-<h3>Interés de búsqueda en Google · Colombia, últimos 7 días</h3>
-${window.PUB?`<iframe title="Google Trends: interés de búsqueda en Colombia" loading="lazy" src="${esc(trendsSrc())}"></iframe>`:'<p class="who">El gráfico de Google Trends se ve en la página pública.</p>'}
-<p class="who">Fuente: Google Trends. Compara las búsquedas de «${TRQ.join('» y «')}»; mide interés de búsqueda, no opinión (100 = el momento de mayor interés del periodo). <a href="https://trends.google.com/trends/explore?date=now%207-d&geo=CO&q=${TRQ.map(encodeURIComponent).join(',')}" target="_blank" rel="noopener">Abrir en Google Trends</a></p>
-<h3>Pulso en X</h3><div id="xpub"></div><div id="xdraft"></div></div>`}
-  subX();renderX();
-}
-document.querySelector('.tabs [data-v=tend]').addEventListener('click',renderTend);
-function xCard(d,draft){
-  const t=d.tono||{},tot=(+t.pos||0)+(+t.neg||0)+(+t.neu||0)||1,pc=x=>Math.round(100*(+x||0)/tot),id=esc(d.id);
-  return `<div class="xcard"><div class="xm"><b>${hhmm(d.desde)}–${hhmm(d.hasta)}</b><span>${(+d.n||0).toLocaleString('es-CO')} publicaciones${d.muestra&&d.muestra<d.n?` (muestra analizada: ${+d.muestra})`:''}</span><span>Tono: ${pc(t.neg)} % en contra · ${pc(t.neu)} % neutro · ${pc(t.pos)} % a favor</span></div>
-<div class="xbar" aria-hidden="true"><i style="width:${pc(t.neg)}%;background:#c0392b"></i><i style="width:${pc(t.neu)}%;background:#9aa5a0"></i><i style="width:${pc(t.pos)}%;background:#1e8e4e"></i></div>
-${draft?`<label>Resumen que se publicará<textarea data-xres="${id}">${esc(d.resumen||'')}</textarea></label>`:(d.resumen?`<p>${esc(d.resumen)}</p>`:'')}
-${d.hashtags?.length?`<p><b>Etiquetas más usadas:</b> ${d.hashtags.slice(0,8).map(h=>esc('#'+(h.t??h[0]))+' ('+(+(h.c??h[1]))+')').join(' · ')}</p>`:''}
-${d.posts?.length?`<p><b>Publicaciones con más interacción:</b></p><ul>${d.posts.slice(0,6).map(x=>`<li>${draft?`<input type="checkbox" data-xpost="${id}" value="${esc(x.id)}" checked aria-label="Incluir esta publicación"> `:''}<a href="https://x.com/i/web/status/${encodeURIComponent(x.id)}" target="_blank" rel="noopener">@${esc(x.user||'')}</a>: ${esc(String(x.text||'').slice(0,240))}</li>`).join('')}</ul>`:''}
-${draft?`<div class="shr"><button type="button" data-xpub="${id}">Publicar</button><button type="button" data-xdel="${id}">Descartar</button></div>`:''}
-<p class="who">${draft?'Borrador automático, pendiente de revisión':'Publicado'} · ${hhmm(d.ts)}. El tono se estima de forma automática y es indicativo.</p></div>`;
-}
-function renderX(){
-  const p=$('#xpub');if(!p)return;if(document.activeElement?.dataset?.xres)return;
-  p.innerHTML=X_PUB.length?X_PUB.map(d=>xCard(d,false)).join(''):'<p class="who">Todavía no hay resúmenes publicados.</p>';
-  $('#xdraft').innerHTML=canW&&db?`<h3>Borradores por revisar (solo operadores)</h3>${X_DRAFT.length?X_DRAFT.map(d=>xCard(d,true)).join(''):'<p class="who">No hay borradores pendientes. El proceso automático deja uno cada 30 minutos.</p>'}`:'';
-}
-function subX(){if(!db)return;
-  if(!xSub)xSub=db.collection('redes').orderBy('ts','desc').limit(6).onSnapshot(s=>{X_PUB=s.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.ts||0)-(a.ts||0));renderX()},()=>{});
-  if(canW&&!xdSub)xdSub=db.collection('redes_borrador').orderBy('ts','desc').limit(12).onSnapshot(s=>{X_DRAFT=s.docs.map(d=>({id:d.id,...d.data()})).filter(d=>!['publicado','descartado'].includes(d.estado)).sort((a,b)=>(b.ts||0)-(a.ts||0));renderX()},()=>{});
-}
-$('#v-tend').addEventListener('click',async e=>{const d=e.target.dataset||{};if(!db||!canW)return;
-  if(d.xpub){const dr=X_DRAFT.find(x=>x.id===d.xpub);if(!dr)return;
-    const res=[...document.querySelectorAll('[data-xres]')].find(x=>x.dataset.xres===d.xpub)?.value||'';
-    const keep=[...document.querySelectorAll('[data-xpost]')].filter(c=>c.dataset.xpost===d.xpub&&c.checked).map(c=>c.value);
-    e.target.disabled=true;
-    try{const {id,estado,...rest}=dr;await db.collection('redes').add({...rest,resumen:res.trim(),posts:(dr.posts||[]).filter(x=>keep.includes(x.id)),ts:Date.now(),pubBy:me,borrador:id});await db.doc('redes_borrador/'+id).update({estado:'publicado',revBy:me,revTs:Date.now()});log(`Pulso en X publicado (${hhmm(dr.desde)}–${hhmm(dr.hasta)})`)}
-    catch(err){e.target.disabled=false;toast('No se pudo publicar ('+esc(err.code||err.message)+').')}return}
-  if(d.xdel){e.target.disabled=true;try{await db.doc('redes_borrador/'+d.xdel).update({estado:'descartado',revBy:me,revTs:Date.now()})}catch(err){e.target.disabled=false;toast('No se pudo descartar ('+esc(err.code||err.message)+').')}}
-});
 segUI();
 // ---------- imagen del estado de la votación ----------
 const SCOL={d:['#FFF1E6','#9A3D00','Requiere conciliación'],v:['#F5B800','#1d1d1d','En votación'],a:['#1E7E45','#fff','Votado'],m:['#F0641E','#fff','Aprobado con proposición'],n:['#C8102E','#fff','Eliminado'],x:['#9AA3A8','#fff','Aplazado'],p:['#fff','#1d1d1d','Pendientes']};
@@ -1093,7 +1110,7 @@ async function drawCard(cs){
   try{await document.fonts?.ready}catch(e){}
   const S=2,W=1080,P=40,GAP=20,CWD=(W-2*P-GAP)/2,PAD=18,CHH=34,CG=6,F='"Inter Tight","Inter",system-ui,sans-serif',FB='"Inter",system-ui,sans-serif';
   const INK='#14201c',MUT='#5b6b65',LINE='#DCE5E0',VERDE='#00463c';
-  const hoy=$('#resp').value==='hoy',today=new Date().toDateString();
+  const cjr=jCur(),hoy=$('#resp').value==='act'&&!!cjr;
   const logo=document.querySelector('.brand img'),hasLogo=!!(logo&&logo.complete&&logo.naturalWidth);
   const now=new Date(),fecha=now.toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}),hora=now.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
   const h1=(document.querySelector('header h1')?.textContent||'Ley de Rescate').replace(/\s+en plenarias\s*$/i,'').trim();
@@ -1174,17 +1191,17 @@ async function drawCard(cs){
       y=maxY+4;
       if(ORG.size){if(D){ctx.beginPath();ctx.arc(P+8,y+9,5.5,0,7);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.fillStyle=INK;ctx.font=`500 14px ${FB}`;const oa=[...ORG].sort((a,b)=>a-b);ctx.fillText(`Votación orgánica, requiere mayoría absoluta (art. 151 CP): ${oa.length===1?'art.':'arts.'} ${oa.join(' y ')}`,P+20,y+2)}y+=28}
       // últimas votaciones
-      const L=voted(c).filter(x=>!hoy||(x.ts&&new Date(+x.ts).toDateString()===today)),all=groupVotes(L),gs=all.slice(0,5);
-      ctx.font=`500 15px ${FB}`;const vl=gs.map(g=>({g,lines:wrapTxt(ctx,g.label,W-2*P-2*PAD-96-260).slice(0,2)}));
+      const L=voted(c).filter(x=>!hoy||jorOf(x.ts)===cjr),all=groupVotes(L),gs=all.slice(0,5);
+      ctx.font=`500 15px ${FB}`;const vl=gs.map(g=>({g,lines:wrapTxt(ctx,g.label,W-2*P-2*PAD-128-260).slice(0,2)}));
       const VH=PAD+34+(vl.length?vl.reduce((s,v)=>s+v.lines.length*21+14,0)-14:20)+PAD;
       if(D){card(P,y,W-2*P,VH,16);let vy=y+PAD;
-        ctx.fillStyle=INK;ctx.font=`700 18px ${F}`;ctx.fillText(hoy?'Últimas votaciones de hoy':'Últimas votaciones',P+PAD,vy);
+        ctx.fillStyle=INK;ctx.font=`700 18px ${F}`;ctx.fillText(hoy?`Últimas votaciones · ${jLab(cjr)}`:'Últimas votaciones',P+PAD,vy);
         if(all.length>gs.length){ctx.textAlign='right';ctx.fillStyle=MUT;ctx.font=`400 13px ${FB}`;ctx.fillText(`las ${gs.length} más recientes de ${all.length}`,W-P-PAD,vy+4);ctx.textAlign='left'}
         vy+=34;
-        if(!vl.length){ctx.fillStyle=MUT;ctx.font=`400 15px ${FB}`;ctx.fillText(hoy?'Sin votaciones registradas hoy.':'Sin votaciones registradas.',P+PAD,vy)}
+        if(!vl.length){ctx.fillStyle=MUT;ctx.font=`400 15px ${FB}`;ctx.fillText(hoy?'Sin votaciones registradas en esta jornada.':'Sin votaciones registradas.',P+PAD,vy)}
         vl.forEach(({g,lines},i)=>{if(i){ctx.strokeStyle='#EDF1EF';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P+PAD,vy-7.5);ctx.lineTo(W-P-PAD,vy-7.5);ctx.stroke()}
-          ctx.fillStyle=MUT;ctx.font=`500 14px ${FB}`;ctx.fillText(hhmm(g.ts),P+PAD,vy+1);
-          ctx.fillStyle=INK;ctx.font=`500 15px ${FB}`;lines.forEach((s,j)=>ctx.fillText(s,P+PAD+96,vy+j*21));
+          ctx.fillStyle=MUT;ctx.font=`500 14px ${FB}`;ctx.fillText((dTag(g.ts)?dTag(g.ts)+' · ':'')+hhmm(g.ts),P+PAD,vy+1);
+          ctx.fillStyle=INK;ctx.font=`500 15px ${FB}`;lines.forEach((s,j)=>ctx.fillText(s,P+PAD+128,vy+j*21));
           const tal=g.si!=null&&g.si!==''?`${g.si} a ${g.no??''}`:'',rx=W-P-PAD;ctx.font=`500 14px ${FB}`;const tw=tal?ctx.measureText(tal).width+12:0;
           if(tal){ctx.textAlign='right';ctx.fillStyle=MUT;ctx.fillText(tal,rx,vy+1);ctx.textAlign='left'}
           ctx.font=`600 13px ${FB}`;const lab=ST[g.s]||g.s,lw=ctx.measureText(lab).width+20,px=rx-tw-lw;
@@ -1260,7 +1277,7 @@ async function drawPanal(cs){
     const CARDW=hasLogo?236:300,CARDH=124;
     let tf=48;ctx.font=`900 ${tf}px ${M}`;const T='EL PANAL DE LA LEY DE RESCATE';while(ctx.measureText(T).width>W-2*P-CARDW-30&&tf>30){tf-=1;ctx.font=`900 ${tf}px ${M}`}
     const nvOf=c=>{const k=lay.find(l=>l.c===c).cnt;return (k.a||0)+(k.m||0)+(k.n||0)};
-    const sub=cs.length>1?`Plenarias, segundo debate: Cámara ${nvOf('cam')} y Senado ${nvOf('sen')} de ${ARTS.length} artículos votados`:`Plenaria de ${CN[cs[0]]}, segundo debate: ${nvOf(cs[0])} de ${ARTS.length} artículos votados`;
+    const sub=cs.length>1?`Plenarias, segundo debate: Cámara ${nvOf('cam')} y Senado ${nvOf('sen')} de ${ARTS.length} artículos votados`:`Plenaria de ${CN[cs[0]]}, segundo debate: ${nvOf(cs[0])} de ${ARTS.length} artículos votados${jOpen()?' · '+jLab(jOpen())+' en curso':''}`;
     let sf=23;ctx.font=`700 ${sf}px ${M}`;while(ctx.measureText(sub).width>W-2*P-CARDW-30&&sf>15){sf-=.5;ctx.font=`700 ${sf}px ${M}`}
     const HH=Math.max(30+tf+14+sf+12+20+26,CARDH+40);
     if(D){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,cv.height);ctx.fillStyle=PU;ctx.fillRect(0,0,W,HH);
@@ -1279,11 +1296,13 @@ async function drawPanal(cs){
       const Lv=LIVE[c],la=[...(Lv?.arts||[])].sort((a,b)=>a-b);
       const disc=la.length?`En discusión ahora: ${Lv.bloque?Lv.bloque+' · ':''}${la.length===1?'art. ':'arts. '}${compact(la)}`:'';
       ctx.font=`600 17px ${FB}`;const dl=disc?wrapTxt(ctx,disc,W-2*P-30).slice(0,2):[];
-      const RH=30+10+24+dl.length*24;
+      const JG=jGroups(voted(c).filter(x=>['A','M','N'].includes(x.s))).filter(g=>g.st!=='programada'||true),jtx=JG.length?'Por jornada: '+JG.map(g=>`${g.j?`Día ${JOR.indexOf(g.j)+1} (${jFecha(g.j.ini)}${g.st==='en curso'?', en curso':g.st==='programada'?', programada':''})`:g.lab.replace(' (sin jornada registrada)','')}: ${g.items.length}`).join(' · '):'';
+      const RH=30+10+24+(jtx?24:0)+dl.length*24;
       if(D){ctx.fillStyle=PU;ctx.font=`900 26px ${M}`;const ttl=('Plenaria de '+CN[c]).toUpperCase();ctx.fillText(ttl,P,y+24);const tw=ctx.measureText(ttl).width;
         ctx.font=`800 19px ${M}`;ctx.fillText(`  ·  ${nv} de ${ARTS.length} votados`,P+tw,y+23);
         ctx.fillStyle='#4f3d5c';ctx.font=`500 17px ${FB}`;ctx.fillText(parts.join(' · '),P,y+30+10+17);
-        dl.forEach((s2,i)=>{const yy=y+30+10+24+i*24+17;if(!i){hexPath(ctx,P+9,yy-6,18);ctx.fillStyle=PAN.yel;ctx.fill();ctx.strokeStyle=PU;ctx.lineWidth=1.5;ctx.stroke()}
+        if(jtx){ctx.fillStyle=PU;ctx.font=`600 16px ${FB}`;ctx.fillText(jtx,P,y+30+10+24+16)}
+        dl.forEach((s2,i)=>{const yy=y+30+10+24+(jtx?24:0)+i*24+17;if(!i){hexPath(ctx,P+9,yy-6,18);ctx.fillStyle=PAN.yel;ctx.fill();ctx.strokeStyle=PU;ctx.lineWidth=1.5;ctx.stroke()}
           ctx.fillStyle=PU;ctx.font=`600 17px ${FB}`;ctx.fillText(s2,P+26,yy)})}
       y+=RH+18;
       // rótulos de los bloques
@@ -1298,7 +1317,7 @@ async function drawPanal(cs){
         const top=y+LH+5+5+16;
         const pos=[];colN(r.arts.length,L.ks[i]).forEach((cn,j)=>{for(let q=0;q<cn;q++)pos.push([j,q])});
         if(D)r.arts.forEach((n,ix)=>{const [j,ii]=pos[ix],cx=gx+w/2+j*.75*w,cy=top+(j%2?h/2:0)+ii*h+h/2,z=stCat(c,n),e=est(c,n);
-          const tally=['A','M','N'].includes(e.s)&&e.si!=null&&e.si!==''?`${e.si}–${e.no??''}`:'';cell(cx,cy,w,n,z,PLAB[n]||'',L.badge[n],tally);if(ORG.has(n))pills.push([cx,cy,w])});
+          const tl0=['A','M','N'].includes(e.s)&&e.si!=null&&e.si!==''?`${e.si}–${e.no??''}`:'',dk=['A','M','N'].includes(e.s)?dTag(e.ts):'',tally=[dk,tl0].filter(Boolean).join(' · ');cell(cx,cy,w,n,z,PLAB[n]||'',L.badge[n],tally);if(ORG.has(n))pills.push([cx,cy,w])});
         gx+=gw+.32*w});
       if(D)for(const [cx,cy,ww] of pills)orgPill(cx,cy+ww*.8660254/2,ww);
       y+=LH+5+5+16+L.bh+34;
@@ -1324,7 +1343,7 @@ async function drawPanal(cs){
     const items=[['a','Aprobado como venía'],['m','Con cambios'],['n','Negado o suprimido'],['x','Aplazado'],['v','En discusión'],['p','Pendiente']];
     ctx.font=`600 15px ${FB}`;const iw=items.map(([,t])=>30+ctx.measureText(t).width+26);ctx.font=`800 13px ${M}`;const bw0=ctx.measureText('B14').width+12;ctx.font=`600 15px ${FB}`;
     const otxt='votación orgánica: mayoría absoluta (art. 151 CP)';ctx.font=`800 11px ${M}`;const ow0=ctx.measureText('ORGÁNICA').width+16;ctx.font=`600 15px ${FB}`;const ow=ORG.size?26+ow0+8+ctx.measureText(otxt).width:0;
-    const btxt='se votaron juntos (voto en bloque)',bw=bw0+8+ctx.measureText(btxt).width+ow,rtxt=`Seguimiento en vivo: ${url} · UTLs Pacto Histórico`;ctx.font=`700 15px ${M}`;const rw=ctx.measureText(rtxt).width;
+    const btxt='se votaron juntos (voto en bloque) · D1, D2…: jornada de la votación',bw=bw0+8+ctx.measureText(btxt).width+ow,rtxt=`Seguimiento en vivo: ${url} · UTLs Pacto Histórico`;ctx.font=`700 15px ${M}`;const rw=ctx.measureText(rtxt).width;
     const lw=iw.reduce((t,v)=>t+v,0)+bw,two=lw+40+rw>W-2*P,FH=two?96:62;
     if(D){ctx.fillStyle=PAN.lav;ctx.fillRect(0,y,W,FH);let fx=P;const fy=y+36;
       items.forEach(([z,t],i)=>{const st=HS[z];hexPath(ctx,fx+11,fy-5,22);ctx.fillStyle=st.f;ctx.fill();ctx.strokeStyle=st.s;ctx.lineWidth=z==='p'?1:2;ctx.stroke();ctx.fillStyle='#2f2338';ctx.font=`600 15px ${FB}`;ctx.fillText(t,fx+30,fy);fx+=iw[i]});
@@ -1348,7 +1367,7 @@ async function drawPanal(cs){
       const wrap=mw=>{const out=[];let line='';for(const wd of t2.split(/ +/)){const tr=line?line+' '+wd:wd;if(ctx.measureText(tr).width>mw&&line){out.push(line);line=wd}else line=tr}if(line)out.push(line);return out};
       for(;;){ctx.font=`700 ${lf}px ${M}`;lines=wrap(w*.7);const ok=lines.length<=2&&ctx.measureText(lines[0]).width<=w*.8&&(!lines[1]||ctx.measureText(lines[1]).width<=w*.66);if(ok||lf<=w*.068)break;lf-=.25}
       ctx.fillStyle=st.t;lines.slice(0,2).forEach((l,i)=>ctx.fillText(l,cx,top+h*.64+i*lf*1.13))}
-    if(tally){ctx.font=`700 ${w*.084}px ${M}`;ctx.fillStyle=z==='n'?'#E9DDF0':'#6a567a';ctx.fillText(tally,cx,top+h*(ORG.has(n)?.885:.905))}
+    if(tally){ctx.font=`700 ${w*(tally.length>8?.074:.084)}px ${M}`;ctx.fillStyle=z==='n'?'#E9DDF0':'#6a567a';ctx.fillText(tally,cx,top+h*(ORG.has(n)?.885:.905))}
     ctx.textAlign='left'};
   const H=Math.ceil(paint(false)),S=Math.min(2,Math.sqrt(16e6/(W*H)));cv.width=Math.round(W*S);cv.height=Math.round(H*S);ctx.scale(S,S);paint(true);return cv;
 }
@@ -1432,7 +1451,7 @@ function renderRep(){
   $('#repl').innerHTML=sh.length?sh.map(r=>`<li><time>${hhmm(r.ts)}</time>${r.corp?`<span class="rc">${esc(CN[r.corp]||'')}</span>`:''}${REPED===r.id&&canW?`<textarea id="repedt" class="repedt" maxlength="1000" aria-label="Editar reporte">${esc(r.t)}</textarea><button type="button" data-repsave="${esc(r.id)}">Guardar</button><button type="button" data-repcancel="1">Cancelar</button>`:`${esc(r.t)}${r.ed?`<span class="rw">· editado ${hhmm(r.ed)}</span>`:''}${canW?`<span class="rw">· ${esc(who(r.by))}</span><button type="button" data-reped="${esc(r.id)}">Editar</button><button type="button" data-repdel="${esc(r.id)}">Borrar</button>`:''}`}</li>`).join(''):'<li class="empty">Todavía no hay reportes.</li>';
   $('#repmore').hidden=L.length<=5;$('#repmore').textContent=repAll?'Ver solo los últimos 5':`Ver todos los reportes (${L.length})`;
 }
-function repUI(){if($('#v-tend')?.dataset.init){subX();renderX()}const f=$('#repf');if(f){f.hidden=!(db&&canW);if(!f.hidden&&!$('#rept').value)$('#repc').value=corp}renderRep()}
+function repUI(){subRedes();renderJorn();const f=$('#repf');if(f){f.hidden=!(db&&canW);if(!f.hidden&&!$('#rept').value)$('#repc').value=corp}renderRep()}
 function updTime(){
   let m=0;const up=t=>{t=+t||0;if(t>m)m=t};
   for(const k in EST)up(EST[k]?.ts);for(const k in LIVE)up(LIVE[k]?.ts);for(const k in PP){up(PP[k]?.ts);up(PP[k]?.ts2)}for(const r of REP)up(r.ts);
@@ -1697,6 +1716,116 @@ async function genConcImg(){const q=k=>CIMGBOX.querySelector(`[data-c="${k}"]`);
     const d=new Date(),fn=`coinciden-camara-senado-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.png`;
     q('dl').href=u;q('dl').download=fn;q('dl').hidden=false;let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File([b],fn,{type:'image/png'})]}))}catch(e){}
     q('sh').hidden=!can;q('sh').dataset.fn=fn;q('cp').hidden=!(navigator.clipboard&&window.ClipboardItem)},'image/png')}
+// ---------- jornadas, sensibles, análisis y alertas del Pacto ----------
+let REDES={},redSub=null,andSub=null,JOR=[],SENS={},AN={},AND={},JED=null,APRED=null,bAllOpen=false;
+const SCAT={cm:'Clase media',pop:'Sectores populares',reg:'Regresivo en impuestos',pod:'Facultades y contrapesos'};
+const FIRMA='Análisis de las UTLs del Pacto Histórico';
+function subRedes(){if(!db)return;
+  if(!redSub)redSub=db.collection('redes').onSnapshot(s=>{for(const ch of s.docChanges()){if(ch.type==='removed')delete REDES[ch.doc.id];else REDES[ch.doc.id]=ch.doc.data()}
+    JOR=[...(REDES.jornadas?.lista||[])].filter(j=>j&&j.ini).sort((a,b)=>a.ini-b.ini);SENS=REDES.sensibles?.m||{};
+    AN={};for(const [id,d] of Object.entries(REDES))if(id.startsWith('an-')&&d&&d.n)AN[d.n]=d;
+    renderJorn();pactoUI();if(!$('#v-apr').hidden)renderApr();if(cur)fillSens()},()=>{});
+  if(canW&&!andSub)andSub=db.collection('redes_borrador').onSnapshot(s=>{for(const ch of s.docChanges()){if(!ch.doc.id.startsWith('an-'))continue;if(ch.type==='removed')delete AND[ch.doc.id];else AND[ch.doc.id]=ch.doc.data()}if(!$('#v-apr').hidden)renderApr()},()=>{});
+}
+const jFecha=ts=>new Date(ts).toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'').replace(',','').replace(/ de /g,' ');
+const jLab=j=>`Día ${JOR.indexOf(j)+1} · ${jFecha(j.ini)}`;
+function jorOf(ts){ts=+ts;if(!ts)return null;let r=null;for(const j of JOR){if(j.prog)continue;if(ts>=j.ini&&(j.fin==null||ts<=j.fin))r=j}return r}
+const jOpen=()=>{const L=JOR.filter(j=>!j.prog&&j.fin==null);return L[L.length-1]||null};
+const jCur=()=>jOpen()||JOR.filter(j=>!j.prog).slice(-1)[0]||null;
+const jEstado=j=>j.prog?'programada':(j.fin==null?'en curso':'cerrada');
+const dTag=ts=>{const j=jorOf(ts);return j?'D'+(JOR.indexOf(j)+1):''};
+function jGroups(L){const m=new Map();for(const j of JOR)m.set(j,[]);const sin=new Map();
+  for(const x of L){const j=jorOf(x.ts);if(j)m.get(j).push(x);else{const t=+x.ts||0,k=new Date(t-6*3600e3).toDateString();if(!sin.has(k))sin.set(k,{t,items:[]});sin.get(k).items.push(x)}}
+  const out=[...m.entries()].map(([j,items])=>({j,lab:jLab(j),st:jEstado(j),items,ini:j.ini}));
+  for(const g of sin.values())out.push({j:null,lab:`Votaciones del ${jFecha(g.t)} (sin jornada registrada)`,st:'',items:g.items,ini:g.t});
+  return out.sort((a,b)=>a.ini-b.ini)}
+function renderJorn(){const el=$('#jorn');if(!el)return;const o=jOpen(),op=!!(canW&&db),R=JOR.filter(j=>!j.prog),last=R[R.length-1],next=JOR.find(j=>j.prog&&j.ini>Date.now()-12*3600e3);
+  let t='';if(o)t=`<span class="jdot" aria-hidden="true"></span><b>${esc(jLab(o))}</b> · jornada en curso desde las ${hhmm(o.ini)}`;
+  else if(last)t=`<b>${esc(jLab(last))}</b> · jornada cerrada (${jFecha(last.fin)}, ${hhmm(last.fin)})`;else if(op)t='Aún no hay jornadas registradas.';
+  if(next)t+=`${t?' · ':''}Próxima: <b>${esc(jLab(next))}</b>`;
+  el.innerHTML=(t?`<span class="jtx">${t}</span>`:'')+(op?`<button type="button" class="${o?'':'jgo'}" id="${o?'jclose':'jopen'}">${o?'Cerrar jornada':'Abrir jornada'}</button><button type="button" id="jedit">Editar jornadas</button>`:'');
+  el.hidden=!el.innerHTML}
+async function saveJor(L,msg){if(!db||!canW)return false;try{L=L.filter(j=>j&&+j.ini).sort((a,b)=>a.ini-b.ini);
+  await db.collection('redes').doc('jornadas').set({lista:L.map(j=>({id:j.id||('j'+(+j.ini)),ini:+j.ini,fin:j.fin==null||j.fin===''?null:+j.fin,...(j.prog?{prog:true}:{})})),ts:Date.now(),by:me||''});
+  if(msg){toast(esc(msg));log(msg)}return true}catch(err){toast('No se pudo guardar la jornada ('+esc(err.code||err.message)+').');return false}}
+$('#jorn').addEventListener('click',async e=>{const id=e.target.id;if(!id||!db||!canW)return;
+  if(id==='jopen'){const now=Date.now(),L=JOR.map(j=>({...j})),today=new Date(now).toDateString();let p=L.find(j=>j.prog&&new Date(j.ini).toDateString()===today);
+    for(const j of L)if(!j.prog&&j.fin==null)j.fin=now-1;
+    if(p){p.prog=false;p.ini=now;p.fin=null}else{p={id:'j'+now,ini:now,fin:null};L.push(p)}
+    e.target.disabled=true;await saveJor(L,`Jornada abierta: Día ${L.filter(j=>j.ini<=now||!j.prog).sort((a,b)=>a.ini-b.ini).indexOf(p)+1}`);e.target.disabled=false}
+  else if(id==='jclose'){const o=jOpen();if(!o)return;if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='¿Cerrar la jornada? Pulse otra vez';setTimeout(()=>{if(e.target.isConnected){e.target.dataset.ok='';e.target.textContent='Cerrar jornada'}},5000);return}
+    e.target.disabled=true;await saveJor(JOR.map(j=>j===o?{...j,fin:Date.now()}:{...j}),`Jornada cerrada: ${jLab(o)}`)}
+  else if(id==='jedit')openJorDlg()});
+const toLoc=ts=>{if(!ts)return'';const d=new Date(+ts),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
+const fromLoc=v=>v?new Date(v).getTime():null;
+function openJorDlg(){JED=JOR.map(j=>({...j}));renderJorDlg();$('#jorm').textContent='';$('#jordlg').hidden=false;$('#jorx').focus()}
+function renderJorDlg(){JED.sort((a,b)=>(a.ini||0)-(b.ini||0));$('#jorl').innerHTML=JED.length?JED.map((j,i)=>`<div class="jrow" data-i="${i}"><b>Día ${i+1}</b><label>Inicio <input type="datetime-local" data-f="ini" value="${toLoc(j.ini)}"></label><label>Fin <input type="datetime-local" data-f="fin" value="${toLoc(j.fin)}"></label><label><input type="checkbox" data-f="prog"${j.prog?' checked':''}> Programada</label><button type="button" data-jdel="${i}">Quitar</button></div>`).join(''):'<p class="who">No hay jornadas. Use «Agregar jornada».</p>'}
+$('#jorl').addEventListener('change',e=>{const r=e.target.closest('.jrow');if(!r)return;const j=JED[+r.dataset.i],f=e.target.dataset.f;if(f==='prog')j.prog=e.target.checked;else j[f]=fromLoc(e.target.value)});
+$('#jorl').addEventListener('click',e=>{const d=e.target.dataset.jdel;if(d==null)return;JED.splice(+d,1);renderJorDlg()});
+$('#joradd').onclick=()=>{const last=JED.slice(-1)[0],t=last?(last.fin||last.ini)+18*3600e3:Date.now();const d=new Date(t);d.setHours(9,0,0,0);JED.push({id:'j'+d.getTime(),ini:d.getTime(),fin:null,prog:d.getTime()>Date.now()});renderJorDlg()};
+$('#jorsave').onclick=async()=>{if(JED.some(j=>!j.ini)){$('#jorm').textContent='Cada jornada necesita fecha y hora de inicio.';return}if(JED.some(j=>j.fin&&j.fin<j.ini)){$('#jorm').textContent='Hay una jornada que termina antes de empezar.';return}
+  if(await saveJor(JED,'Jornadas actualizadas')){$('#jordlg').hidden=true}};
+$('#jorx').onclick=()=>{$('#jordlg').hidden=true};
+$('#jordlg').addEventListener('click',e=>{if(e.target.id==='jordlg')$('#jordlg').hidden=true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#jordlg').hidden)$('#jordlg').hidden=true});
+// --- clasificación de artículos sensibles ---
+const sensChips=n=>{const c=SENS[n]?.c||[];return c.length?' '+c.map(k=>`<span class="sens">${esc(SCAT[k]||k)}</span>`).join(''):''};
+function fillSens(){const el=$('#dsens');if(!el||!cur)return;const n=cur.n??cur,x=SENS[n]||{},c=x.c||[],op=!!(canW&&db);
+  if(!op){el.innerHTML=c.length?`<span class="who">Artículo sensible:</span>${sensChips(n)}${x.nota?` <span class="who">${esc(x.nota)}</span>`:''}`:'';return}
+  el.innerHTML=`<span class="who">Sensible por:</span> ${Object.entries(SCAT).map(([k,t])=>`<label><input type="checkbox" data-sens="${k}"${c.includes(k)?' checked':''}> ${t}</label>`).join('')}${x.nota?`<div class="who">${esc(x.nota)}</div>`:''}`}
+$('#dsens').addEventListener('change',async e=>{const k=e.target.dataset.sens;if(!k||!db||!canW||!cur)return;const n=cur.n??cur,c=new Set(SENS[n]?.c||[]);e.target.checked?c.add(k):c.delete(k);
+  const v={...(SENS[n]||{}),c:[...c],ts:Date.now(),by:me||''};try{await db.collection('redes').doc('sensibles').update({['m.'+n]:v})}catch(err){try{await db.collection('redes').doc('sensibles').set({m:{...SENS,[n]:v}})}catch(e2){toast('No se pudo guardar la clasificación.')}}});
+// --- alertas: proposiciones del Pacto sobre artículos en discusión ---
+function pactoAl(){const out=[];for(const c of ['cam','sen'])for(const n of [...new Set(LIVE[c]?.arts||[])].sort((a,b)=>a-b)){const ps=bOf(n).filter(p=>!p.corp||p.corp===c);if(ps.length)out.push({c,n,ps})}return out}
+function pactoUI(){const A=pactoAl(),el=$('#pacal'),tb=document.querySelector('.tabs [data-v=bph]');
+  if(tb){tb.classList.toggle('alrt',A.length>0);tb.innerHTML=`Bancada PH${A.length?`<span class="acount" title="Artículos en discusión con proposiciones del Pacto">${A.length}</span>`:''}`}
+  if(!el)return;if(!A.length){el.hidden=true;el.innerHTML='';return}
+  const li=a=>{const ts=[...new Set(a.ps.map(p=>(p.tipo||'').toLowerCase()).filter(Boolean))],au=[...new Set(a.ps.map(p=>p.corto||p.autor).filter(Boolean))];
+    return `<li><b>Art. ${a.n}</b>${PLAB[a.n]?` (${esc(PLAB[a.n])})`:''}: ${a.ps.length} proposici${a.ps.length===1?'ón':'ones'}${ts.length?' · '+esc(ts.join(', ')):''}${au.length?' · '+esc(au.join(', ')):''}${sensChips(a.n)}</li>`};
+  el.innerHTML=`<b class="t">⚠ Proposiciones del Pacto sobre artículos en discusión</b>${['cam','sen'].map(c=>{const L=A.filter(a=>a.c===c);return L.length?`<div><b>${CN[c]}</b><ul>${L.slice(0,8).map(li).join('')}${L.length>8?`<li>y ${L.length-8} artículo${L.length-8===1?'':'s'} más</li>`:''}</ul></div>`:''}).join('')}<button type="button" id="pacgo">Ver detalle en Bancada PH</button>`;
+  el.hidden=false}
+$('#pacal').addEventListener('click',e=>{if(e.target.id!=='pacgo')return;document.querySelector('.tabs [data-v=bph]').click();setTimeout(()=>document.getElementById('balrt')?.scrollIntoView({behavior:'smooth',block:'start'}),60)});
+function bphAlerts(){const A=pactoAl();if(!A.length)return `<section class="balrt none" id="balrt"><h2>Alertas en discusión</h2><p class="who">No hay proposiciones del Pacto sobre los artículos marcados en discusión en este momento. Cuando las haya, esta pestaña se enciende en rojo y aparece un aviso arriba de la página.</p></section>`;
+  return `<section class="balrt" id="balrt"><h2>⚠ Proposiciones del Pacto sobre artículos en discusión</h2><p class="who">Artículos marcados en discusión en este momento que tienen proposiciones de congresistas del Pacto.</p>${['cam','sen'].map(c=>{const L=A.filter(a=>a.c===c);if(!L.length)return'';
+    return `<h3 style="margin:14px 0 4px">${CN[c]}</h3>`+L.map(a=>{const ar=ARTS.find(x=>x.n===a.n);return `<div class="bgrp"><h3>Artículo ${a.n}${ar?' · '+esc(ar.tema):''}${sensChips(a.n)} <button class="lnk" data-open="${a.n}">Abrir ficha</button></h3>${a.ps.sort(bSort).map(p=>bItem(p)).join('')}</div>`}).join('')}).join('')}</section>`}
+// --- pestaña «Lo aprobado» ---
+const STC={A:['Aprobado como venía','#1E7E45'],M:['Aprobado con modificaciones','#C2510B'],N:['Negado o suprimido','#472057']};
+const anHtml=d=>{const ps=String(d.texto||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);const fu=(d.fuentes||[]).filter(f=>f&&(f.t||f.u));
+  return `<div class="anl">${ps.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('')}<p class="afirma">${esc(d.firma||FIRMA)} · ${new Date(d.ts||Date.now()).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${fu.length?` · Fuentes: ${fu.map(f=>f.u&&/^https?:\/\//.test(f.u)?`<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t||f.u)}</a>`:esc(f.t||f.u)).join(' · ')}`:''}</p></div>`};
+const fuTxt=L=>(L||[]).map(f=>[f.t,f.u].filter(Boolean).join(' | ')).join('\n');
+const fuParse=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [a,...b]=l.split('|').map(x=>x.trim());const u=[a,...b].find(x=>/^https?:\/\//.test(x))||'';const tt=[a,...b].filter(x=>x&&x!==u).join(' | ');return{t:tt||u,u}});
+function aCard(c,x){const n=x.n,ar=ARTS.find(a=>a.n===n),[sl,sc]=STC[x.s]||[ST[x.s],'#8A949A'],op=!!(canW&&db),dr=AND['an-'+n],pub=AN[n],dt=dTag(x.ts),tal=x.si!=null&&x.si!==''?`${x.si} a ${x.no??''}`:'';
+  let h=`<div class="aitem" id="apr-${c}-${n}"><div class="ahd"><b>Art. ${n} · ${esc(PLAB[n]||ar?.tema||'')}</b><span class="stt" style="background:${sc}">${sl}</span>${tal?`<span class="who">${tal}</span>`:''}${dt?`<span class="who">${dt.replace('D','Día ')}</span>`:''}${sensChips(n)}<button class="lnk" data-open="${n}">Abrir ficha</button></div>${ar?`<p class="who" style="margin:4px 0 0">${esc(ar.tema)}</p>`:''}`;
+  if(APRED===n&&op){const d=dr||pub||{};h+=`<div class="aed"><label>Análisis (máximo dos párrafos; separe los párrafos con una línea en blanco)<textarea id="aedt">${esc(d.texto||'')}</textarea></label><label>Fuentes (una por línea: título | enlace)<textarea id="aedf" style="min-height:70px">${esc(fuTxt(d.fuentes))}</textarea></label><p class="who" id="aedm"></p><div class="shr"><button type="button" data-asave="${n}">Guardar borrador</button><button type="button" data-apub="${n}">Publicar</button><button type="button" data-acancel="1">Cancelar</button></div></div>`}
+  else{if(pub)h+=anHtml(pub);
+    if(op){if(dr&&dr.estado==='borrador')h+=`<div class="who" style="margin-top:8px"><b>Borrador pendiente de revisión</b> (${hhmm(dr.ts)})</div>${anHtml({...dr,firma:'Borrador'})}`;
+      h+=`<div class="shr"><button type="button" data-aedit="${n}">${pub||dr?'Editar análisis':'Escribir análisis'}</button>${dr&&dr.estado==='borrador'?`<button type="button" data-apubdr="${n}">Publicar borrador</button>`:''}${pub?`<button type="button" data-aunpub="${n}">Retirar publicación</button>`:''}</div>`}
+    else if(!pub)h+=`<p class="who">Análisis en preparación.</p>`}
+  return h+'</div>'}
+function aChips(c,L){return L.length?`<div class="chips">${L.sort((a,b)=>a.n-b.n).map(x=>`<button type="button" class="chip" data-open="${x.n}" title="${esc(ARTS.find(a=>a.n===x.n)?.tema||'')}">${x.n}${PLAB[x.n]?' · '+esc(PLAB[x.n]):''}${x.si!=null&&x.si!==''?` <span class="who">(${x.si}–${x.no??''})</span>`:''}</button>`).join('')}</div>`:'<p class="who">Ninguno por ahora.</p>'}
+function renderApr(){const v=$('#v-apr');if(!v||v.hidden)return;const ae=document.activeElement;if(APRED!=null&&ae&&v.contains(ae)&&ae.tagName==='TEXTAREA')return;
+  const CI=coinc(),by=k=>CI.ok.filter(x=>x.s===k).map(x=>({...x.c,n:x.n}));
+  let h=`<h2>Lo aprobado</h2><p class="who" style="max-width:85ch">Lo que ya decidieron las plenarias y la lectura de la bancada sobre los artículos más sensibles para la clase media, los sectores populares, la progresividad tributaria y el equilibrio de poderes. Los análisis los firman las UTLs del Pacto Histórico y se publican después de una revisión.</p>`;
+  h+=`<section class="asec"><h3>Aprobado igual en las dos cámaras (no requiere conciliación)</h3><p class="who">Artículos con el mismo resultado en Cámara y Senado. La comparación supone que las dos plenarias partieron del mismo texto de ponencia.</p>
+<h4>Aprobados como venían en las dos (${by('A').length})</h4>${aChips('ambas',by('A'))}<h4>Negados o suprimidos en las dos (${by('N').length})</h4>${aChips('ambas',by('N'))}${by('M').length?`<h4>Aprobados con las mismas modificaciones (${by('M').length})</h4>${aChips('ambas',by('M'))}`:''}${CI.bad.length?`<p class="who" style="margin-top:10px">${CI.bad.length} artículo${CI.bad.length===1?'':'s'} con resultado distinto: ver la pestaña «Conciliación».</p>`:''}</section>`;
+  for(const c of ['cam','sen']){const all=voted(c).filter(x=>['A','M','N'].includes(x.s)),k=s=>all.filter(x=>x.s===s),sens=all.filter(x=>['A','M'].includes(x.s)&&(SENS[x.n]?.c||[]).length).sort((a,b)=>a.n-b.n);
+    h+=`<section class="asec"><h3>${CN[c]}: ${all.length} artículo${all.length===1?'':'s'} decidido${all.length===1?'':'s'}</h3>
+<h4>Lo más sensible aprobado (${sens.length})</h4>${sens.length?sens.map(x=>aCard(c,x)).join(''):`<p class="who">${Object.keys(SENS).length?'Ninguno de los artículos marcados como sensibles ha sido aprobado aún en esta cámara.':'La clasificación de artículos sensibles aún no está cargada. Los operadores la marcan desde la ficha de cada artículo.'}</p>`}
+<h4>Aprobados como venían en la ponencia (${k('A').length})</h4>${aChips(c,k('A'))}<h4>Aprobados con modificaciones (${k('M').length})</h4>${aChips(c,k('M'))}<h4>Negados o suprimidos (${k('N').length})</h4>${aChips(c,k('N'))}</section>`}
+  v.innerHTML=h;if(APRED!=null)document.getElementById('aedt')?.focus()}
+$('#v-apr').addEventListener('click',async e=>{const d=e.target.dataset||{};if(!db||!canW)return;
+  if(d.aedit){APRED=+d.aedit;renderApr();return}
+  if(d.acancel){APRED=null;renderApr();return}
+  const n=+(d.asave||d.apub||d.apubdr||d.aunpub||0);if(!n)return;
+  const txt=()=>({texto:($('#aedt')?.value||'').trim(),fuentes:fuParse($('#aedf')?.value)});
+  try{
+    if(d.asave){const t=txt();if(!t.texto){$('#aedm').textContent='Escriba el análisis.';return}await db.collection('redes_borrador').doc('an-'+n).set({n,...t,ts:Date.now(),by:me||'',estado:'borrador'});APRED=null;toast('Borrador guardado');renderApr()}
+    else if(d.apub||d.apubdr){const t=d.apub?txt():{texto:AND['an-'+n]?.texto||'',fuentes:AND['an-'+n]?.fuentes||[]};if(!t.texto){if($('#aedm'))$('#aedm').textContent='Escriba el análisis.';return}
+      const np=t.texto.split(/\n\s*\n/).filter(x=>x.trim()).length;if(np>2&&e.target.dataset.ok!=='1'){e.target.dataset.ok='1';toast(`El análisis tiene ${np} párrafos (el máximo acordado es dos). Pulse otra vez para publicar igual.`);return}
+      await db.collection('redes').doc('an-'+n).set({n,...t,ts:Date.now(),by:me||'',firma:FIRMA});try{await db.collection('redes_borrador').doc('an-'+n).set({n,...t,ts:Date.now(),by:me||'',estado:'publicado'})}catch(x){}
+      APRED=null;log(`Análisis publicado: art. ${n}`,n);toast('Análisis publicado');renderApr()}
+    else if(d.aunpub){if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='¿Retirar? Pulse otra vez';return}await db.collection('redes').doc('an-'+n).delete();log(`Análisis retirado: art. ${n}`,n);toast('Publicación retirada')}
+  }catch(err){toast('No se pudo guardar ('+esc(err.code||err.message)+').')}});
 // ---------- conciliation ----------
 function renderConc(){
   const rows=ARTS.map(a=>({a,k:conc(a.n),c:est('cam',a.n),s:est('sen',a.n)}));
@@ -1824,7 +1953,7 @@ function renderBph(){
   const al=all.filter(p=>p.nivel==='num'),dc=all.filter(p=>p.nivel==='doc');
   const f=all.filter(p=>(!bF.au||p.autor===bF.au)&&(!bF.co||p.corp===bF.co)&&(!bF.ti||p.tipo===bF.ti||(bF.ti==='nuevo'&&p.nuevo))&&(!bF.al||p.alerta)&&(!bF.q||norm([p.autor,p.titulo,p.accion,p.propuesta,p.just,p.texto,p.nt,p.est,(p.arts||[]).join(' '),(p.fix||[]).join(' ')].join(' ')).includes(norm(bF.q))));
   const sync=BSYNC;
-  let h=`<h2 style="margin:20px 0 6px;font-size:26px">Bancada Pacto Histórico</h2>
+  let h=bphAlerts()+`<details class="ball" id="ball"${bAllOpen||bF.au||bF.co||bF.ti||bF.al||bF.q?' open':''}><summary>Todas las proposiciones de la bancada (${all.length})</summary><h2 style="margin:12px 0 6px;font-size:24px">Bancada Pacto Histórico</h2>
 <p class="who" style="max-width:80ch">Proposiciones de la carpeta compartida «Proposiciones Bancada Pacto Histórico» (Cámara y Senado), cada una asociada al artículo de la ponencia para segundo debate con el que se votará. ${sync?`Última sincronización con el Drive: ${new Date(sync).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`:''}</p>
 <div class="bsum"><div><strong>${all.length}</strong>proposiciones</div><div><strong>${aus.length}</strong>congresistas</div><div><strong>${new Set(all.flatMap(bArts)).size}</strong>artículos de la ponencia</div><div><strong>${all.filter(p=>p.nuevo).length}</strong>artículos nuevos</div><div><strong style="color:var(--bad)">${al.length}</strong>citan otra numeración</div><div><strong style="color:var(--warn)">${dc.length+all.filter(p=>p.nivel==='ver').length}</strong>por verificar</div></div>`;
   if(al.length)h+=`<div class="bal nm" style="max-width:90ch"><b>Numeración a corregir antes de radicar o al anunciar en plenaria:</b> ${al.map(p=>`${esc(p.corto||p.autor)}: ${(p.cits||[]).filter(x=>x.n&&(+x.c!==+x.n||x.num)).map(x=>`art. ${esc(x.c)} → ${esc(x.n)}${x.num?' num. '+esc(x.num):''}`).join(', ')||'ver detalle'}`).join(' · ')}</div>`;
@@ -1841,7 +1970,7 @@ ${canW&&db?'<button class="btn" id="bnew">+ Registrar proposición</button>':''}
   if(groups.has('nuevo'))h+=`<div class="bgrp"><h3>Artículos nuevos propuestos</h3>${groups.get('nuevo').sort(bSort).map(p=>bItem(p)).join('')}</div>`;
   if(groups.has('sin'))h+=`<div class="bgrp"><h3>Sobre todo el proyecto o sin artículo identificado</h3>${groups.get('sin').map(p=>bItem(p)).join('')}</div>`;
   if(!all.length)h+=`<p class="who">${BSYNC?'Aún no hay proposiciones de la bancada cargadas.':'Cargando las proposiciones de la bancada…'}</p>`;
-  v.innerHTML=h;
+  h+='</details>';v.innerHTML=h;$('#ball')?.addEventListener('toggle',ev=>{bAllOpen=ev.target.open});
   if(focused&&document.getElementById(focused)){const el=document.getElementById(focused);el.focus();if(el.id==='bfq')el.setSelectionRange(el.value.length,el.value.length)}
 }
 $('#v-bph').addEventListener('change',e=>{const id=e.target.id;if(id==='bfau')bF.au=e.target.value;else if(id==='bfco')bF.co=e.target.value;else if(id==='bfti')bF.ti=e.target.value;else if(id==='bfal')bF.al=e.target.checked;else return;renderBph()});
@@ -1905,10 +2034,10 @@ $('#tagchips').addEventListener('click',e=>{const t=e.target.dataset?.t;if(t===u
 let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,180)});
 ['#ft','#fb2','#fe','#fp'].forEach(s=>$(s).addEventListener('change',render));
 $('#fonly').onclick=()=>{$('#fe').value=$('#fe').value==='disc'?'':'disc';render();window.scrollTo({top:0,behavior:'smooth'})};
-document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);$('#bar').hidden=b.dataset.v!=='art';$('#qb').hidden=b.dataset.v!=='art';if(b.dataset.v==='conc')renderConc();if(b.dataset.v==='log')renderLog();if(b.dataset.v==='bph')renderBph()});
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='v-'+b.dataset.v);$('#bar').hidden=b.dataset.v!=='art';$('#qb').hidden=b.dataset.v!=='art';if(b.dataset.v==='conc')renderConc();if(b.dataset.v==='apr')renderApr();if(b.dataset.v==='log')renderLog();if(b.dataset.v==='bph')renderBph()});
 }
 </script>
 <footer class="gf">Asesoras y asesores · UTLs Pacto Histórico. Fuentes: informe de ponencia mayoritaria para segundo debate (Cámara), texto aprobado en primer debate en comisiones económicas, Anexo 1 de la ponencia y carpeta compartida de proposiciones de la bancada. Textos transcritos por OCR: verificar contra los documentos oficiales.</footer>
-<script>(function(){const v=document.getElementById("v-ayuda");if(v)v.innerHTML="<h2>C\u00f3mo usar esta p\u00e1gina</h2>\n<h3>Para consultar (sin cuenta)</h3><ul>\n<li><b>En vivo:</b> arriba aparece el art\u00edculo o bloque en discusi\u00f3n en C\u00e1mara y en Senado. Los estados (en discusi\u00f3n, aprobado, negado, con modificaciones) y los votos se actualizan solos, sin recargar.</li>\n<li><b>Bloques por corporaci\u00f3n:</b> el filtro de bloques muestra los de la corporaci\u00f3n elegida (\u00abVer C\u00e1mara\u00bb o \u00abVer Senado\u00bb). Cada art\u00edculo lleva su etiqueta (\u00abC\u00e1mara: \u2026\u00bb, \u00abSenado: \u2026\u00bb).</li>\n<li><b>Bloques de segundo debate:</b> el filtro \u00abTodos los bloques de plenaria\u00bb deja ver un bloque (0 a 7 y cierre) seg\u00fan la cuadr\u00edcula de votaci\u00f3n de la plenaria de C\u00e1mara. La etiqueta \u00abVotaci\u00f3n separada sugerida\u00bb sigue la marca V de la cuadr\u00edcula.</li>\n<li><b>Solo en discusi\u00f3n:</b> el bot\u00f3n rojo de la barra de filtros deja visibles solo los art\u00edculos en discusi\u00f3n de la corporaci\u00f3n elegida (\u00abVer C\u00e1mara\u00bb o \u00abVer Senado\u00bb).</li>\n<li><b>Articulado:</b> bajo cada art\u00edculo, los recuadros muestran el proyecto radicado, el texto aprobado en primer debate, la ponencia, la comparaci\u00f3n de versiones (con las diferencias resaltadas) y las proposiciones por tipo. La etiqueta roja \u00abPacto\u00bb marca las de congresistas del Pacto Hist\u00f3rico.</li>\n<li><b>Bancada PH:</b> todas las proposiciones de la bancada para segundo debate, con filtros por congresista, corporaci\u00f3n, tipo y alertas de numeraci\u00f3n.</li>\n<li><b>Conciliaci\u00f3n y Bit\u00e1cora:</b> diferencias entre lo aprobado en C\u00e1mara y en Senado, y el registro cronol\u00f3gico de la sesi\u00f3n. En \u00abConciliaci\u00f3n\u00bb, la \u00abImagen de las coincidencias\u00bb muestra los art\u00edculos con el mismo resultado en las dos plenarias (aprobados como ven\u00edan, negados o con las mismas modificaciones) y los que requieren conciliaci\u00f3n, para descargar, copiar o compartir.</li>\n</ul>\n<h3>Para registrar (operadores)</h3><ul>\n<li>Pulse <b>\u00abEntrar como operador\u00bb</b> y use la cuenta de Google que le autorizaron. Elija la corporaci\u00f3n que opera (botones \u00abC\u00e1mara\u00bb o \u00abSenado\u00bb).</li>\n<li><b>Marque el art\u00edculo en discusi\u00f3n</b> desde su ficha, o escriba en la barra inferior los art\u00edculos que anuncia la Presidencia (por ejemplo \u00ab2-6, 8, 16 a 19 excepto 17\u00bb) y pulse \u00abMarcar en discusi\u00f3n\u00bb.</li>\n<li><b>Conformar bloques:</b> con \u00abC\u00e1mara\u00bb o \u00abSenado\u00bb elegido, pulse \u00abConformar bloques\u00bb en la barra inferior, escriba el nombre y los art\u00edculos y guarde. Puede editarlos, borrarlos y ordenarlos; todos los ven al instante.</li>\n<li><b>Para votar un bloque de segundo debate</b>, elija en la barra inferior \u00abBloques de 2.\u00ba debate\u2026\u00bb: se cargan sus art\u00edculos y su nombre, listos para \u00abMarcar en discusi\u00f3n\u00bb o \u00abRegistrar votaci\u00f3n\u00bb.</li>\n<li><b>Registre la votaci\u00f3n</b> del bloque o del art\u00edculo con el resultado y los votos. Las modificaciones aprobadas y las proposiciones en plenaria se registran en la ficha del art\u00edculo.</li>\n<li><b>Si retiran un art\u00edculo de la discusi\u00f3n:</b> escriba su n\u00famero en la barra inferior y pulse \u00abSacar de la discusi\u00f3n\u00bb: sale del recuadro sin tocar el resto del bloque y vuelve a \u00abPendiente\u00bb (si la plenaria lo aplaza, m\u00e1rquelo \u00abAplazado\u00bb en su ficha).</li>\n<li><b>Si registr\u00f3 algo por error:</b> \u00abDeshacer\u00bb, en la barra inferior, anula su \u00faltimo registro hecho en ese navegador (pide confirmaci\u00f3n con un segundo clic). Para corregir una votaci\u00f3n anterior, escriba los art\u00edculos, elija en el resultado \u00abQuitar votaci\u00f3n: vuelve a \u201cEn discusi\u00f3n\u201d\u00bb (o \u00aba \u201cPendiente\u201d\u00bb) y pulse \u00abRegistrar votaci\u00f3n\u00bb.</li>\n<li>Lo que registre aparece al instante para todos. Si dos operadores cubren la misma corporaci\u00f3n, coordinen qui\u00e9n registra cada votaci\u00f3n.</li>\n</ul>\n<p class=\"who\">Textos transcritos por OCR: verifique contra los documentos oficiales antes de citarlos.</p>"})();</script>
+<script>(function(){const v=document.getElementById("v-ayuda");if(v)v.innerHTML="<h2>C\u00f3mo usar esta p\u00e1gina</h2>\n<h3>Para consultar (sin cuenta)</h3><ul>\n<li><b>En vivo:</b> arriba aparece el art\u00edculo o bloque en discusi\u00f3n en C\u00e1mara y en Senado. Los estados (en discusi\u00f3n, aprobado, negado, con modificaciones) y los votos se actualizan solos, sin recargar.</li>\n<li><b>Bloques por corporaci\u00f3n:</b> el filtro de bloques muestra los de la corporaci\u00f3n elegida (\u00abVer C\u00e1mara\u00bb o \u00abVer Senado\u00bb). Cada art\u00edculo lleva su etiqueta (\u00abC\u00e1mara: \u2026\u00bb, \u00abSenado: \u2026\u00bb).</li>\n<li><b>Bloques de segundo debate:</b> el filtro \u00abTodos los bloques de plenaria\u00bb deja ver un bloque (0 a 7 y cierre) seg\u00fan la cuadr\u00edcula de votaci\u00f3n de la plenaria de C\u00e1mara. La etiqueta \u00abVotaci\u00f3n separada sugerida\u00bb sigue la marca V de la cuadr\u00edcula.</li>\n<li><b>Solo en discusi\u00f3n:</b> el bot\u00f3n rojo de la barra de filtros deja visibles solo los art\u00edculos en discusi\u00f3n de la corporaci\u00f3n elegida (\u00abVer C\u00e1mara\u00bb o \u00abVer Senado\u00bb).</li>\n<li><b>Articulado:</b> bajo cada art\u00edculo, los recuadros muestran el proyecto radicado, el texto aprobado en primer debate, la ponencia, la comparaci\u00f3n de versiones (con las diferencias resaltadas) y las proposiciones por tipo. La etiqueta roja \u00abPacto\u00bb marca las de congresistas del Pacto Hist\u00f3rico.</li>\n<li><b>Alertas del Pacto:</b> si un art\u00edculo en discusi\u00f3n tiene proposiciones de congresistas del Pacto, la pesta\u00f1a \u00abBancada PH\u00bb se enciende en rojo y arriba aparece un aviso con el art\u00edculo, el tipo de proposici\u00f3n y los autores. En \u00abBancada PH\u00bb est\u00e1 el detalle y, plegado al final, el listado completo con filtros.</li>\n<li><b>Lo aprobado:</b> lo aprobado igual en las dos c\u00e1maras (sin conciliaci\u00f3n) y, para C\u00e1mara y Senado, lo aprobado como ven\u00eda, con modificaciones y lo negado, con el an\u00e1lisis de los art\u00edculos m\u00e1s sensibles firmado por las UTLs del Pacto Hist\u00f3rico.</li>\n<li><b>Jornadas:</b> arriba se ve la jornada en curso (D\u00eda 1, D\u00eda 2\u2026). El \u00abResumen de la sesi\u00f3n\u00bb se puede ver por jornadas, solo la jornada actual o todo lo votado; en el Panal, \u00abD1\u00bb, \u00abD2\u00bb indican la jornada de cada votaci\u00f3n.</li>\n<li><b>Conciliaci\u00f3n y Bit\u00e1cora:</b> diferencias entre lo aprobado en C\u00e1mara y en Senado, y el registro cronol\u00f3gico de la sesi\u00f3n. En \u00abConciliaci\u00f3n\u00bb, la \u00abImagen de las coincidencias\u00bb muestra los art\u00edculos con el mismo resultado en las dos plenarias (aprobados como ven\u00edan, negados o con las mismas modificaciones) y los que requieren conciliaci\u00f3n, para descargar, copiar o compartir.</li>\n</ul>\n<h3>Para registrar (operadores)</h3><ul>\n<li>Pulse <b>\u00abEntrar como operador\u00bb</b> y use la cuenta de Google que le autorizaron. Elija la corporaci\u00f3n que opera (botones \u00abC\u00e1mara\u00bb o \u00abSenado\u00bb).</li>\n<li><b>Marque el art\u00edculo en discusi\u00f3n</b> desde su ficha, o escriba en la barra inferior los art\u00edculos que anuncia la Presidencia (por ejemplo \u00ab2-6, 8, 16 a 19 excepto 17\u00bb) y pulse \u00abMarcar en discusi\u00f3n\u00bb.</li>\n<li><b>Conformar bloques:</b> con \u00abC\u00e1mara\u00bb o \u00abSenado\u00bb elegido, pulse \u00abConformar bloques\u00bb en la barra inferior, escriba el nombre y los art\u00edculos y guarde. Puede editarlos, borrarlos y ordenarlos; todos los ven al instante.</li>\n<li><b>Para votar un bloque de segundo debate</b>, elija en la barra inferior \u00abBloques de 2.\u00ba debate\u2026\u00bb: se cargan sus art\u00edculos y su nombre, listos para \u00abMarcar en discusi\u00f3n\u00bb o \u00abRegistrar votaci\u00f3n\u00bb.</li>\n<li><b>Registre la votaci\u00f3n</b> del bloque o del art\u00edculo con el resultado y los votos. Las modificaciones aprobadas y las proposiciones en plenaria se registran en la ficha del art\u00edculo.</li>\n<li><b>Si retiran un art\u00edculo de la discusi\u00f3n:</b> escriba su n\u00famero en la barra inferior y pulse \u00abSacar de la discusi\u00f3n\u00bb: sale del recuadro sin tocar el resto del bloque y vuelve a \u00abPendiente\u00bb (si la plenaria lo aplaza, m\u00e1rquelo \u00abAplazado\u00bb en su ficha).</li>\n<li><b>Si registr\u00f3 algo por error:</b> \u00abDeshacer\u00bb, en la barra inferior, anula su \u00faltimo registro hecho en ese navegador (pide confirmaci\u00f3n con un segundo clic). Para corregir una votaci\u00f3n anterior, escriba los art\u00edculos, elija en el resultado \u00abQuitar votaci\u00f3n: vuelve a \u201cEn discusi\u00f3n\u201d\u00bb (o \u00aba \u201cPendiente\u201d\u00bb) y pulse \u00abRegistrar votaci\u00f3n\u00bb.</li>\n<li><b>Jornadas:</b> al empezar la sesi\u00f3n pulse \u00abAbrir jornada\u00bb y al terminar \u00abCerrar jornada\u00bb (pide confirmaci\u00f3n). En \u00abEditar jornadas\u00bb se corrigen horas, se agregan jornadas pasadas y se anotan las programadas.</li>\n<li><b>Art\u00edculos sensibles y an\u00e1lisis:</b> en la ficha marque las categor\u00edas (clase media, sectores populares, regresivo en impuestos, facultades y contrapesos). En \u00abLo aprobado\u00bb, los sensibles aprobados tienen \u00abEscribir an\u00e1lisis\u00bb: guarde el borrador y publ\u00edquelo despu\u00e9s de revisarlo (m\u00e1ximo dos p\u00e1rrafos, con fuentes).</li>\n<li>Lo que registre aparece al instante para todos. Si dos operadores cubren la misma corporaci\u00f3n, coordinen qui\u00e9n registra cada votaci\u00f3n.</li>\n</ul>\n<p class=\"who\">Textos transcritos por OCR: verifique contra los documentos oficiales antes de citarlos.</p>"})();</script>
 </body>
 </html>
