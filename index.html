@@ -270,7 +270,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <li><b>Bloques de segundo debate:</b> en la barra de filtros, «Todos los bloques de plenaria» deja ver un bloque (0 a 7 y cierre), según la cuadrícula de votación de la plenaria de Cámara. En la barra inferior, «Bloques de 2.º debate…» carga los artículos del bloque y su nombre, listos para marcar en discusión o registrar la votación. La etiqueta «Votación separada sugerida» sigue la marca V de la cuadrícula. La cuadrícula anota que conviene confirmar con la Secretaría si los artículos 89, 90, 97, 106, 107 y 109 también requieren mayoría absoluta.</li>
 <li><b>Reporte en vivo:</b> los operadores pueden escribir notas breves (quién interviene, qué anuncia la Presidencia, cómo va la votación) en el recuadro «Reporte en vivo», arriba. Se publican al instante para todos, con la hora; Ctrl+Enter también publica. «Última actualización» muestra la hora del último cambio hecho por cualquier operador.</li>
 <li><b>Compartir y seguir:</b> en la ficha de cada artículo están «Compartir por WhatsApp» y «Copiar enlace» (el enlace abre la página pública directo en ese artículo) y «Seguir este artículo»: cuando entre en discusión o se vote, aparece un aviso con sonido. «Artículos que sigo», arriba, los muestra todos.</li>
-<li><b>Modo pantalla y resumen:</b> «Modo pantalla» deja solo lo que está en discusión, las últimas votaciones y los reportes, en letra grande para proyectar (Esc para salir). «Resumen de la sesión» arma la imagen con el estado de la votación por bloques (para descargar, copiar o compartir) y el texto de lo votado (hoy o en total), listos para WhatsApp.</li>
+<li><b>Modo pantalla y resumen:</b> «Modo pantalla» deja solo lo que está en discusión, las últimas votaciones y los reportes, en letra grande para proyectar (Esc para salir). «Resumen de la sesión» arma la imagen con el estado de la votación por bloques, en diseño de panal (hexágonos por bloque, como el Panal de primer debate), de tarjeta (cifras, artículos en discusión, bloques y últimas votaciones) o de cuadrícula, para descargar, copiar o compartir, y el texto de lo votado (hoy o en total), listos para WhatsApp.</li>
 <li><b>Si retiran un artículo de la discusión:</b> escriba su número en la barra inferior y pulse «Sacar de la discusión». Sale del recuadro «en discusión» sin tocar el resto del bloque y queda «Aplazado» (luego puede cambiarle el estado en su ficha).</li>
 <li><b>Si registró algo por error:</b> el botón «Deshacer» de la barra inferior anula su último registro hecho en este navegador (votación, marca en discusión, modificación o proposición); pide confirmación con un segundo clic. Para corregir una votación anterior, escriba los artículos, elija en el resultado «Quitar votación: vuelve a “En discusión”» (o «a “Pendiente”») y pulse «Registrar votación».</li>
 <li><b>Para ver solo lo que se está discutiendo</b>, pulse «Solo en discusión» en la barra de filtros. Muestra los artículos marcados en discusión en la corporación que usted opera (el bloque actual y los que quedaron en estado «En discusión») y se actualiza solo. Púlselo otra vez para ver todo.</li>
@@ -410,7 +410,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <div class="dlg" id="resdlg" hidden><div class="pan" role="dialog" aria-modal="true" aria-labelledby="resh">
 <button class="close" id="resx" aria-label="Cerrar">✕</button>
 <h2 id="resh">Resumen de la sesión</h2>
-<div class="resf"><label>Corporación <select id="resc"><option value="cam">Cámara</option><option value="sen">Senado</option><option value="ambas">Ambas</option></select></label><label>Periodo <select id="resp"><option value="hoy">Hoy</option><option value="todo">Todo lo votado</option></select></label></div>
+<div class="resf"><label>Corporación <select id="resc"><option value="cam">Cámara</option><option value="sen">Senado</option><option value="ambas">Ambas</option></select></label><label>Periodo <select id="resp"><option value="hoy">Hoy</option><option value="todo">Todo lo votado</option></select></label><label>Diseño de la imagen <select id="resd"><option value="panal">Panal</option><option value="tarjeta">Tarjeta</option><option value="cuadricula">Cuadrícula</option></select></label></div>
 <h3>Imagen del estado de la votación</h3>
 <div class="shr"><a id="resdl" download hidden>Descargar imagen</a><button type="button" id="resshare" hidden>Compartir imagen</button><button type="button" id="rescpimg" hidden>Copiar imagen</button></div>
 <img id="resprev" class="resprev" alt="Cuadrícula con el estado de la votación de cada artículo por bloque" hidden>
@@ -953,9 +953,11 @@ function resText(){
   out.push('',`Seguimiento en vivo: ${PUB_URL}`);return out.join('\n');
 }
 function renderRes(){const t=resText();$('#rest').textContent=t;$('#reswa').href='https://wa.me/?text='+encodeURIComponent(t);$('#resm').textContent='';renderResImg()}
-$('#resbtn').onclick=()=>{$('#resc').value=corp;$('#resdlg').hidden=false;renderRes();$('#resx').focus()};
+$('#resbtn').onclick=()=>{ensureMont();$('#resc').value=corp;$('#resdlg').hidden=false;renderRes();$('#resx').focus()};
 $('#resx').onclick=()=>{$('#resdlg').hidden=true};
 $('#resdlg').addEventListener('click',e=>{if(e.target.id==='resdlg')$('#resdlg').hidden=true});
+try{const d=localStorage.getItem('rescate.resd');if(['panal','tarjeta','cuadricula'].includes(d))$('#resd').value=d}catch(e){}
+$('#resd').addEventListener('change',()=>{try{localStorage.setItem('rescate.resd',$('#resd').value)}catch(e){}renderResImg()});
 ['#resc','#resp'].forEach(s=>$(s).addEventListener('change',renderRes));
 $('#rescopy').onclick=async()=>{try{await navigator.clipboard.writeText($('#rest').textContent);$('#resm').textContent='Texto copiado.'}catch(e){$('#resm').textContent='Seleccione el texto y cópielo.'}};
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#resdlg').hidden)$('#resdlg').hidden=true});
@@ -1061,10 +1063,229 @@ async function drawState(cs){
   ctx.fillStyle='#777';ctx.font=`400 13px ${FB}`;ctx.fillText('Seguimiento en vivo: histormus.github.io/477C-328S · Asesoras y asesores · UTLs Pacto Histórico',P,H-16);
   return cv;
 }
+// ---------- imagen: diseño «tarjeta» ----------
+const CC={a:['#1E7E45','#fff'],m:['#F0641E','#fff'],n:['#C8102E','#fff'],x:['#8A949A','#fff'],v:['#F5B800','#1d1d1d'],p:['#fff','#33413c']};
+const CLAB={a:['aprobado como venía','aprobados como venían'],m:['aprobado con modificaciones','aprobados con modificaciones'],n:['negado o suprimido','negados o suprimidos'],x:['aplazado','aplazados'],v:['en discusión','en discusión'],p:['pendiente','pendientes']};
+const VCOL={A:'#1E7E45',M:'#F0641E',N:'#C8102E',Ap:'#8A949A'};
+function rrect(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);return}ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+async function drawCard(cs){
+  try{await document.fonts?.ready}catch(e){}
+  const S=2,W=1080,P=40,GAP=20,CWD=(W-2*P-GAP)/2,PAD=18,CHH=34,CG=6,F='"Inter Tight","Inter",system-ui,sans-serif',FB='"Inter",system-ui,sans-serif';
+  const INK='#14201c',MUT='#5b6b65',LINE='#DCE5E0',VERDE='#00463c';
+  const hoy=$('#resp').value==='hoy',today=new Date().toDateString();
+  const logo=document.querySelector('.brand img'),hasLogo=!!(logo&&logo.complete&&logo.naturalWidth);
+  const now=new Date(),fecha=now.toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}),hora=now.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+  const h1=(document.querySelector('header h1')?.textContent||'Ley de Rescate').replace(/\s+en plenarias\s*$/i,'').trim();
+  const url=String(PUB_URL).replace(/^https?:\/\//,'').replace(/\/$/,'');
+  const perRow=Math.floor((CWD-2*PAD+CG)/(44+CG)),CHW=(CWD-2*PAD-(perRow-1)*CG)/perRow;
+  const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+  const sp=v=>{if('letterSpacing' in ctx)ctx.letterSpacing=v};
+  const card=(x,y,w,h,r)=>{ctx.fillStyle='#fff';rrect(ctx,x,y,w,h,r);ctx.fill();ctx.strokeStyle=LINE;ctx.lineWidth=1;ctx.stroke()};
+  const chip=(x,y,n,z)=>{const [bg,fg]=CC[z];rrect(ctx,x,y,CHW,CHH,7);ctx.fillStyle=bg;ctx.fill();
+    if(z==='p'){ctx.strokeStyle='#C3CEC8';ctx.lineWidth=1;ctx.stroke()}else if(z==='v'){ctx.strokeStyle='#9C7300';ctx.lineWidth=1.5;ctx.stroke()}
+    ctx.fillStyle=fg;ctx.font=`600 15px ${F}`;ctx.textBaseline='middle';const t=String(n),tw=ctx.measureText(t).width;ctx.fillText(t,x+(CHW-tw)/2,y+CHH/2+1);ctx.textBaseline='top';
+    if(z==='n'){ctx.strokeStyle=fg;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+(CHW-tw)/2-2,y+CHH/2+1);ctx.lineTo(x+(CHW+tw)/2+2,y+CHH/2+1);ctx.stroke()}};
+  const paint=D=>{
+    ctx.textBaseline='top';ctx.textAlign='left';sp('0px');
+    const BH=hasLogo?112:92;let y=0;
+    if(D){ctx.fillStyle='#F2F5F3';ctx.fillRect(0,0,W,cv.height/S);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,BH);
+      if(hasLogo){const lh=68,lw=lh*logo.naturalWidth/logo.naturalHeight;try{ctx.drawImage(logo,P,22,lw,lh)}catch(e){}}
+      ctx.font=`700 15px ${F}`;const t1='Asesoras y asesores',w1=ctx.measureText(t1).width;ctx.font=`700 21px ${F}`;const t2='UTLs Pacto Histórico',w2=ctx.measureText(t2).width;
+      const bw=Math.max(w1,w2)+36,bh=58,bx=hasLogo?W-P-bw:P,by=(BH-bh)/2-2;
+      ctx.fillStyle='#E31E24';rrect(ctx,bx,by+3,bw,bh,12);ctx.fill();ctx.fillStyle='#1F3A8A';rrect(ctx,bx,by,bw,bh,12);ctx.fill();
+      ctx.fillStyle='#FFD27A';ctx.font=`700 15px ${F}`;ctx.fillText(t1,bx+18,by+9);ctx.fillStyle='#fff';ctx.font=`700 21px ${F}`;ctx.fillText(t2,bx+18,by+28);
+      ['#F7A600','#1F3A8A','#E31E24','#00A651','#9B2C8F'].forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(Math.floor(i*W/5),BH,Math.ceil(W/5)+1,8)})}
+    y=BH+8;
+    ctx.font=`700 40px ${F}`;const tl=wrapTxt(ctx,h1,W-2*P).slice(0,2);
+    const GH=30+28+tl.length*46+8+22+26;
+    if(D){ctx.fillStyle=VERDE;ctx.fillRect(0,y,W,GH);let gy=y+30;
+      ctx.fillStyle='#BFE89A';ctx.font=`600 14px ${FB}`;sp('1.5px');ctx.fillText(('Estado de la votación · '+(cs.length>1?'Plenarias de Cámara y Senado':'Plenaria de '+CN[cs[0]])).toUpperCase(),P,gy);sp('0px');gy+=28;
+      ctx.fillStyle='#fff';ctx.font=`700 40px ${F}`;for(const s of tl){ctx.fillText(s,P,gy);gy+=46}gy+=8;
+      ctx.fillStyle='#E6F5C8';ctx.font=`400 17px ${FB}`;ctx.fillText(`PL 477/2026 Cámara – 328/2026 Senado · corte: ${fecha}, ${hora}`,P,gy)}
+    y+=GH+24;
+    for(const c of cs){
+      if(cs.length>1){if(D){ctx.fillStyle=VERDE;ctx.font=`700 24px ${F}`;ctx.fillText('Plenaria de '+CN[c],P,y)}y+=40}
+      // cifras
+      const cnt={};for(const a of ARTS){const z=stCat(c,a.n);cnt[z]=(cnt[z]||0)+1}
+      const nv=(cnt.a||0)+(cnt.m||0)+(cnt.n||0),tot=ARTS.length||1;
+      const Lv=LIVE[c],la=[...(Lv?.arts||[])].sort((a,b)=>a-b);
+      const disc=la.length?`${Lv.bloque?Lv.bloque+' · ':''}${la.length===1?'art. ':'arts. '}${compact(la)}`:'Ningún artículo en discusión en este momento.';
+      ctx.font=`500 16px ${FB}`;const dl=wrapTxt(ctx,disc,W-2*P-48-150).slice(0,3);
+      const KX=P,KW=W-2*P,TOP=130,KH=TOP+18+dl.length*22+16;
+      if(D){card(KX,y,KW,KH,16);
+        ctx.fillStyle=VERDE;ctx.font=`700 68px ${F}`;const ns=String(nv);ctx.fillText(ns,KX+24,y+20);const nw=ctx.measureText(ns).width;
+        ctx.fillStyle=MUT;ctx.font=`600 22px ${F}`;ctx.fillText(`de ${ARTS.length}`,KX+24+nw+10,y+58);
+        ctx.fillStyle=INK;ctx.font=`500 15px ${FB}`;ctx.fillText('artículos votados',KX+24,y+96);
+        const RX=KX+250,RW=KW-250-24,BY=y+26;
+        ctx.save();rrect(ctx,RX,BY,RW,20,10);ctx.clip();ctx.fillStyle='#E3E9E6';ctx.fillRect(RX,BY,RW,20);let bx=RX;
+        for(const z of ['a','m','n','x','v']){const w=RW*(cnt[z]||0)/tot;if(w){ctx.fillStyle=CC[z][0];ctx.fillRect(bx,BY,w,20);bx+=w}}ctx.restore();
+        const cw=RW/3;['a','m','n','x','v','p'].forEach((z,i)=>{const lx=RX+(i%3)*cw,ly=y+66+Math.floor(i/3)*28,k=cnt[z]||0;
+          rrect(ctx,lx,ly+1,14,14,3);ctx.fillStyle=z==='p'?'#fff':CC[z][0];ctx.fill();if(z==='p'){ctx.strokeStyle='#B5C2BB';ctx.lineWidth=1;ctx.stroke()}
+          let fs=14;const lab=CLAB[z][k===1?0:1];ctx.font=`700 15px ${FB}`;const nn=String(k),nnw=ctx.measureText(nn).width;
+          while(fs>11){ctx.font=`400 ${fs}px ${FB}`;if(20+nnw+5+ctx.measureText(lab).width<=cw-8)break;fs-=.5}
+          ctx.fillStyle=INK;ctx.font=`700 15px ${FB}`;ctx.fillText(nn,lx+20,ly);ctx.font=`400 ${fs}px ${FB}`;ctx.fillStyle=k?INK:MUT;ctx.fillText(lab,lx+20+nnw+5,ly+(15-fs)/2+.5)});
+        ctx.strokeStyle=LINE;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(KX+24,y+TOP+.5);ctx.lineTo(KX+KW-24,y+TOP+.5);ctx.stroke();
+        const dy=y+TOP+18;ctx.beginPath();ctx.arc(KX+31,dy+9,6,0,7);ctx.fillStyle=la.length?'#F5B800':'#C3CEC8';ctx.fill();
+        ctx.fillStyle=la.length?'#8a6500':MUT;ctx.font=`700 12px ${FB}`;sp('1px');ctx.fillText('EN DISCUSIÓN',KX+44,dy+3);sp('0px');
+        ctx.fillStyle=la.length?INK:MUT;ctx.font=`500 16px ${FB}`;dl.forEach((s,i)=>ctx.fillText(s,KX+24+150,dy+i*22))}
+      y+=KH+18;
+      // bloques en dos columnas
+      const rows=stateRows(c).map(r=>{const k={};for(const n of r.arts){const z=stCat(c,n);k[z]=(k[z]||0)+1}
+        const [t,...rest]=String(r.b.n).split(' · '),vot=(k.a||0)+(k.m||0)+(k.n||0),cntTxt=`${vot}/${r.arts.length} votados`;
+        ctx.font=`600 13px ${FB}`;const cw=ctx.measureText(cntTxt).width;
+        ctx.font=`700 18px ${F}`;const tl=wrapTxt(ctx,t,CWD-2*PAD-cw-14).slice(0,2);
+        ctx.font=`400 13.5px ${FB}`;const sub=rest.length?wrapTxt(ctx,rest.join(' · '),CWD-2*PAD).slice(0,2):[];
+        const nr=Math.max(1,Math.ceil(r.arts.length/perRow));
+        return{...r,k,vot,tl,sub,cntTxt,nr,h:PAD+tl.length*22+sub.length*18+10+6+12+nr*CHH+(nr-1)*CG+PAD}});
+      const tH=rows.reduce((s,r)=>s+r.h+14,0);let best=0,bm=1e9;
+      for(let i=0;i<=rows.length;i++){const a=rows.slice(0,i).reduce((s,r)=>s+r.h+14,0),m=Math.max(a,tH-a);if(m<bm){bm=m;best=i}}
+      let maxY=y;[rows.slice(0,best),rows.slice(best)].forEach((col,ci)=>{let cy=y;const cx=P+ci*(CWD+GAP);
+        for(const r of col){if(D){card(cx,cy,CWD,r.h,14);let ly=cy+PAD;
+            ctx.fillStyle=INK;ctx.font=`700 18px ${F}`;for(const s of r.tl){ctx.fillText(s,cx+PAD,ly);ly+=22}
+            ctx.textAlign='right';ctx.font=`600 13px ${FB}`;ctx.fillStyle=r.vot===r.arts.length?'#1E7E45':MUT;ctx.fillText(r.cntTxt,cx+CWD-PAD,cy+PAD+3);ctx.textAlign='left';
+            ctx.fillStyle=MUT;ctx.font=`400 13.5px ${FB}`;for(const s of r.sub){ctx.fillText(s,cx+PAD,ly);ly+=18}
+            ly+=10;const bw=CWD-2*PAD;ctx.save();rrect(ctx,cx+PAD,ly,bw,6,3);ctx.clip();ctx.fillStyle='#E3E9E6';ctx.fillRect(cx+PAD,ly,bw,6);let bx=cx+PAD;
+            for(const z of ['a','m','n','x','v']){const w=bw*(r.k[z]||0)/r.arts.length;if(w){ctx.fillStyle=CC[z][0];ctx.fillRect(bx,ly,w,6);bx+=w}}ctx.restore();
+            ly+=18;r.arts.forEach((n,i)=>chip(cx+PAD+(i%perRow)*(CHW+CG),ly+Math.floor(i/perRow)*(CHH+CG),n,stCat(c,n)))}
+          cy+=r.h+14}
+        maxY=Math.max(maxY,cy)});
+      y=maxY+4;
+      // últimas votaciones
+      const L=voted(c).filter(x=>!hoy||(x.ts&&new Date(+x.ts).toDateString()===today)),all=groupVotes(L),gs=all.slice(0,5);
+      ctx.font=`500 15px ${FB}`;const vl=gs.map(g=>({g,lines:wrapTxt(ctx,g.label,W-2*P-2*PAD-96-260).slice(0,2)}));
+      const VH=PAD+34+(vl.length?vl.reduce((s,v)=>s+v.lines.length*21+14,0)-14:20)+PAD;
+      if(D){card(P,y,W-2*P,VH,16);let vy=y+PAD;
+        ctx.fillStyle=INK;ctx.font=`700 18px ${F}`;ctx.fillText(hoy?'Últimas votaciones de hoy':'Últimas votaciones',P+PAD,vy);
+        if(all.length>gs.length){ctx.textAlign='right';ctx.fillStyle=MUT;ctx.font=`400 13px ${FB}`;ctx.fillText(`las ${gs.length} más recientes de ${all.length}`,W-P-PAD,vy+4);ctx.textAlign='left'}
+        vy+=34;
+        if(!vl.length){ctx.fillStyle=MUT;ctx.font=`400 15px ${FB}`;ctx.fillText(hoy?'Sin votaciones registradas hoy.':'Sin votaciones registradas.',P+PAD,vy)}
+        vl.forEach(({g,lines},i)=>{if(i){ctx.strokeStyle='#EDF1EF';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P+PAD,vy-7.5);ctx.lineTo(W-P-PAD,vy-7.5);ctx.stroke()}
+          ctx.fillStyle=MUT;ctx.font=`500 14px ${FB}`;ctx.fillText(hhmm(g.ts),P+PAD,vy+1);
+          ctx.fillStyle=INK;ctx.font=`500 15px ${FB}`;lines.forEach((s,j)=>ctx.fillText(s,P+PAD+96,vy+j*21));
+          const tal=g.si!=null&&g.si!==''?`${g.si} a ${g.no??''}`:'',rx=W-P-PAD;ctx.font=`500 14px ${FB}`;const tw=tal?ctx.measureText(tal).width+12:0;
+          if(tal){ctx.textAlign='right';ctx.fillStyle=MUT;ctx.fillText(tal,rx,vy+1);ctx.textAlign='left'}
+          ctx.font=`600 13px ${FB}`;const lab=ST[g.s]||g.s,lw=ctx.measureText(lab).width+20,px=rx-tw-lw;
+          ctx.fillStyle=VCOL[g.s]||'#8A949A';rrect(ctx,px,vy-3,lw,24,12);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(lab,px+10,vy+2);
+          vy+=lines.length*21+14})}
+      y+=VH+(c===cs[cs.length-1]?26:40);
+    }
+    const FH=56;
+    if(D){ctx.fillStyle=VERDE;ctx.fillRect(0,y,W,FH);ctx.font=`600 15px ${FB}`;ctx.fillStyle='#fff';ctx.fillText('Seguimiento en vivo: '+url,P,y+19);
+      ctx.textAlign='right';ctx.fillStyle='#BFE89A';ctx.font=`500 14px ${FB}`;ctx.fillText('Asesoras y asesores · UTLs Pacto Histórico',W-P,y+20);ctx.textAlign='left'}
+    return y+FH;
+  };
+  const H=Math.ceil(paint(false));cv.width=W*S;cv.height=H*S;ctx.scale(S,S);paint(true);return cv;
+}
+// ---------- imagen: diseño «panal» (patrón del Panal de primer debate) ----------
+const PLAB={"1":"Objeto","2":"Recorte PGN","3":"Excedentes fondos","4":"Programa eficiencia","5":"Estudios de gasto","6":"Rentas destinadas","7":"Facultades Estado","8":"Pauta oficial","9":"Plan austeridad","10":"Tope bienes y serv.","11":"Venta de activos","12":"Ley 226: art. 7","13":"Ley 226: abreviado","14":"Ley 226: art. 20","15":"Ley 226: art. 25","16":"Nómina −20 %","17":"OPS −50 %","18":"FONTUR","19":"Impuesto turismo","20":"SOAT: retiro anunciado","21":"Pronto pago","22":"Precio productor","23":"Precio combustibles","24":"Subsidios energía","25":"FRISCO sociedades","26":"Extinción dominio","27":"Proyectos de congresistas","28":"Arancel judicial","29":"Parafiscales","30":"Piso SENA e ICBF","31":"Cotización salud","32":"Cajas → ADRES","33":"FOSFEC → pasivos","34":"Excedentes FOSFEC","35":"Reserva matemática","36":"Traslados AFP","37":"Subsidio familiar","38":"Gastos de cajas","39":"Ajuste cajas","40":"IVA a licores","41":"Tabaco: hecho gen.","42":"Tabaco: sujetos","43":"Tabaco: base","44":"Tabaco y vapeo","45":"Cerveza: base","46":"Cerveza: tarifa","47":"Cerveza: reparto","48":"IVA Cero piloto","49":"IVA juegos azar","50":"Excluidos 424","51":"IVA petróleo","52":"Base combustibles","53":"IVA ACPM y otros","54":"Turismo 5 %","55":"Servicios exclu.","56":"Exentos 477","57":"San Andrés","58":"Barrancabermeja","59":"Renta exenta 25 %","60":"Tabla renta PN","61":"Dividendos","62":"Cédula general","63":"Tope deducciones","64":"Retención laboral","65":"No declarantes","66":"Carbono neutro","67":"Tarifa carbono","68":"Carbono → PNIS","69":"Eléctricos","70":"Ultraprocesados","71":"Consumo 10 %","72":"Consumo 18 %","73":"Consumo 8→10 %","74":"Consumo 16→18 %","75":"Airbnb (INCAT)","76":"Contribución energía","77":"Subcuenta energía","78":"Deducción impuestos","79":"Renta sociedades","80":"SIMPLE oficioso","81":"SIMPLE: sujetos","82":"SIMPLE: excluidos","83":"SIMPLE: ICA","84":"SIMPLE: tarifas","85":"SIMPLE: retención","86":"SIMPLE: exclusión","87":"SIMPLE: exclus. 2","88":"SIMPLE: sanción","89":"Endeudamiento","90":"Ahorro operacional","91":"Semáforo deuda","92":"Vigencias futuras","93":"VF excepcionales","94":"VF transición","95":"Titularización","96":"Excedentes FONPET","97":"Fondo FIP","98":"Estabilidad inv.","99":"Normalización","100":"Norm. cripto","101":"Inversionistas","102":"Regla fiscal","103":"Cuenta de control","104":"Corrección autom.","105":"Desviación","106":"Informe regla","107":"Cumplimiento","108":"Nivel de gasto","109":"CARF","110":"Deuda FONPET","111":"Aporte deptos.","112":"Deudas UPC","113":"Salud: reorientación","114":"Política evasión","115":"Comité vigilancia","116":"Cooperación","117":"Delito contrabando","118":"Favorecimiento","119":"Servidor público","120":"Establec. perman.","121":"Contenido adultos","122":"Criptoactivos","123":"Venta de acciones","124":"Precios transfer.","125":"Mascotas","126":"Reorganización","127":"Reorganización","128":"Retención premios","129":"Retención IVA dig.","130":"IVA plataformas","131":"Intereses IVA","132":"Arancel mínimis","133":"Reserva info.","134":"Proveedores tec.","135":"Premio fiscal","136":"Sanción factura","137":"No facturar","138":"Constancia","139":"Clausura","140":"Venta de cartera","141":"Devoluciones","142":"Mutuo acuerdo","143":"GMF agentes","144":"GMF Banrep","145":"GMF exención","146":"Cambio criterio","147":"Facultades DIAN","148":"Concursos DIAN","149":"Economía DIAN","150":"IVA diferido","151":"Retención decreto","152":"Acción penal","153":"Pago abreviado","154":"Rebaja sanciones","155":"Rebaja 2","156":"Terminación","157":"Conciliación","158":"Ámbito alivios","159":"U. del Ministerio","160":"Orgánicas","161":"Derogatorias (num. 5)"};
+const PAN={pur:'#472057',yel:'#FBC928',lav:'#F3F1F5',crema:'#FFF1C2'};
+const HS={a:{f:'#fff',s:'#472057',lw:.032,t:'#472057'},m:{f:'#FFF1C2',s:'#472057',lw:.032,t:'#472057',tag:'CON CAMBIOS'},n:{f:'#472057',s:'#472057',lw:.032,t:'#fff',tag:'NEGADO',tc:'#FBC928'},x:{f:'#DAD4DF',s:'#7a6886',lw:.024,t:'#472057',tag:'APLAZADO'},v:{f:'#FBC928',s:'#472057',lw:.032,t:'#472057',tag:'EN DISCUSIÓN'},p:{f:'#F3F1F5',s:'#a898b4',lw:.014,t:'#472057'}};
+let MONT=null;
+function ensureMont(){if(MONT)return MONT;MONT=(async()=>{try{
+  if(!document.getElementById('montf')){const l=document.createElement('link');l.id='montf';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap';document.head.appendChild(l);await new Promise(r=>{l.onload=r;l.onerror=r;setTimeout(r,3000)})}
+  await Promise.race([Promise.all(['900 40px Montserrat','800 16px Montserrat','700 12px Montserrat','600 12px Montserrat'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3000))])}catch(e){}})();return MONT}
+function hexPath(ctx,cx,cy,w){const h=w*.8660254,a=w/2,q=w/4;ctx.beginPath();ctx.moveTo(cx-a,cy);ctx.lineTo(cx-q,cy-h/2);ctx.lineTo(cx+q,cy-h/2);ctx.lineTo(cx+a,cy);ctx.lineTo(cx+q,cy+h/2);ctx.lineTo(cx-q,cy+h/2);ctx.closePath()}
+async function drawPanal(cs){
+  await ensureMont();try{await document.fonts?.ready}catch(e){}
+  const W=2000,P=36,M='"Montserrat","Inter Tight",system-ui,sans-serif',FB='"Inter",system-ui,sans-serif',PU=PAN.pur,BMAX=1300,WMAX=132;
+  const logo=document.querySelector('.brand img'),hasLogo=!!(logo&&logo.complete&&logo.naturalWidth);
+  const now=new Date(),fecha=now.toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}),hora=now.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+  const url=String(PUB_URL).replace(/^https?:\/\//,'').replace(/\/$/,'');
+  const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+  const sp=v=>{if('letterSpacing' in ctx)ctx.letterSpacing=v};
+  const colN=(n,k)=>Array.from({length:k},(_,j)=>Math.floor(n/k)+(j<n%k?1:0)),colsH=(n,R,k,h)=>{let m=0;colN(n,k).forEach((c,j)=>{if(c>0)m=Math.max(m,(j%2?h/2:0)+c*h)});return m};
+  // distribución de cada corporación
+  const lay=cs.map(c=>{
+    const rows=stateRows(c),sz=rows.map(r=>r.arts.length),G=rows.length,Wc=W-2*P;let best=null,fb=null;
+    for(let R=3;R<=Math.max(3,...sz);R++){const ks=sz.map(n=>Math.ceil(n/R)),units=ks.reduce((t,k)=>t+1+.75*(k-1),0)+(G-1)*.32,w=Math.min(Wc/units,WMAX),h=w*.8660254;
+      const bh=Math.max(...sz.map((n,i)=>colsH(n,R,ks[i],h))),o={R,ks,w,h,bh,units};
+      if(!fb||bh<fb.bh)fb=o;if(bh<=BMAX&&(!best||w>best.w+.01||(Math.abs(w-best.w)<=.01&&bh<best.bh)))best=o}
+    const L=best||fb,cnt={};for(const a of ARTS){const z=stCat(c,a.n);cnt[z]=(cnt[z]||0)+1}
+    const badge={};for(const g of groupVotes(voted(c)))if(g.arts.length>1)for(const n of g.arts)badge[n]=g.arts.length;
+    return{c,rows,cnt,badge,...L}});
+  const paint=D=>{
+    ctx.textBaseline='alphabetic';ctx.textAlign='left';sp('0px');
+    let y=0;
+    // encabezado
+    const CARDW=hasLogo?236:300,CARDH=124;
+    let tf=48;ctx.font=`900 ${tf}px ${M}`;const T='EL PANAL DE LA LEY DE RESCATE';while(ctx.measureText(T).width>W-2*P-CARDW-30&&tf>30){tf-=1;ctx.font=`900 ${tf}px ${M}`}
+    const nvOf=c=>{const k=lay.find(l=>l.c===c).cnt;return (k.a||0)+(k.m||0)+(k.n||0)};
+    const sub=cs.length>1?`Plenarias, segundo debate: Cámara ${nvOf('cam')} y Senado ${nvOf('sen')} de ${ARTS.length} artículos votados`:`Plenaria de ${CN[cs[0]]}, segundo debate: ${nvOf(cs[0])} de ${ARTS.length} artículos votados`;
+    let sf=23;ctx.font=`700 ${sf}px ${M}`;while(ctx.measureText(sub).width>W-2*P-CARDW-30&&sf>15){sf-=.5;ctx.font=`700 ${sf}px ${M}`}
+    const HH=Math.max(30+tf+14+sf+12+20+26,CARDH+40);
+    if(D){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,cv.height);ctx.fillStyle=PU;ctx.fillRect(0,0,W,HH);
+      ctx.fillStyle='#fff';ctx.font=`900 ${tf}px ${M}`;ctx.fillText(T,P,30+tf*.86);
+      ctx.fillStyle=PAN.yel;ctx.font=`700 ${sf}px ${M}`;ctx.fillText(sub,P,30+tf+14+sf*.8);
+      ctx.fillStyle='#EBE0F0';ctx.font=`400 16px ${FB}`;ctx.fillText(`PL 477 de 2026 Cámara – 328 de 2026 Senado · corte: ${fecha}, ${hora}`,P,30+tf+14+sf+12+15);
+      const cx=W-P-CARDW,cy=(HH-CARDH)/2;ctx.fillStyle='#fff';rrect(ctx,cx,cy,CARDW,CARDH,16);ctx.fill();
+      if(hasLogo){const lh=CARDH-26,lw=Math.min(CARDW-28,lh*logo.naturalWidth/logo.naturalHeight);try{ctx.drawImage(logo,cx+(CARDW-lw)/2,cy+13,lw,lw*logo.naturalHeight/logo.naturalWidth)}catch(e){}}
+      else{ctx.textAlign='center';ctx.fillStyle='#1F3A8A';ctx.font=`700 18px ${M}`;ctx.fillText('Asesoras y asesores',cx+CARDW/2,cy+50);ctx.font=`900 22px ${M}`;ctx.fillText('UTLs Pacto Histórico',cx+CARDW/2,cy+82);ctx.textAlign='left'}
+      ctx.fillStyle=PAN.yel;ctx.fillRect(0,HH,W,8)}
+    y=HH+8+26;
+    for(const L of lay){const c=L.c,w=L.w,h=L.h;
+      // fila de la corporación
+      const k=L.cnt,nv=(k.a||0)+(k.m||0)+(k.n||0);
+      const parts=[k.a?`${k.a} aprobado${k.a>1?'s':''} como venía${k.a>1?'n':''}`:'',k.m?`${k.m} con cambios`:'',k.n?`${k.n} negado${k.n>1?'s':''} o suprimido${k.n>1?'s':''}`:'',k.x?`${k.x} aplazado${k.x>1?'s':''}`:'',k.v?`${k.v} en discusión`:'',`${k.p||0} pendiente${(k.p||0)===1?'':'s'}`].filter(Boolean);
+      const Lv=LIVE[c],la=[...(Lv?.arts||[])].sort((a,b)=>a-b);
+      const disc=la.length?`En discusión ahora: ${Lv.bloque?Lv.bloque+' · ':''}${la.length===1?'art. ':'arts. '}${compact(la)}`:'';
+      ctx.font=`600 17px ${FB}`;const dl=disc?wrapTxt(ctx,disc,W-2*P-30).slice(0,2):[];
+      const RH=30+10+24+dl.length*24;
+      if(D){ctx.fillStyle=PU;ctx.font=`900 26px ${M}`;const ttl=('Plenaria de '+CN[c]).toUpperCase();ctx.fillText(ttl,P,y+24);const tw=ctx.measureText(ttl).width;
+        ctx.font=`800 19px ${M}`;ctx.fillText(`  ·  ${nv} de ${ARTS.length} votados`,P+tw,y+23);
+        ctx.fillStyle='#4f3d5c';ctx.font=`500 17px ${FB}`;ctx.fillText(parts.join(' · '),P,y+30+10+17);
+        dl.forEach((s2,i)=>{const yy=y+30+10+24+i*24+17;if(!i){hexPath(ctx,P+9,yy-6,18);ctx.fillStyle=PAN.yel;ctx.fill();ctx.strokeStyle=PU;ctx.lineWidth=1.5;ctx.stroke()}
+          ctx.fillStyle=PU;ctx.font=`600 17px ${FB}`;ctx.fillText(s2,P+26,yy)})}
+      y+=RH+18;
+      // rótulos de los bloques
+      const gws=L.ks.map(kk=>w*(1+.75*(kk-1))),tot=gws.reduce((t,g)=>t+g,0)+(L.rows.length-1)*.32*w,x0=P+Math.max(0,(W-2*P-tot)/2);
+      const labs=L.rows.map((r,i)=>{const [t,...rest]=String(r.b.n).split(' · ');ctx.font=`800 15px ${M}`;const tl=wrapTxt(ctx,t,gws[i]-4);ctx.font=`600 13.5px ${M}`;const sl=rest.length?wrapTxt(ctx,rest.join(' · '),gws[i]-4):[];
+        const all=[...tl.map(s2=>[s2,1]),...sl.map(s2=>[s2,0])].slice(0,6);return all});
+      const LH=Math.max(...labs.map(l=>l.reduce((t,[,b])=>t+(b?18:16.5),0)));
+      let gx=x0;
+      L.rows.forEach((r,i)=>{const gw=gws[i];
+        if(D){let ly=y+LH;const ls=labs[i];ctx.textAlign='center';for(let j=ls.length-1;j>=0;j--){const [s2,b]=ls[j];ctx.fillStyle=PU;ctx.font=b?`800 15px ${M}`:`600 13.5px ${M}`;ctx.fillText(s2,gx+gw/2,ly-3);ly-=b?18:16.5}ctx.textAlign='left';
+          ctx.fillStyle=PAN.yel;ctx.fillRect(gx,y+LH+5,gw,5)}
+        const top=y+LH+5+5+16;
+        const pos=[];colN(r.arts.length,L.ks[i]).forEach((cn,j)=>{for(let q=0;q<cn;q++)pos.push([j,q])});
+        if(D)r.arts.forEach((n,ix)=>{const [j,ii]=pos[ix],cx=gx+w/2+j*.75*w,cy=top+(j%2?h/2:0)+ii*h+h/2,z=stCat(c,n),e=est(c,n);
+          const tally=['A','M','N'].includes(e.s)&&e.si!=null&&e.si!==''?`${e.si}–${e.no??''}`:'';cell(cx,cy,w,n,z,PLAB[n]||'',L.badge[n],tally)});
+        gx+=gw+.32*w});
+      y+=LH+5+5+16+L.bh+34;
+    }
+    // franja de convenciones
+    const items=[['a','Aprobado como venía'],['m','Con cambios'],['n','Negado o suprimido'],['x','Aplazado'],['v','En discusión'],['p','Pendiente']];
+    ctx.font=`600 15px ${FB}`;const iw=items.map(([,t])=>30+ctx.measureText(t).width+26);ctx.font=`800 13px ${M}`;const bw0=ctx.measureText('B14').width+12;ctx.font=`600 15px ${FB}`;
+    const btxt='se votaron juntos (voto en bloque)',bw=bw0+8+ctx.measureText(btxt).width,rtxt=`Seguimiento en vivo: ${url} · UTLs Pacto Histórico`;ctx.font=`700 15px ${M}`;const rw=ctx.measureText(rtxt).width;
+    const lw=iw.reduce((t,v)=>t+v,0)+bw,two=lw+40+rw>W-2*P,FH=two?96:62;
+    if(D){ctx.fillStyle=PAN.lav;ctx.fillRect(0,y,W,FH);let fx=P;const fy=y+36;
+      items.forEach(([z,t],i)=>{const st=HS[z];hexPath(ctx,fx+11,fy-5,22);ctx.fillStyle=st.f;ctx.fill();ctx.strokeStyle=st.s;ctx.lineWidth=z==='p'?1:2;ctx.stroke();ctx.fillStyle='#2f2338';ctx.font=`600 15px ${FB}`;ctx.fillText(t,fx+30,fy);fx+=iw[i]});
+      ctx.strokeStyle=PU;ctx.lineWidth=1.5;rrect(ctx,fx,fy-16,bw0,21,5);ctx.fillStyle='#fff';ctx.fill();ctx.stroke();ctx.fillStyle=PU;ctx.font=`800 13px ${M}`;ctx.textAlign='center';ctx.fillText('B14',fx+bw0/2,fy-1);ctx.textAlign='left';
+      ctx.fillStyle='#2f2338';ctx.font=`600 15px ${FB}`;ctx.fillText(btxt,fx+bw0+8,fy);
+      ctx.fillStyle=PU;ctx.font=`700 15px ${M}`;if(two){ctx.fillText(rtxt,P,fy+34)}else{ctx.textAlign='right';ctx.fillText(rtxt,W-P,fy);ctx.textAlign='left'}}
+    return y+FH;
+  };
+  const cell=(cx,cy,w,n,z,lab,badge,tally)=>{const st=HS[z],h=w*.8660254,top=cy-h/2;
+    hexPath(ctx,cx,cy,w*.955);ctx.fillStyle=st.f;ctx.fill();ctx.lineJoin='round';ctx.lineWidth=Math.max(1,w*st.lw);ctx.strokeStyle=st.s;ctx.stroke();
+    ctx.textBaseline='alphabetic';ctx.textAlign='center';
+    if(st.tag){let fs=w*.074;ctx.font=`800 ${fs}px ${M}`;while(ctx.measureText(st.tag).width>w*.56&&fs>5){fs-=.25;ctx.font=`800 ${fs}px ${M}`}ctx.fillStyle=st.tc||st.t;ctx.fillText(st.tag,cx,top+h*.175)}
+    const ns=String(n),nf=w*.3;ctx.font=`900 ${nf}px ${M}`;const nw=ctx.measureText(ns).width;
+    let bwd=0,bt='';if(badge){bt='B'+badge;ctx.font=`800 ${w*.082}px ${M}`;bwd=ctx.measureText(bt).width+w*.07}
+    const gap=bwd?w*.025:0,gx=cx-(nw+bwd+gap)/2,ny=top+h*.5;
+    if(bwd){const bh=w*.125,by=ny-nf*.72;rrect(ctx,gx,by,bwd,bh,w*.03);ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle=PU;ctx.lineWidth=Math.max(1,w*.014);ctx.stroke();ctx.fillStyle=PU;ctx.font=`800 ${w*.082}px ${M}`;ctx.fillText(bt,gx+bwd/2,by+bh*.74)}
+    ctx.fillStyle=st.t;ctx.font=`900 ${nf}px ${M}`;ctx.textAlign='left';ctx.fillText(ns,gx+bwd+gap,ny);ctx.textAlign='center';
+    if(lab){const t2=lab.replace(/ %/g,'\u00a0%').replace(/art\. /g,'art.\u00a0');let lf=w*.105,lines;
+      const wrap=mw=>{const out=[];let line='';for(const wd of t2.split(/ +/)){const tr=line?line+' '+wd:wd;if(ctx.measureText(tr).width>mw&&line){out.push(line);line=wd}else line=tr}if(line)out.push(line);return out};
+      for(;;){ctx.font=`700 ${lf}px ${M}`;lines=wrap(w*.7);const ok=lines.length<=2&&ctx.measureText(lines[0]).width<=w*.8&&(!lines[1]||ctx.measureText(lines[1]).width<=w*.66);if(ok||lf<=w*.068)break;lf-=.25}
+      ctx.fillStyle=st.t;lines.slice(0,2).forEach((l,i)=>ctx.fillText(l,cx,top+h*.64+i*lf*1.13))}
+    if(tally){ctx.font=`700 ${w*.084}px ${M}`;ctx.fillStyle=z==='n'?'#E9DDF0':'#6a567a';ctx.fillText(tally,cx,top+h*.905)}
+    ctx.textAlign='left'};
+  const H=Math.ceil(paint(false)),S=Math.min(2,Math.sqrt(16e6/(W*H)));cv.width=Math.round(W*S);cv.height=Math.round(H*S);ctx.scale(S,S);paint(true);return cv;
+}
 let RESIMG=null;
 async function renderResImg(){
-  const v=$('#resc').value,cs=v==='ambas'?['cam','sen']:[v];
-  const cv=await drawState(cs);
+  const v=$('#resc').value,cs=v==='ambas'?['cam','sen']:[v],dis=$('#resd').value;
+  const cv=dis==='cuadricula'?await drawState(cs):dis==='tarjeta'?await drawCard(cs):await drawPanal(cs);
+  $('#resprev').alt=dis==='panal'?'Panal de hexágonos con el estado de la votación de cada artículo, agrupados por bloque':dis==='cuadricula'?'Cuadrícula con el estado de la votación de cada artículo por bloque':'Tarjeta con las cifras de la votación, los artículos en discusión, el estado de cada bloque y las últimas votaciones';
   cv.toBlob(b=>{if(!b)return;RESIMG=b;const u=URL.createObjectURL(b),img=$('#resprev');if(img.dataset.u)URL.revokeObjectURL(img.dataset.u);img.dataset.u=u;img.src=u;img.hidden=false;
     const d=new Date(),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`;
     const fn=`estado-votacion-${v==='ambas'?'camara-senado':v==='cam'?'camara':'senado'}-${stamp}.png`;$('#resdl').href=u;$('#resdl').download=fn;$('#resdl').hidden=false;
