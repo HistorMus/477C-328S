@@ -171,6 +171,8 @@ main{max-width:1400px;margin:auto;padding:12px clamp(14px,3vw,32px) 170px}
 .shr a{background:#25D366;color:#06301a;border-color:#25D366}
 .shr button[aria-pressed=true]{background:#ffd27a;border-color:#e0a500}
 .bd.seg{background:#ffd27a;color:#3b2a00;font-weight:700}
+.bd.org{background:#1F6FB5;color:#fff;border-color:#1F6FB5;font-weight:700}
+#tv .bd.org{font-size:.85em;padding:2px 10px;margin-left:8px}
 #toasts{position:fixed;right:14px;bottom:90px;z-index:70;display:grid;gap:8px;max-width:min(420px,calc(100vw - 28px))}
 .toast{background:#123d2a;color:#fff;border-left:6px solid #ffd27a;border-radius:10px;padding:10px 14px;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:15px;cursor:pointer}
 .toast b{color:#ffd27a}
@@ -271,6 +273,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <li><b>Reporte en vivo:</b> los operadores pueden escribir notas breves (quién interviene, qué anuncia la Presidencia, cómo va la votación) en el recuadro «Reporte en vivo», arriba. Se publican al instante para todos, con la hora; Ctrl+Enter también publica. «Última actualización» muestra la hora del último cambio hecho por cualquier operador.</li>
 <li><b>Compartir y seguir:</b> en la ficha de cada artículo están «Compartir por WhatsApp» y «Copiar enlace» (el enlace abre la página pública directo en ese artículo) y «Seguir este artículo»: cuando entre en discusión o se vote, aparece un aviso con sonido. «Artículos que sigo», arriba, los muestra todos.</li>
 <li><b>Modo pantalla y resumen:</b> «Modo pantalla» deja solo lo que está en discusión, las últimas votaciones y los reportes, en letra grande para proyectar (Esc para salir). «Resumen de la sesión» arma la imagen con el estado de la votación por bloques, en diseño de panal (hexágonos por bloque, como el Panal de primer debate), de tarjeta (cifras, artículos en discusión, bloques y últimas votaciones) o de cuadrícula, para descargar, copiar o compartir, y el texto de lo votado (hoy o en total), listos para WhatsApp.</li>
+<li><b>Votación orgánica:</b> los arts. 105 y 108 llevan la marca azul «Votación orgánica» en la lista, en la ficha, en el texto del resumen y en las imágenes: requieren mayoría absoluta de los miembros de la corporación (art. 151 CP).</li>
 <li><b>Si retiran un artículo de la discusión:</b> escriba su número en la barra inferior y pulse «Sacar de la discusión». Sale del recuadro «en discusión» sin tocar el resto del bloque y vuelve a «Pendiente» (si la plenaria lo aplaza, márquelo «Aplazado» en su ficha).</li>
 <li><b>Si registró algo por error:</b> el botón «Deshacer» de la barra inferior anula su último registro hecho en este navegador (votación, marca en discusión, modificación o proposición); pide confirmación con un segundo clic. Para corregir una votación anterior, escriba los artículos, elija en el resultado «Quitar votación: vuelve a “En discusión”» (o «a “Pendiente”») y pulse «Registrar votación».</li>
 <li><b>Para ver solo lo que se está discutiendo</b>, pulse «Solo en discusión» en la barra de filtros. Muestra los artículos marcados en discusión en la corporación que usted opera (el bloque actual y los que quedaron en estado «En discusión») y se actualiza solo. Púlselo otra vez para ver todo.</li>
@@ -513,7 +516,7 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const ST={P:'Pendiente',D:'En discusión',Ap:'Aplazado',A:'Aprobado',M:'Aprobado con modif.',N:'Negado / suprimido'};
 const SC={P:'p',D:'d',Ap:'x',A:'a',M:'m',N:'n'};
 const CN={cam:'Cámara',sen:'Senado'};
-const B2D=[{"k": "0", "n": "Bloque 0 · Mayoría absoluta", "a": [2, 3, 6, 10, 27, 91, 92, 93, 94, 95, 102, 103, 104, 105, 108]}, {"k": "0s", "n": "Votación separada, artículo por artículo", "a": [7, 16, 17, 147]}, {"k": "1", "n": "Bloque 1 · Gasto público, activos del Estado y Rama Judicial", "a": [4, 5, 8, 9, 11, 12, 13, 14, 15, 18, 19, 20, 21, 25, 26, 28]}, {"k": "2", "n": "Bloque 2 · Seguridad social y salud", "a": [29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 112, 113]}, {"k": "3", "n": "Bloque 3 · IVA e impuestos al consumo", "a": [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 54, 55, 56, 57, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75]}, {"k": "4", "n": "Bloque 4 · Combustibles y energía", "a": [22, 23, 24, 51, 52, 53, 58, 76, 77]}, {"k": "5", "n": "Bloque 5 · Renta de personas naturales y empresas", "a": [59, 60, 61, 62, 63, 64, 65, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 98, 99, 100, 101]}, {"k": "6", "n": "Bloque 6 · Finanzas territoriales, regla fiscal y FONPET", "a": [89, 90, 96, 97, 106, 107, 109, 110, 111]}, {"k": "7", "n": "Bloque 7 · Contrabando, administración tributaria y alivios", "a": [114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158]}, {"k": "C", "n": "Cierre · Objeto, vigencia y derogatorias", "a": [1, 159, 160, 161]}];const B2V=new Set([7, 40, 45, 46, 47, 50, 64, 70, 76, 77]);const B2OF={};for(const b of B2D)for(const n of b.a)B2OF[n]=b;
+const B2D=[{"k": "0", "n": "Bloque 0 · Mayoría absoluta", "a": [2, 3, 6, 10, 27, 91, 92, 93, 94, 95, 102, 103, 104, 105, 108]}, {"k": "0s", "n": "Votación separada, artículo por artículo", "a": [7, 16, 17, 147]}, {"k": "1", "n": "Bloque 1 · Gasto público, activos del Estado y Rama Judicial", "a": [4, 5, 8, 9, 11, 12, 13, 14, 15, 18, 19, 20, 21, 25, 26, 28]}, {"k": "2", "n": "Bloque 2 · Seguridad social y salud", "a": [29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 112, 113]}, {"k": "3", "n": "Bloque 3 · IVA e impuestos al consumo", "a": [40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 54, 55, 56, 57, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75]}, {"k": "4", "n": "Bloque 4 · Combustibles y energía", "a": [22, 23, 24, 51, 52, 53, 58, 76, 77]}, {"k": "5", "n": "Bloque 5 · Renta de personas naturales y empresas", "a": [59, 60, 61, 62, 63, 64, 65, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 98, 99, 100, 101]}, {"k": "6", "n": "Bloque 6 · Finanzas territoriales, regla fiscal y FONPET", "a": [89, 90, 96, 97, 106, 107, 109, 110, 111]}, {"k": "7", "n": "Bloque 7 · Contrabando, administración tributaria y alivios", "a": [114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158]}, {"k": "C", "n": "Cierre · Objeto, vigencia y derogatorias", "a": [1, 159, 160, 161]}];const B2V=new Set([7, 40, 45, 46, 47, 50, 64, 70, 76, 77]);const ORG=new Set([105,108]);const ORGT='Requiere votación orgánica: mayoría absoluta de los miembros de la corporación (art. 151 CP)';const orgIn=ns=>ns.filter(n=>ORG.has(n)).sort((a,b)=>a-b);const B2OF={};for(const b of B2D)for(const n of b.a)B2OF[n]=b;
 const CNS={cam:'Cámara',sen:'Senado'};
 function blocksOf(c){
   const bi=c==='cam'?B2D.map(b=>({...b,custom:false})):[];
@@ -794,7 +797,7 @@ function xpHTML(a,k){
 function rowHTML(a){
   const c=est('cam',a.n),s=est('sen',a.n),k=conc(a.n);
   const inDisc=(LIVE[corp]?.arts||[]).includes(a.n);
-  const b=[...a.tags.map(t=>`<span class="bd t">${esc(TAGS[t])}</span>`),a.ch!=='sin cambios'?`<span class="bd ch">${a.ch==='nuevo'?'Nuevo en ponencia':'Modificado en ponencia'}</span>`:'',SEG.has(a.n)?`<span class="bd seg">★ Lo sigue</span>`:'',blkBadges(a.n),B2V.has(a.n)&&blockOf('cam',a.n)?.k!=='0s'?`<span class="bd b2v">Votación separada sugerida</span>`:'',a.pn?.bl?`<span class="bd">Bloque 1.er deb.: ${esc(a.pn.bl)}</span>`:''].join('');
+  const b=[ORG.has(a.n)?`<span class="bd org" title="${ORGT}">Votación orgánica</span>`:'',...a.tags.map(t=>`<span class="bd t">${esc(TAGS[t])}</span>`),a.ch!=='sin cambios'?`<span class="bd ch">${a.ch==='nuevo'?'Nuevo en ponencia':'Modificado en ponencia'}</span>`:'',SEG.has(a.n)?`<span class="bd seg">★ Lo sigue</span>`:'',blkBadges(a.n),B2V.has(a.n)&&blockOf('cam',a.n)?.k!=='0s'?`<span class="bd b2v">Votación separada sugerida</span>`:'',a.pn?.bl?`<span class="bd">Bloque 1.er deb.: ${esc(a.pn.bl)}</span>`:''].join('');
   const sv=(x,cn)=>`<span class="s ${SC[x.s]}">${cn}: ${ST[x.s]}${x.mods?.length?` (${x.mods.length})`:''}${x.si!=null&&x.si!==''?` ${esc(x.si)}–${esc(x.no??'')}`:''}</span>`;
   const ok=OPENX.get(a.n);
   return `<div class="row${inDisc?' disc':''}" id="r-${a.n}"><input type="checkbox" aria-label="Seleccionar artículo ${a.n} para bloque" data-sel="${a.n}" ${sel.has(a.n)?'checked':''}><button class="num" data-open="${a.n}">${a.n}<small>${a.ap?'aprob. '+a.ap:'nuevo'}</small></button><div><button class="ttl" data-open="${a.n}">${esc(a.tema)}</button><div class="badges">${b}</div>${boxesHTML(a)}</div><div class="st">${sv(c,'Cám.')}${sv(s,'Sen.')}${k.k==='bad'?`<span class="cf">${esc(k.t.split(':')[0])}</span>`:''}</div>${ok?xpHTML(a,ok):''}</div>`;
@@ -831,7 +834,7 @@ function fillDetail(full){
   shareUI(a);
   $('#dt').textContent=`Artículo ${a.n}. ${a.tema}`;
   $('#dsub').textContent=`${a.tl}${a.cap?' · '+a.cap:''} · ${a.ap?'artículo '+a.ap+' del texto aprobado en primer debate':'artículo nuevo de la ponencia'}`;
-  $('#dbadges').innerHTML=a.tags.map(t=>`<span class="bd t">${esc(TAGS[t])}</span>`).join('')+(a.ch!=='sin cambios'?`<span class="bd ch">${a.ch==='nuevo'?'Nuevo en ponencia':'Modificado en ponencia'}</span>`:'');
+  $('#dbadges').innerHTML=(ORG.has(a.n)?`<span class="bd org" title="${ORGT}">Votación orgánica · mayoría absoluta (art. 151 CP)</span>`:'')+a.tags.map(t=>`<span class="bd t">${esc(TAGS[t])}</span>`).join('')+(a.ch!=='sin cambios'?`<span class="bd ch">${a.ch==='nuevo'?'Nuevo en ponencia':'Modificado en ponencia'}</span>`:'');
   $('#dcorp').textContent=CN[corp];
   const focused=document.activeElement&&document.activeElement.closest('.frm');
   if(full||!focused){$('#fst').value=e.s||'P';$('#fbl').value=e.bl||'';$('#fsi').value=e.si??'';$('#fno').value=e.no??'';$('#fnt').value=e.nt||'';$('#ftx').value=e.tx||''}
@@ -935,7 +938,7 @@ function renderTV(){
   if($('#tv').hidden)return;
   $('#tvclock').textContent=new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
   for(const c of ['cam','sen']){const L=LIVE[c],arts=L?.arts||[],gs=groupVotes(voted(c)).slice(0,6);
-    $('#tv'+c).innerHTML=`<h2>${CN[c]}</h2><div class="k">Votados: ${nVot(c)} de ${ARTS.length}</div><div class="now">${arts.length?(L.bloque?esc(L.bloque)+': ':'')+(arts.length===1?'Art. ':'Arts. ')+esc(compact(arts)):'Sin artículos en discusión'}</div><div class="meta">${arts.length?'En discusión desde '+hhmm(L.ts):'&nbsp;'}</div><ol>${gs.map(g=>`<li>${esc(g.label)}: <b>${esc(ST[g.s])}</b>${g.si!=null&&g.si!==''?` (${esc(g.si)}–${esc(g.no??'')})`:''} <span class="meta">${hhmm(g.ts)}</span></li>`).join('')||'<li class="meta">Todavía no hay votaciones registradas.</li>'}</ol>`}
+    $('#tv'+c).innerHTML=`<h2>${CN[c]}</h2><div class="k">Votados: ${nVot(c)} de ${ARTS.length}</div><div class="now">${arts.length?(L.bloque?esc(L.bloque)+': ':'')+(arts.length===1?'Art. ':'Arts. ')+esc(compact(arts)):'Sin artículos en discusión'}</div><div class="meta">${arts.length?'En discusión desde '+hhmm(L.ts):'&nbsp;'}${orgIn(arts).length?` <span class="bd org">Votación orgánica (mayoría absoluta): ${orgIn(arts).length===1?'art.':'arts.'} ${compact(orgIn(arts))}</span>`:''}</div><ol>${gs.map(g=>`<li>${esc(g.label)}: <b>${esc(ST[g.s])}</b>${g.si!=null&&g.si!==''?` (${esc(g.si)}–${esc(g.no??'')})`:''} <span class="meta">${hhmm(g.ts)}</span></li>`).join('')||'<li class="meta">Todavía no hay votaciones registradas.</li>'}</ol>`}
   $('#tvrep').innerHTML=REP.filter(r=>r&&r.t).slice(0,4).map(r=>`<li><time>${hhmm(r.ts)}</time>${r.corp?esc(CN[r.corp])+' · ':''}${esc(r.t)}</li>`).join('')||'<li>Sin reportes todavía.</li>';
 }
 setInterval(()=>{if(!$('#tv').hidden)renderTV()},30000);
@@ -948,7 +951,7 @@ function resText(){
     const gs=groupVotes(L).reverse();
     for(const g of gs)out.push(`• ${g.label}: *${ST[g.s]}*${g.si!=null&&g.si!==''?` (${g.si} a ${g.no??''})`:''}`);
     if(!gs.length)out.push('• Sin votaciones registradas'+(hoy?' hoy.':'.'));
-    const Lv=LIVE[c];if(Lv?.arts?.length)out.push(`En discusión ahora: ${Lv.bloque?Lv.bloque+' · ':''}${Lv.arts.length===1?'art. ':'arts. '}${compact(Lv.arts)}`);
+    const Lv=LIVE[c];if(Lv?.arts?.length)out.push(`En discusión ahora: ${Lv.bloque?Lv.bloque+' · ':''}${Lv.arts.length===1?'art. ':'arts. '}${compact(Lv.arts)}${orgIn(Lv.arts).length?` (votación orgánica, mayoría absoluta: ${orgIn(Lv.arts).length===1?'art.':'arts.'} ${compact(orgIn(Lv.arts))})`:''}`);
   }
   out.push('',`Seguimiento en vivo: ${PUB_URL}`);return out.join('\n');
 }
@@ -1041,6 +1044,7 @@ async function drawState(cs){
       ctx.fillStyle=bg;ctx.fillRect(x,y-12,14,14);ctx.strokeStyle='#bbb';ctx.lineWidth=1;ctx.strokeRect(x+.5,y-11.5,13,13);
       x+=20;ctx.fillStyle='#111';ctx.font=`700 14px ${FB}`;const nn=String(sec.cnt[z]||0);ctx.fillText(nn,x,y);x+=ctx.measureText(nn).width+4;
       ctx.font=`400 14px ${FB}`;ctx.fillText(lab,x,y);x+=ctx.measureText(lab).width+22}
+    if(ORG.size){rrect(ctx,x,y-12,30,14,7);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.fillStyle='#fff';ctx.font=`700 9px ${FB}`;ctx.fillText('ORG',x+6,y-2);ctx.fillStyle='#111';ctx.font=`400 14px ${FB}`;ctx.fillText('Votación orgánica',x+36,y)}
     y+=18;
     for(const r of sec.rows){
       ctx.fillStyle='#F1F2F3';ctx.fillRect(P,y,LW,r.h);
@@ -1051,7 +1055,8 @@ async function drawState(cs){
       const CHr=r.ch;for(let i=0;i<nr*COLS;i++){const cx=P+LW+(i%COLS)*CW,cy=y+Math.floor(i/COLS)*CHr,n=r.arts[i];
         if(n!=null){const z=stCat(sec.c,n),[bg,fg]=SCOL[z];ctx.fillStyle=bg;ctx.fillRect(cx,cy,CW,CHr);
           ctx.fillStyle=fg;ctx.font=`600 19px ${F}`;const t=String(n),tw=ctx.measureText(t).width;ctx.fillText(t,cx+(CW-tw)/2,cy+CHr/2+7);
-          if(z==='n'){ctx.strokeStyle=fg;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(cx+(CW-tw)/2-2,cy+CHr/2+1);ctx.lineTo(cx+(CW+tw)/2+2,cy+CHr/2+1);ctx.stroke()}}
+          if(z==='n'){ctx.strokeStyle=fg;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(cx+(CW-tw)/2-2,cy+CHr/2+1);ctx.lineTo(cx+(CW+tw)/2+2,cy+CHr/2+1);ctx.stroke()}
+          if(ORG.has(n)){rrect(ctx,cx+CW-31,cy+3,28,13,6.5);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.fillStyle='#fff';ctx.font=`700 9px ${FB}`;const ot='ORG',ow=ctx.measureText(ot).width;ctx.fillText(ot,cx+CW-17-ow/2,cy+13)}}
         ctx.strokeStyle='#D5D8DB';ctx.lineWidth=1;ctx.strokeRect(cx+.5,cy+.5,CW,CHr)}
       ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();
       ctx.strokeStyle='#111';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(P+LW,y);ctx.lineTo(P+LW,y+r.h);ctx.stroke();
@@ -1084,7 +1089,8 @@ async function drawCard(cs){
   const chip=(x,y,n,z)=>{const [bg,fg]=CC[z];rrect(ctx,x,y,CHW,CHH,7);ctx.fillStyle=bg;ctx.fill();
     if(z==='p'){ctx.strokeStyle='#C3CEC8';ctx.lineWidth=1;ctx.stroke()}else if(z==='v'){ctx.strokeStyle='#9C7300';ctx.lineWidth=1.5;ctx.stroke()}
     ctx.fillStyle=fg;ctx.font=`600 15px ${F}`;ctx.textBaseline='middle';const t=String(n),tw=ctx.measureText(t).width;ctx.fillText(t,x+(CHW-tw)/2,y+CHH/2+1);ctx.textBaseline='top';
-    if(z==='n'){ctx.strokeStyle=fg;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+(CHW-tw)/2-2,y+CHH/2+1);ctx.lineTo(x+(CHW+tw)/2+2,y+CHH/2+1);ctx.stroke()}};
+    if(z==='n'){ctx.strokeStyle=fg;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+(CHW-tw)/2-2,y+CHH/2+1);ctx.lineTo(x+(CHW+tw)/2+2,y+CHH/2+1);ctx.stroke()}
+    if(ORG.has(n)){ctx.beginPath();ctx.arc(x+CHW-3,y+3,5.5,0,7);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()}};
   const paint=D=>{
     ctx.textBaseline='top';ctx.textAlign='left';sp('0px');
     const BH=hasLogo?112:92;let y=0;
@@ -1150,6 +1156,7 @@ async function drawCard(cs){
           cy+=r.h+14}
         maxY=Math.max(maxY,cy)});
       y=maxY+4;
+      if(ORG.size){if(D){ctx.beginPath();ctx.arc(P+8,y+9,5.5,0,7);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.fillStyle=INK;ctx.font=`500 14px ${FB}`;const oa=[...ORG].sort((a,b)=>a-b);ctx.fillText(`Votación orgánica, requiere mayoría absoluta (art. 151 CP): ${oa.length===1?'art.':'arts.'} ${oa.join(' y ')}`,P+20,y+2)}y+=28}
       // últimas votaciones
       const L=voted(c).filter(x=>!hoy||(x.ts&&new Date(+x.ts).toDateString()===today)),all=groupVotes(L),gs=all.slice(0,5);
       ctx.font=`500 15px ${FB}`;const vl=gs.map(g=>({g,lines:wrapTxt(ctx,g.label,W-2*P-2*PAD-96-260).slice(0,2)}));
@@ -1241,29 +1248,34 @@ async function drawPanal(cs){
       const labs=L.rows.map((r,i)=>{const [t,...rest]=String(r.b.n).split(' · ');ctx.font=`800 15px ${M}`;const tl=wrapTxt(ctx,t,gws[i]-4);ctx.font=`600 13.5px ${M}`;const sl=rest.length?wrapTxt(ctx,rest.join(' · '),gws[i]-4):[];
         const all=[...tl.map(s2=>[s2,1]),...sl.map(s2=>[s2,0])].slice(0,6);return all});
       const LH=Math.max(...labs.map(l=>l.reduce((t,[,b])=>t+(b?18:16.5),0)));
-      let gx=x0;
+      let gx=x0;const pills=[];
       L.rows.forEach((r,i)=>{const gw=gws[i];
         if(D){let ly=y+LH;const ls=labs[i];ctx.textAlign='center';for(let j=ls.length-1;j>=0;j--){const [s2,b]=ls[j];ctx.fillStyle=PU;ctx.font=b?`800 15px ${M}`:`600 13.5px ${M}`;ctx.fillText(s2,gx+gw/2,ly-3);ly-=b?18:16.5}ctx.textAlign='left';
           ctx.fillStyle=PAN.yel;ctx.fillRect(gx,y+LH+5,gw,5)}
         const top=y+LH+5+5+16;
         const pos=[];colN(r.arts.length,L.ks[i]).forEach((cn,j)=>{for(let q=0;q<cn;q++)pos.push([j,q])});
         if(D)r.arts.forEach((n,ix)=>{const [j,ii]=pos[ix],cx=gx+w/2+j*.75*w,cy=top+(j%2?h/2:0)+ii*h+h/2,z=stCat(c,n),e=est(c,n);
-          const tally=['A','M','N'].includes(e.s)&&e.si!=null&&e.si!==''?`${e.si}–${e.no??''}`:'';cell(cx,cy,w,n,z,PLAB[n]||'',L.badge[n],tally)});
+          const tally=['A','M','N'].includes(e.s)&&e.si!=null&&e.si!==''?`${e.si}–${e.no??''}`:'';cell(cx,cy,w,n,z,PLAB[n]||'',L.badge[n],tally);if(ORG.has(n))pills.push([cx,cy,w])});
         gx+=gw+.32*w});
+      if(D)for(const [cx,cy,ww] of pills)orgPill(cx,cy+ww*.8660254/2,ww);
       y+=LH+5+5+16+L.bh+34;
     }
     // franja de convenciones
     const items=[['a','Aprobado como venía'],['m','Con cambios'],['n','Negado o suprimido'],['x','Aplazado'],['v','En discusión'],['p','Pendiente']];
     ctx.font=`600 15px ${FB}`;const iw=items.map(([,t])=>30+ctx.measureText(t).width+26);ctx.font=`800 13px ${M}`;const bw0=ctx.measureText('B14').width+12;ctx.font=`600 15px ${FB}`;
-    const btxt='se votaron juntos (voto en bloque)',bw=bw0+8+ctx.measureText(btxt).width,rtxt=`Seguimiento en vivo: ${url} · UTLs Pacto Histórico`;ctx.font=`700 15px ${M}`;const rw=ctx.measureText(rtxt).width;
+    const otxt='votación orgánica: mayoría absoluta (art. 151 CP)';ctx.font=`800 11px ${M}`;const ow0=ctx.measureText('ORGÁNICA').width+16;ctx.font=`600 15px ${FB}`;const ow=ORG.size?26+ow0+8+ctx.measureText(otxt).width:0;
+    const btxt='se votaron juntos (voto en bloque)',bw=bw0+8+ctx.measureText(btxt).width+ow,rtxt=`Seguimiento en vivo: ${url} · UTLs Pacto Histórico`;ctx.font=`700 15px ${M}`;const rw=ctx.measureText(rtxt).width;
     const lw=iw.reduce((t,v)=>t+v,0)+bw,two=lw+40+rw>W-2*P,FH=two?96:62;
     if(D){ctx.fillStyle=PAN.lav;ctx.fillRect(0,y,W,FH);let fx=P;const fy=y+36;
       items.forEach(([z,t],i)=>{const st=HS[z];hexPath(ctx,fx+11,fy-5,22);ctx.fillStyle=st.f;ctx.fill();ctx.strokeStyle=st.s;ctx.lineWidth=z==='p'?1:2;ctx.stroke();ctx.fillStyle='#2f2338';ctx.font=`600 15px ${FB}`;ctx.fillText(t,fx+30,fy);fx+=iw[i]});
       ctx.strokeStyle=PU;ctx.lineWidth=1.5;rrect(ctx,fx,fy-16,bw0,21,5);ctx.fillStyle='#fff';ctx.fill();ctx.stroke();ctx.fillStyle=PU;ctx.font=`800 13px ${M}`;ctx.textAlign='center';ctx.fillText('B14',fx+bw0/2,fy-1);ctx.textAlign='left';
       ctx.fillStyle='#2f2338';ctx.font=`600 15px ${FB}`;ctx.fillText(btxt,fx+bw0+8,fy);
+      if(ORG.size){const ox=fx+bw-ow+26;rrect(ctx,ox,fy-15,ow0,19,9.5);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.fillStyle='#fff';ctx.font=`800 11px ${M}`;ctx.textAlign='center';ctx.fillText('ORGÁNICA',ox+ow0/2,fy-1.5);ctx.textAlign='left';ctx.fillStyle='#2f2338';ctx.font=`600 15px ${FB}`;ctx.fillText(otxt,ox+ow0+8,fy)}
       ctx.fillStyle=PU;ctx.font=`700 15px ${M}`;if(two){ctx.fillText(rtxt,P,fy+34)}else{ctx.textAlign='right';ctx.fillText(rtxt,W-P,fy);ctx.textAlign='left'}}
     return y+FH;
   };
+  const orgPill=(cx,by,w)=>{const t='ORGÁNICA',fs=w*.07;ctx.font=`800 ${fs}px ${M}`;const tw=ctx.measureText(t).width,pw=tw+w*.09,ph=w*.115,py=by-ph/2;
+    rrect(ctx,cx-pw/2,py,pw,ph,ph/2);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,w*.014);ctx.stroke();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(t,cx,py+ph*.71);ctx.textAlign='left'};
   const cell=(cx,cy,w,n,z,lab,badge,tally)=>{const st=HS[z],h=w*.8660254,top=cy-h/2;
     hexPath(ctx,cx,cy,w*.955);ctx.fillStyle=st.f;ctx.fill();ctx.lineJoin='round';ctx.lineWidth=Math.max(1,w*st.lw);ctx.strokeStyle=st.s;ctx.stroke();
     ctx.textBaseline='alphabetic';ctx.textAlign='center';
@@ -1277,7 +1289,7 @@ async function drawPanal(cs){
       const wrap=mw=>{const out=[];let line='';for(const wd of t2.split(/ +/)){const tr=line?line+' '+wd:wd;if(ctx.measureText(tr).width>mw&&line){out.push(line);line=wd}else line=tr}if(line)out.push(line);return out};
       for(;;){ctx.font=`700 ${lf}px ${M}`;lines=wrap(w*.7);const ok=lines.length<=2&&ctx.measureText(lines[0]).width<=w*.8&&(!lines[1]||ctx.measureText(lines[1]).width<=w*.66);if(ok||lf<=w*.068)break;lf-=.25}
       ctx.fillStyle=st.t;lines.slice(0,2).forEach((l,i)=>ctx.fillText(l,cx,top+h*.64+i*lf*1.13))}
-    if(tally){ctx.font=`700 ${w*.084}px ${M}`;ctx.fillStyle=z==='n'?'#E9DDF0':'#6a567a';ctx.fillText(tally,cx,top+h*.905)}
+    if(tally){ctx.font=`700 ${w*.084}px ${M}`;ctx.fillStyle=z==='n'?'#E9DDF0':'#6a567a';ctx.fillText(tally,cx,top+h*(ORG.has(n)?.885:.905))}
     ctx.textAlign='left'};
   const H=Math.ceil(paint(false)),S=Math.min(2,Math.sqrt(16e6/(W*H)));cv.width=Math.round(W*S);cv.height=Math.round(H*S);ctx.scale(S,S);paint(true);return cv;
 }
