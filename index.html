@@ -272,7 +272,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <li><b>Bloques de segundo debate:</b> en la barra de filtros, «Todos los bloques de plenaria» deja ver un bloque (0 a 7 y cierre), según la cuadrícula de votación de la plenaria de Cámara. En la barra inferior, «Bloques de 2.º debate…» carga los artículos del bloque y su nombre, listos para marcar en discusión o registrar la votación. La etiqueta «Votación separada sugerida» sigue la marca V de la cuadrícula. La cuadrícula anota que conviene confirmar con la Secretaría si los artículos 89, 90, 97, 106, 107 y 109 también requieren mayoría absoluta.</li>
 <li><b>Reporte en vivo:</b> los operadores pueden escribir notas breves (quién interviene, qué anuncia la Presidencia, cómo va la votación) en el recuadro «Reporte en vivo», arriba. Se publican al instante para todos, con la hora; Ctrl+Enter también publica. «Última actualización» muestra la hora del último cambio hecho por cualquier operador.</li>
 <li><b>Compartir y seguir:</b> en la ficha de cada artículo están «Compartir por WhatsApp» y «Copiar enlace» (el enlace abre la página pública directo en ese artículo) y «Seguir este artículo»: cuando entre en discusión o se vote, aparece un aviso con sonido. «Artículos que sigo», arriba, los muestra todos.</li>
-<li><b>Modo pantalla y resumen:</b> «Modo pantalla» deja solo lo que está en discusión, las últimas votaciones y los reportes, en letra grande para proyectar (Esc para salir). «Resumen de la sesión» arma la imagen con el estado de la votación por bloques, en diseño de panal (hexágonos por bloque, como el Panal de primer debate), de tarjeta (cifras, artículos en discusión, bloques y últimas votaciones) o de cuadrícula, para descargar, copiar o compartir, y el texto de lo votado (hoy o en total), listos para WhatsApp.</li>
+<li><b>Modo pantalla y resumen:</b> «Modo pantalla» deja solo lo que está en discusión, las últimas votaciones y los reportes, en letra grande para proyectar (Esc para salir). «Resumen de la sesión» arma la imagen con el estado de la votación por bloques, en diseño de panal (hexágonos por bloque, como el Panal de primer debate), de tarjeta (cifras, artículos en discusión, bloques y últimas votaciones) o de cuadrícula, para descargar, copiar o compartir, y el texto de lo votado (hoy o en total), listos para WhatsApp. Texto e imágenes traen al final la sección «Coinciden en Cámara y Senado» (artículos con el mismo resultado en las dos plenarias) y, si los hay, los que «Requieren conciliación».</li>
 <li><b>Votación orgánica:</b> los arts. 105 y 108 llevan la marca azul «Votación orgánica» en la lista, en la ficha, en el texto del resumen y en las imágenes: requieren mayoría absoluta de los miembros de la corporación (art. 151 CP).</li>
 <li><b>Si retiran un artículo de la discusión:</b> escriba su número en la barra inferior y pulse «Sacar de la discusión». Sale del recuadro «en discusión» sin tocar el resto del bloque y vuelve a «Pendiente» (si la plenaria lo aplaza, márquelo «Aplazado» en su ficha).</li>
 <li><b>Si registró algo por error:</b> el botón «Deshacer» de la barra inferior anula su último registro hecho en este navegador (votación, marca en discusión, modificación o proposición); pide confirmación con un segundo clic. Para corregir una votación anterior, escriba los artículos, elija en el resultado «Quitar votación: vuelve a “En discusión”» (o «a “Pendiente”») y pulse «Registrar votación».</li>
@@ -718,6 +718,11 @@ function conc(n){
   if(c.s==='M'&&s.s==='M'){const a=modKey(c),b=modKey(s);return a&&a===b?{k:'ok',t:'Coinciden (mismas modificaciones)'}:{k:'bad',t:'Requiere conciliación: modificaciones distintas'}}
   return{k:'bad',t:`Requiere conciliación: Cámara ${ST[c.s]} · Senado ${ST[s.s]}`};
 }
+const CSH={A:'aprobado',M:'con cambios',N:'negado'};
+const CGR={A:['aprobado como venía en ambas','aprobados como venían en ambas'],M:['aprobado con las mismas modificaciones','aprobados con las mismas modificaciones'],N:['negado o suprimido en ambas','negados o suprimidos en ambas']};
+function coinc(){const ok=[],bad=[];for(const a of ARTS){const k=conc(a.n);if(k.k==='ok')ok.push({n:a.n,s:est('cam',a.n).s,c:est('cam',a.n),e:est('sen',a.n)});else if(k.k==='bad')bad.push({n:a.n,t:k.t,c:est('cam',a.n),e:est('sen',a.n)})}
+  const by={};for(const x of ok)(by[x.s]=by[x.s]||[]).push(x.n);return{ok,bad,by}}
+const coincTxt=by=>['N','A','M'].filter(k=>by[k]?.length).map(k=>`${by[k].length} ${CGR[k][by[k].length===1?0:1]}`).join(' · ');
 function matches(a){
   const q=$('#q').value.trim().toLowerCase(),ft=$('#ft').value,fe=$('#fe').value,fp=$('#fp').value;
   if(ft&&a.t!==ft)return false;
@@ -953,6 +958,10 @@ function resText(){
     if(!gs.length)out.push('• Sin votaciones registradas'+(hoy?' hoy.':'.'));
     const Lv=LIVE[c];if(Lv?.arts?.length)out.push(`En discusión ahora: ${Lv.bloque?Lv.bloque+' · ':''}${Lv.arts.length===1?'art. ':'arts. '}${compact(Lv.arts)}${orgIn(Lv.arts).length?` (votación orgánica, mayoría absoluta: ${orgIn(Lv.arts).length===1?'art.':'arts.'} ${compact(orgIn(Lv.arts))})`:''}`);
   }
+  {const CI=coinc();out.push('',`*COINCIDEN EN CÁMARA Y SENADO* (${CI.ok.length} artículo${CI.ok.length===1?'':'s'})`);
+   if(!CI.ok.length)out.push('• Aún no hay artículos con el mismo resultado en las dos plenarias.');
+   for(const k of ['N','A','M'])if(CI.by[k]?.length){const L=CI.by[k];out.push(`• ${CGR[k][L.length===1?0:1].replace(/^./,m=>m.toUpperCase())}: ${L.length===1?'art.':'arts.'} ${compact(L)}`)}
+   if(CI.bad.length){out.push('',`*REQUIEREN CONCILIACIÓN* (${CI.bad.length} artículo${CI.bad.length===1?'':'s'})`);for(const x of CI.bad)out.push(`• Art. ${x.n}: Cámara ${ST[x.c.s]} · Senado ${ST[x.e.s]}`)}}
   out.push('',`Seguimiento en vivo: ${PUB_URL}`);return out.join('\n');
 }
 function renderRes(){const t=resText();$('#rest').textContent=t;$('#reswa').href='https://wa.me/?text='+encodeURIComponent(t);$('#resm').textContent='';renderResImg()}
@@ -1009,7 +1018,7 @@ $('#v-tend').addEventListener('click',async e=>{const d=e.target.dataset||{};if(
 });
 segUI();
 // ---------- imagen del estado de la votación ----------
-const SCOL={v:['#F5B800','#1d1d1d','En votación'],a:['#1E7E45','#fff','Votado'],m:['#F0641E','#fff','Aprobado con proposición'],n:['#C8102E','#fff','Eliminado'],x:['#9AA3A8','#fff','Aplazado'],p:['#fff','#1d1d1d','Pendientes']};
+const SCOL={d:['#FFF1E6','#9A3D00','Requiere conciliación'],v:['#F5B800','#1d1d1d','En votación'],a:['#1E7E45','#fff','Votado'],m:['#F0641E','#fff','Aprobado con proposición'],n:['#C8102E','#fff','Eliminado'],x:['#9AA3A8','#fff','Aplazado'],p:['#fff','#1d1d1d','Pendientes']};
 function stCat(c,n){const s=est(c,n).s;if((LIVE[c]?.arts||[]).includes(n)||s==='D')return 'v';return s==='A'?'a':s==='M'?'m':s==='N'?'n':s==='Ap'?'x':'p'}
 function stateRows(c){
   const all=ARTS.map(a=>a.n),own={};for(const n of all){const b=blockOf(c,n);if(b)own[n]=b.k}
@@ -1023,13 +1032,19 @@ async function drawState(cs){
   const S=2,W=1200,P=28,LW=280,COLS=15,CW=(W-2*P-LW)/COLS,CH=42,F='"Inter Tight","Inter",system-ui,sans-serif',FB='"Inter",system-ui,sans-serif';
   const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
   const now=new Date(),fecha=now.toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}),hora=now.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
-  const secs=cs.map(c=>{const rows=stateRows(c).map(r=>{const k={};for(const n of r.arts){const z=stCat(c,n);k[z]=(k[z]||0)+1}
+  const secs=cs.map(c=>{const rows=stateRows(c).map(r=>{const k={};for(const n of r.arts){const z=(r.cat||(m=>stCat(c,m)))(n);k[z]=(k[z]||0)+1}
       const [t,...rest]=String(r.b.n).split(' · ');ctx.font=`400 13px ${FB}`;const sub=rest.length?wrapTxt(ctx,rest.join(' · '),LW-24).slice(0,3):[];
-      const st=[k.v?`${k.v} en votación`:'',k.a?`${k.a} votado${k.a>1?'s':''}`:'',k.m?`${k.m} con proposición`:'',k.n?`${k.n} eliminado${k.n>1?'s':''}`:'',k.x?`${k.x} aplazado${k.x>1?'s':''}`:''].filter(Boolean).join(' · ')||'Sin votar';
+      const st=r.st||[k.v?`${k.v} en votación`:'',k.a?`${k.a} votado${k.a>1?'s':''}`:'',k.m?`${k.m} con proposición`:'',k.n?`${k.n} eliminado${k.n>1?'s':''}`:'',k.x?`${k.x} aplazado${k.x>1?'s':''}`:''].filter(Boolean).join(' · ')||'Sin votar';
       ctx.font=`600 12px ${FB}`;const stl=wrapTxt(ctx,st,LW-24);ctx.font=`600 16px ${F}`;const tl=wrapTxt(ctx,t,LW-20).slice(0,2);
-      const lh=8+tl.length*20+sub.length*17+stl.length*16+12,nr=Math.ceil(r.arts.length/COLS),h=Math.max(nr*CH,lh);return{...r,tl,sub,stl,nr,h,ch:h/nr}});
+      const lh=8+tl.length*20+sub.length*17+stl.length*16+12,nr=Math.max(1,Math.ceil(r.arts.length/COLS)),h=Math.max(nr*CH,lh);return{...r,tl,sub,stl,nr,h,ch:h/nr}});
     const cnt={};for(const a of ARTS){const z=stCat(c,a.n);cnt[z]=(cnt[z]||0)+1}
     return{c,rows,cnt,h:(cs.length>1?40:0)+34+rows.reduce((s,r)=>s+r.h,0)+24}});
+  {const CI=coinc();if(CI.ok.length||CI.bad.length||cs.length>1){const zc={};for(const x of CI.ok)zc[x.n]=x.s==='A'?'a':x.s==='M'?'m':'n';
+    const xr=[{b:{n:'Coinciden en las dos plenarias · Mismo resultado en Cámara y Senado'},arts:CI.ok.map(x=>x.n),cat:n=>zc[n]||'p',st:CI.ok.length?coincTxt(CI.by):'Aún no hay artículos con el mismo resultado'}];
+    if(CI.bad.length)xr.push({b:{n:'Requieren conciliación · Resultado distinto en Cámara y Senado'},arts:CI.bad.map(x=>x.n),cat:()=>'d',st:`${CI.bad.length} artículo${CI.bad.length===1?'':'s'}`});
+    const rows=xr.map(r=>{const [t,...rest]=String(r.b.n).split(' · ');ctx.font=`400 13px ${FB}`;const sub=rest.length?wrapTxt(ctx,rest.join(' · '),LW-24).slice(0,3):[];ctx.font=`600 12px ${FB}`;const stl=wrapTxt(ctx,r.st,LW-24);ctx.font=`600 16px ${F}`;const tl=wrapTxt(ctx,t,LW-20).slice(0,2);
+      const lh=8+tl.length*20+sub.length*17+stl.length*16+12,nr=Math.max(1,Math.ceil(r.arts.length/COLS)),h=Math.max(nr*CH,lh);return{...r,tl,sub,stl,nr,h,ch:h/nr}});
+    secs.push({c:null,x:true,rows,cnt:{},h:40+10+rows.reduce((s,r)=>s+r.h,0)+24})}}
   const H=P+30+26+secs.reduce((s,x)=>s+x.h,0)+40;
   cv.width=W*S;cv.height=H*S;ctx.scale(S,S);
   ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
@@ -1038,14 +1053,15 @@ async function drawState(cs){
   ctx.fillText(`PL 477/2026 C – 328/2026 S · ${cs.length>1?'Plenarias de Cámara y Senado':'Plenaria de '+CN[cs[0]]} · ${fecha} a las ${hora}`,P,y);
   y+=14;
   for(const sec of secs){
-    if(cs.length>1){y+=34;ctx.fillStyle='#111';ctx.font=`700 22px ${F}`;ctx.fillText(CN[sec.c],P,y);y+=6}
+    if(sec.x){y+=34;ctx.fillStyle='#111';ctx.font=`700 22px ${F}`;ctx.fillText('Coinciden en Cámara y Senado',P,y);y+=16}
+    else{if(cs.length>1){y+=34;ctx.fillStyle='#111';ctx.font=`700 22px ${F}`;ctx.fillText(CN[sec.c],P,y);y+=6}
     y+=16;let x=P;ctx.font=`400 14px ${FB}`;
     for(const z of ['v','a','m','n','x','p']){if(z==='x'&&!sec.cnt.x)continue;const [bg,,lab]=SCOL[z];
       ctx.fillStyle=bg;ctx.fillRect(x,y-12,14,14);ctx.strokeStyle='#bbb';ctx.lineWidth=1;ctx.strokeRect(x+.5,y-11.5,13,13);
       x+=20;ctx.fillStyle='#111';ctx.font=`700 14px ${FB}`;const nn=String(sec.cnt[z]||0);ctx.fillText(nn,x,y);x+=ctx.measureText(nn).width+4;
       ctx.font=`400 14px ${FB}`;ctx.fillText(lab,x,y);x+=ctx.measureText(lab).width+22}
     if(ORG.size){rrect(ctx,x,y-12,30,14,7);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.fillStyle='#fff';ctx.font=`700 9px ${FB}`;ctx.fillText('ORG',x+6,y-2);ctx.fillStyle='#111';ctx.font=`400 14px ${FB}`;ctx.fillText('Votación orgánica',x+36,y)}
-    y+=18;
+    y+=18}
     for(const r of sec.rows){
       ctx.fillStyle='#F1F2F3';ctx.fillRect(P,y,LW,r.h);
       ctx.fillStyle='#111';ctx.font=`600 16px ${F}`;let ly=y+2;for(const s of r.tl){ly+=20;ctx.fillText(s,P+10,ly)}
@@ -1053,7 +1069,7 @@ async function drawState(cs){
       ctx.fillStyle='#111';ctx.font=`600 12px ${FB}`;ly+=4;for(const s of r.stl){ly+=16;ctx.fillText(s,P+10,ly)}
       const nr=r.nr;
       const CHr=r.ch;for(let i=0;i<nr*COLS;i++){const cx=P+LW+(i%COLS)*CW,cy=y+Math.floor(i/COLS)*CHr,n=r.arts[i];
-        if(n!=null){const z=stCat(sec.c,n),[bg,fg]=SCOL[z];ctx.fillStyle=bg;ctx.fillRect(cx,cy,CW,CHr);
+        if(n!=null){const z=(r.cat||(m=>stCat(sec.c,m)))(n),[bg,fg]=SCOL[z];ctx.fillStyle=bg;ctx.fillRect(cx,cy,CW,CHr);if(z==='d'){ctx.strokeStyle='#F07B22';ctx.lineWidth=3;ctx.strokeRect(cx+2.5,cy+2.5,CW-5,CHr-5)}
           ctx.fillStyle=fg;ctx.font=`600 19px ${F}`;const t=String(n),tw=ctx.measureText(t).width;ctx.fillText(t,cx+(CW-tw)/2,cy+CHr/2+7);
           if(z==='n'){ctx.strokeStyle=fg;ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(cx+(CW-tw)/2-2,cy+CHr/2+1);ctx.lineTo(cx+(CW+tw)/2+2,cy+CHr/2+1);ctx.stroke()}
           if(ORG.has(n)){rrect(ctx,cx+CW-31,cy+3,28,13,6.5);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.fillStyle='#fff';ctx.font=`700 9px ${FB}`;const ot='ORG',ow=ctx.measureText(ot).width;ctx.fillText(ot,cx+CW-17-ow/2,cy+13)}}
@@ -1069,7 +1085,7 @@ async function drawState(cs){
   return cv;
 }
 // ---------- imagen: diseño «tarjeta» ----------
-const CC={a:['#1E7E45','#fff'],m:['#F0641E','#fff'],n:['#C8102E','#fff'],x:['#8A949A','#fff'],v:['#F5B800','#1d1d1d'],p:['#fff','#33413c']};
+const CC={d:['#FFF1E6','#9A3D00'],a:['#1E7E45','#fff'],m:['#F0641E','#fff'],n:['#C8102E','#fff'],x:['#8A949A','#fff'],v:['#F5B800','#1d1d1d'],p:['#fff','#33413c']};
 const CLAB={a:['aprobado como venía','aprobados como venían'],m:['aprobado con modificaciones','aprobados con modificaciones'],n:['negado o suprimido','negados o suprimidos'],x:['aplazado','aplazados'],v:['en discusión','en discusión'],p:['pendiente','pendientes']};
 const VCOL={A:'#1E7E45',M:'#F0641E',N:'#C8102E',Ap:'#8A949A'};
 function rrect(ctx,x,y,w,h,r){ctx.beginPath();if(ctx.roundRect){ctx.roundRect(x,y,w,h,r);return}ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
@@ -1087,7 +1103,7 @@ async function drawCard(cs){
   const sp=v=>{if('letterSpacing' in ctx)ctx.letterSpacing=v};
   const card=(x,y,w,h,r)=>{ctx.fillStyle='#fff';rrect(ctx,x,y,w,h,r);ctx.fill();ctx.strokeStyle=LINE;ctx.lineWidth=1;ctx.stroke()};
   const chip=(x,y,n,z)=>{const [bg,fg]=CC[z];rrect(ctx,x,y,CHW,CHH,7);ctx.fillStyle=bg;ctx.fill();
-    if(z==='p'){ctx.strokeStyle='#C3CEC8';ctx.lineWidth=1;ctx.stroke()}else if(z==='v'){ctx.strokeStyle='#9C7300';ctx.lineWidth=1.5;ctx.stroke()}
+    if(z==='p'){ctx.strokeStyle='#C3CEC8';ctx.lineWidth=1;ctx.stroke()}else if(z==='v'){ctx.strokeStyle='#9C7300';ctx.lineWidth=1.5;ctx.stroke()}else if(z==='d'){ctx.strokeStyle='#F07B22';ctx.lineWidth=2.5;ctx.stroke()}
     ctx.fillStyle=fg;ctx.font=`600 15px ${F}`;ctx.textBaseline='middle';const t=String(n),tw=ctx.measureText(t).width;ctx.fillText(t,x+(CHW-tw)/2,y+CHH/2+1);ctx.textBaseline='top';
     if(z==='n'){ctx.strokeStyle=fg;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x+(CHW-tw)/2-2,y+CHH/2+1);ctx.lineTo(x+(CHW+tw)/2+2,y+CHH/2+1);ctx.stroke()}
     if(ORG.has(n)){ctx.beginPath();ctx.arc(x+CHW-3,y+3,5.5,0,7);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()}};
@@ -1176,6 +1192,17 @@ async function drawCard(cs){
           vy+=lines.length*21+14})}
       y+=VH+(c===cs[cs.length-1]?26:40);
     }
+    {const CI=coinc();if(CI.ok.length||CI.bad.length||cs.length>1){
+      const pr=Math.floor((W-2*P-2*PAD+CG)/(CHW+CG)),rowsOf=k=>Math.max(1,Math.ceil(k/pr)),chH=k=>rowsOf(k)*CHH+(rowsOf(k)-1)*CG;
+      ctx.font=`400 14px ${FB}`;const sub=CI.ok.length?`Mismo resultado en las dos plenarias: ${coincTxt(CI.by)}`:'Aún no hay artículos con el mismo resultado en las dos plenarias.';const sl=wrapTxt(ctx,sub,W-2*P-2*PAD).slice(0,2);
+      const okH=CI.ok.length?12+chH(CI.ok.length):0,badH=CI.bad.length?20+22+12+chH(CI.bad.length):0,KH2=PAD+24+sl.length*19+okH+badH+PAD;
+      if(D){card(P,y,W-2*P,KH2,16);let ky=y+PAD;ctx.fillStyle=INK;ctx.font=`700 18px ${F}`;ctx.fillText('Coinciden en Cámara y Senado',P+PAD,ky);
+        ctx.textAlign='right';ctx.font=`600 14px ${FB}`;ctx.fillStyle=MUT;ctx.fillText(`${CI.ok.length} artículo${CI.ok.length===1?'':'s'}`,W-P-PAD,ky+3);ctx.textAlign='left';ky+=24;
+        ctx.fillStyle=MUT;ctx.font=`400 14px ${FB}`;for(const t of sl){ctx.fillText(t,P+PAD,ky);ky+=19}
+        const lay2=(list,zf)=>{ky+=12;list.forEach((x,i)=>chip(P+PAD+(i%pr)*(CHW+CG),ky+Math.floor(i/pr)*(CHH+CG),x.n,zf(x)));ky+=chH(list.length)};
+        if(CI.ok.length)lay2(CI.ok,x=>x.s==='A'?'a':x.s==='M'?'m':'n');
+        if(CI.bad.length){ky+=20;ctx.fillStyle='#9A3D00';ctx.font=`700 16px ${F}`;ctx.fillText(`Requieren conciliación: ${CI.bad.length} con resultado distinto`,P+PAD,ky);ky+=22;lay2(CI.bad,()=>'d')}}
+      y+=KH2+26}}
     const FH=56;
     if(D){ctx.fillStyle=VERDE;ctx.fillRect(0,y,W,FH);ctx.font=`600 15px ${FB}`;ctx.fillStyle='#fff';ctx.fillText('Seguimiento en vivo: '+url,P,y+19);
       ctx.textAlign='right';ctx.fillStyle='#BFE89A';ctx.font=`500 14px ${FB}`;ctx.fillText('Asesoras y asesores · UTLs Pacto Histórico',W-P,y+20);ctx.textAlign='left'}
@@ -1260,6 +1287,23 @@ async function drawPanal(cs){
       if(D)for(const [cx,cy,ww] of pills)orgPill(cx,cy+ww*.8660254/2,ww);
       y+=LH+5+5+16+L.bh+34;
     }
+    // coincidencias Cámara–Senado
+    const CI=coinc();
+    if(CI.ok.length||CI.bad.length||cs.length>1){
+      const w2=Math.min(150,Math.max(120,(lay[0]?.w||120)*1.3)),h2=w2*.8660254,per=Math.max(1,Math.floor((W-2*P-w2)/(.75*w2))+1);
+      const stripH=k=>k>1?h2*1.5:h2,strips=list=>{const o=[];for(let i=0;i<list.length;i+=per)o.push(list.slice(i,i+per));return o};
+      const hOf=list=>strips(list).reduce((t,st)=>t+stripH(st.length)+h2*.22,0);
+      const drawStrips=(list,top,styleOf)=>{let yy=top;const pl=[];for(const st of strips(list)){st.forEach((it,j)=>{const cx=P+w2/2+j*.75*w2,cy=yy+(j%2?h2/2:0)+h2/2;cellC(cx,cy,w2,it,styleOf(it));if(ORG.has(it.n))pl.push([cx,cy+h2/2])});yy+=stripH(st.length)+h2*.22}for(const [cx,by] of pl)orgPill(cx,by,w2)};
+      if(D){ctx.fillStyle=PU;ctx.font=`900 26px ${M}`;const ttl='COINCIDEN EN CÁMARA Y SENADO';ctx.fillText(ttl,P,y+24);const tw=ctx.measureText(ttl).width;ctx.font=`800 19px ${M}`;ctx.fillText(`  ·  ${CI.ok.length} artículo${CI.ok.length===1?'':'s'}`,P+tw,y+23);
+        ctx.fillStyle='#4f3d5c';ctx.font=`500 17px ${FB}`;ctx.fillText(CI.ok.length?`Mismo resultado en las dos plenarias: ${coincTxt(CI.by)}`:'Aún no hay artículos con el mismo resultado en las dos plenarias.',P,y+30+10+17);
+        ctx.fillStyle=PAN.yel;ctx.fillRect(P,y+30+10+24+4,W-2*P,5)}
+      y+=30+10+24+4+5+22;
+      if(CI.ok.length){if(D)drawStrips(CI.ok,y,it=>({...HS[it.s==='A'?'a':it.s==='M'?'m':'n'],tag:it.s==='A'?'APROBADO':it.s==='M'?'CON CAMBIOS':'NEGADO'}));y+=hOf(CI.ok)}
+      if(CI.bad.length){
+        if(D){ctx.fillStyle='#C2510B';ctx.font=`900 22px ${M}`;const t2='REQUIEREN CONCILIACIÓN';ctx.fillText(t2,P,y+20);const tw=ctx.measureText(t2).width;ctx.font=`800 17px ${M}`;ctx.fillText(`  ·  ${CI.bad.length} artículo${CI.bad.length===1?'':'s'} con resultado distinto`,P+tw,y+19)}
+        y+=42;if(D)drawStrips(CI.bad,y,()=>({f:'#fff',s:'#F07B22',lw:.045,t:PU,tag:'CONCILIAR',tc:'#C2510B'}));y+=hOf(CI.bad)}
+      y+=16;
+    }
     // franja de convenciones
     const items=[['a','Aprobado como venía'],['m','Con cambios'],['n','Negado o suprimido'],['x','Aplazado'],['v','En discusión'],['p','Pendiente']];
     ctx.font=`600 15px ${FB}`;const iw=items.map(([,t])=>30+ctx.measureText(t).width+26);ctx.font=`800 13px ${M}`;const bw0=ctx.measureText('B14').width+12;ctx.font=`600 15px ${FB}`;
@@ -1276,6 +1320,19 @@ async function drawPanal(cs){
   };
   const orgPill=(cx,by,w)=>{const t='ORGÁNICA',fs=w*.07;ctx.font=`800 ${fs}px ${M}`;const tw=ctx.measureText(t).width,pw=tw+w*.09,ph=w*.115,py=by-ph/2;
     rrect(ctx,cx-pw/2,py,pw,ph,ph/2);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,w*.014);ctx.stroke();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(t,cx,py+ph*.71);ctx.textAlign='left'};
+  const cellC=(cx,cy,w,it,st)=>{const h=w*.8660254,top=cy-h/2,n=it.n;
+    hexPath(ctx,cx,cy,w*.955);ctx.fillStyle=st.f;ctx.fill();ctx.lineJoin='round';ctx.lineWidth=Math.max(1,w*st.lw);ctx.strokeStyle=st.s;ctx.stroke();
+    ctx.textBaseline='alphabetic';ctx.textAlign='center';
+    if(st.tag){let fs=w*.068;ctx.font=`800 ${fs}px ${M}`;while(ctx.measureText(st.tag).width>w*.56&&fs>5){fs-=.25;ctx.font=`800 ${fs}px ${M}`}ctx.fillStyle=st.tc||st.t;ctx.fillText(st.tag,cx,top+h*.17)}
+    ctx.fillStyle=st.t;ctx.font=`900 ${w*.27}px ${M}`;ctx.fillText(String(n),cx,top+h*.445);
+    const lab=(PLAB[n]||'').replace(/ %/g,'\u00a0%').replace(/art\. /g,'art.\u00a0');let two=false;
+    if(lab){const wrap=mw=>{const o=[];let line='';for(const wd of lab.split(/ +/)){const tr=line?line+' '+wd:wd;if(ctx.measureText(tr).width>mw&&line){o.push(line);line=wd}else line=tr}if(line)o.push(line);return o};
+      let lf=w*.088,ls;for(;;){ctx.font=`700 ${lf}px ${M}`;ls=wrap(w*.74);if((ls.length<=2&&ctx.measureText(ls[0]).width<=w*.8&&(!ls[1]||ctx.measureText(ls[1]).width<=w*.74))||lf<=w*.066)break;lf-=.25}
+      if(ls.length>2||(ls[1]&&ctx.measureText(ls[1]).width>w*.74)){let t=ls.slice(1).join(' ');while(t.length>3&&ctx.measureText(t+'…').width>w*.74)t=t.slice(0,-1);ls=[ls[0],t.trim()+'…']}
+      two=ls.length>1;ls.forEach((l,i)=>ctx.fillText(l,cx,top+h*(two?.578:.6)+i*lf*1.12))}
+    const tl=x=>x.si!=null&&x.si!==''?`${x.si}–${x.no??''}`:(CSH[x.s]||ST[x.s]);
+    ctx.font=`700 ${w*.066}px ${M}`;ctx.fillStyle=st.f===PU?'#E9DDF0':'#5e4a6b';ctx.fillText(`Cám. ${tl(it.c)}`,cx,top+h*(two?.79:.755));ctx.fillText(`Sen. ${tl(it.e)}`,cx,top+h*(two?.888:.86));
+    ctx.textAlign='left'};
   const cell=(cx,cy,w,n,z,lab,badge,tally)=>{const st=HS[z],h=w*.8660254,top=cy-h/2;
     hexPath(ctx,cx,cy,w*.955);ctx.fillStyle=st.f;ctx.fill();ctx.lineJoin='round';ctx.lineWidth=Math.max(1,w*st.lw);ctx.strokeStyle=st.s;ctx.stroke();
     ctx.textBaseline='alphabetic';ctx.textAlign='center';
