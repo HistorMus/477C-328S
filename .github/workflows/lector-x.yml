@@ -1,0 +1,33 @@
+name: Lector de cuentas X (oculto)
+
+# Cada hora entre las 8 a. m. y las 11 p. m. de Bogotá (UTC-5), en el minuto 17 para evitar la congestión de GitHub.
+# Guarda en Firebase (redes_borrador, solo operadores) las publicaciones recientes de las cuentas de tools/cuentas_x.json.
+on:
+  schedule:
+    - cron: '17 13-23 * * *'
+    - cron: '17 0-4 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lector-x
+  cancel-in-progress: false
+
+jobs:
+  leer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests google-auth
+      - name: Leer cuentas
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          LECTOR_HORAS: ${{ vars.LECTOR_HORAS }}
+        run: python tools/lector_x.py
