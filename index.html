@@ -49,6 +49,7 @@ header .sub{color:var(--gl);margin:4px 0 14px;font-size:15px}
 .repl .rw{font-size:12px;color:#cfe3d6;margin-left:6px}.repl button{font-size:12px;margin-left:8px;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:6px;padding:1px 8px;cursor:pointer}
 .repl .empty{color:#cfe3d6;border:0}
 .repedt{display:block;width:100%;min-height:60px;margin:6px 0;font:inherit;font-size:16px;border-radius:8px;border:0;padding:8px 10px;color:#14261c;background:#fff}
+.repmas{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 10px}.repmas .repmore{margin-top:0}
 .repmore{margin-top:6px;background:none;border:1px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;min-height:36px;padding:0 12px;cursor:pointer}
 .repmsg{font-size:13px;color:#ffd0c6;flex-basis:100%;min-height:0}
 .kpis{display:flex;flex-wrap:wrap;gap:8px 26px;padding:10px 0 14px;border-top:1px solid rgba(255,255,255,.18)}
@@ -1527,15 +1528,17 @@ $('#blql').addEventListener('click',async e=>{
 });
 // ---------- reportes en vivo y hora de actualización ----------
 function subRep(){if(repSub||!db)return;repSub=db.collection('reportes').orderBy('ts','desc').limit(400).onSnapshot(s=>{REP=s.docs.map(d=>({id:d.id,...d.data()})).sort((x,y)=>(y.ts||0)-(x.ts||0));if(canW)nm(REP.map(r=>r.by)).then(renderRep);renderRep();updTime()},()=>{})}
-let REPOPEN=null,REPLAST=null;
+let REPOPEN=null,REPLAST=null;const REPN=new Map(),REPSTEP=5,REPADD=10;
 function renderRep(){
   if(REPED&&document.getElementById('repedt'))return;
   const L=REP.filter(r=>r&&r.t),by=new Map();for(const r of L){const k=dKey(r.ts);if(!by.has(k))by.set(k,[]);by.get(k).push(r)}
   const keys=[...by.keys()].sort((a,b)=>new Date(b)-new Date(a));if(!REPOPEN)REPOPEN=new Set();if(keys.length&&keys[0]!==REPLAST){REPOPEN.add(keys[0]);REPLAST=keys[0]}
   const li=r=>`<li><time>${hhmm(r.ts)}</time>${r.corp?`<span class="rc">${esc(CN[r.corp]||'')}</span>`:''}${REPED===r.id&&canW?`<textarea id="repedt" class="repedt" maxlength="1000" aria-label="Editar reporte">${esc(r.t)}</textarea><button type="button" data-repsave="${esc(r.id)}">Guardar</button><button type="button" data-repcancel="1">Cancelar</button>`:`${esc(r.t)}${r.ed?`<span class="rw">· editado ${hhmm(r.ed)}</span>`:''}${canW?`<span class="rw">· ${esc(who(r.by))}</span><button type="button" data-reped="${esc(r.id)}">Editar</button><button type="button" data-repdel="${esc(r.id)}">Borrar</button>`:''}`}</li>`;
-  $('#repl').innerHTML=keys.length?keys.map(k=>{const R=by.get(k),t0=R[0].ts,dn=dNum(t0);return `<details class="repday" data-k="${esc(k)}"${REPOPEN.has(k)?' open':''}><summary>${dn?`Día ${dn} · `:''}${esc(jFecha(t0))}<span class="repcnt">${R.length} reporte${R.length===1?'':'s'}</span></summary><ol class="repl">${R.map(li).join('')}</ol></details>`}).join(''):'<p class="repempty">Todavía no hay reportes.</p>';
+  $('#repl').innerHTML=keys.length?keys.map(k=>{const R=by.get(k),t0=R[0].ts,dn=dNum(t0);return `<details class="repday" data-k="${esc(k)}"${REPOPEN.has(k)?' open':''}><summary>${dn?`Día ${dn} · `:''}${esc(jFecha(t0))}<span class="repcnt">${R.length} reporte${R.length===1?'':'s'}</span></summary><ol class="repl">${R.slice(0,REPN.get(k)||REPSTEP).map(li).join('')}</ol>${repMas(k,R.length)}</details>`}).join(''):'<p class="repempty">Todavía no hay reportes.</p>';
   repState();
 }
+function repMas(k,tot){const n=REPN.get(k)||REPSTEP,rest=tot-n;if(rest<=0&&n<=REPSTEP)return '';return `<div class="repmas">${rest>0?`<button type="button" class="repmore" data-repmas="${esc(k)}">Ver más · ${rest} ${rest===1?'reporte anterior':'reportes anteriores'}</button>`:''}${n>REPSTEP?`<button type="button" class="repmore" data-repmenos="${esc(k)}">Ver menos</button>`:''}</div>`}
+$('#repl').addEventListener('click',e=>{const t=e.target.closest('[data-repmas],[data-repmenos]');if(!t)return;const k=t.dataset.repmas??t.dataset.repmenos,mas=t.dataset.repmas!=null;REPN.set(k,mas?(REPN.get(k)||REPSTEP)+REPADD:REPSTEP);renderRep();const d=[...document.querySelectorAll('#repl details.repday')].find(x=>x.dataset.k===k);if(!d)return;const f=d.querySelector(mas?'[data-repmas]':'summary')||d.querySelector('[data-repmenos]');f&&f.focus()});
 function repState(){try{repState0()}catch(e){}}
 function repState0(){const b=document.getElementById('reptog');if(!b)return;const o=jOpen(),lc=['cam','sen'].filter(c=>(LIVE[c]?.arts||[]).length),on=!!o||lc.length>0;b.classList.toggle('on',on);
   const L=REP.filter(r=>r&&r.t),hoy=L.filter(r=>dKey(r.ts)===dKey(Date.now())).length;
