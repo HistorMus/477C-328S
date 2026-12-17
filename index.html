@@ -99,8 +99,11 @@ mark.tpend{background:#FFC98A;color:#4a2500;padding:0 3px;border-radius:3px;outl
 .tfbody p{margin:0 0 .7em}.tfbody p.li{padding-left:1.6em;text-indent:-1.6em}
 .tfart .acts a.btn{display:inline-flex;align-items:center;text-decoration:none}
 @media (prefers-reduced-motion:reduce){.tfbtn{animation:none}}
-.aimg{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:14px 0 6px;background:var(--card)}
-.aimg h3{margin:0 0 4px;font-size:18px}
+.aimg{margin:12px 0 6px}
+.aimg>summary{display:inline-flex;align-items:center;gap:10px;list-style:none;cursor:pointer;min-height:46px;padding:8px 18px;border-radius:999px;background:var(--g);color:#fff;font-weight:700;font-size:15px}
+.aimg>summary::-webkit-details-marker{display:none}.aimg>summary::after{content:'▾';font-size:.85em}.aimg[open]>summary::after{content:'▴'}
+.aimg>summary:focus-visible{outline:3px solid #F5B800;outline-offset:2px}
+.aimg .aimgin{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-top:8px;background:var(--card)}
 .aimg .resprev{max-width:min(100%,600px);border:1px solid var(--line);border-radius:8px;margin-top:8px}
 .aimged{margin-top:10px}.aimged summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:700;color:var(--acc)}
 .aimrow{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.6fr) 130px auto;gap:6px;align-items:start;margin:6px 0;padding-top:6px;border-top:1px solid var(--line)}
@@ -1186,7 +1189,7 @@ async function drawState(cs){
     ctx.strokeStyle='#111';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(P,y);ctx.lineTo(W-P,y);ctx.stroke();
     y+=8;
   }
-  ctx.fillStyle='#777';ctx.font=`400 13px ${FB}`;ctx.fillText('Seguimiento en vivo: histormus.github.io/477C-328S · Asesoras y asesores · UTLs Pacto Histórico',P,H-16);
+  ctx.fillStyle='#777';ctx.font=`400 13px ${FB}`;ctx.fillText('Seguimiento en vivo: histormus.github.io/477C-328S',P,H-16);
   return cv;
 }
 // ---------- imagen: diseño «tarjeta» ----------
@@ -1214,13 +1217,8 @@ async function drawCard(cs){
     if(ORG.has(n)){ctx.beginPath();ctx.arc(x+CHW-3,y+3,5.5,0,7);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()}};
   const paint=D=>{
     ctx.textBaseline='top';ctx.textAlign='left';sp('0px');
-    const BH=hasLogo?112:92;let y=0;
-    if(D){ctx.fillStyle='#F2F5F3';ctx.fillRect(0,0,W,cv.height/S);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,BH);
-      if(hasLogo){const lh=68,lw=lh*logo.naturalWidth/logo.naturalHeight;try{ctx.drawImage(logo,P,22,lw,lh)}catch(e){}}
-      ctx.font=`700 15px ${F}`;const t1='Asesoras y asesores',w1=ctx.measureText(t1).width;ctx.font=`700 21px ${F}`;const t2='UTLs Pacto Histórico',w2=ctx.measureText(t2).width;
-      const bw=Math.max(w1,w2)+36,bh=58,bx=hasLogo?W-P-bw:P,by=(BH-bh)/2-2;
-      ctx.fillStyle='#E31E24';rrect(ctx,bx,by+3,bw,bh,12);ctx.fill();ctx.fillStyle='#1F3A8A';rrect(ctx,bx,by,bw,bh,12);ctx.fill();
-      ctx.fillStyle='#FFD27A';ctx.font=`700 15px ${F}`;ctx.fillText(t1,bx+18,by+9);ctx.fillStyle='#fff';ctx.font=`700 21px ${F}`;ctx.fillText(t2,bx+18,by+28);
+    const BH=0;let y=0;
+    if(D){ctx.fillStyle='#F2F5F3';ctx.fillRect(0,0,W,cv.height/S);
       ['#F7A600','#1F3A8A','#E31E24','#00A651','#9B2C8F'].forEach((c,i)=>{ctx.fillStyle=c;ctx.fillRect(Math.floor(i*W/5),BH,Math.ceil(W/5)+1,8)})}
     y=BH+8;
     ctx.font=`700 40px ${F}`;const tl=wrapTxt(ctx,h1,W-2*P).slice(0,2);
@@ -1309,8 +1307,7 @@ async function drawCard(cs){
         if(CI.bad.length){ky+=20;ctx.fillStyle='#9A3D00';ctx.font=`700 16px ${F}`;ctx.fillText(`Requieren conciliación: ${CI.bad.length} con resultado distinto`,P+PAD,ky);ky+=22;lay2(CI.bad,()=>'d')}}
       y+=KH2+26}}
     const FH=56;
-    if(D){ctx.fillStyle=VERDE;ctx.fillRect(0,y,W,FH);ctx.font=`600 15px ${FB}`;ctx.fillStyle='#fff';ctx.fillText('Seguimiento en vivo: '+url,P,y+19);
-      ctx.textAlign='right';ctx.fillStyle='#BFE89A';ctx.font=`500 14px ${FB}`;ctx.fillText('Asesoras y asesores · UTLs Pacto Histórico',W-P,y+20);ctx.textAlign='left'}
+    if(D){ctx.fillStyle=VERDE;ctx.fillRect(0,y,W,FH);ctx.font=`600 15px ${FB}`;ctx.fillStyle='#fff';ctx.fillText('Seguimiento en vivo: '+url,P,y+19);}
     return y+FH;
   };
   const H=Math.ceil(paint(false));cv.width=W*S;cv.height=H*S;ctx.scale(S,S);paint(true);return cv;
@@ -1362,19 +1359,16 @@ async function drawPanal(cs){
     ctx.textBaseline='alphabetic';ctx.textAlign='left';sp('0px');
     let y=0;
     // encabezado
-    const CARDW=hasLogo?236:300,CARDH=124;
+    const CARDW=-30,CARDH=0;
     let tf=48;ctx.font=`900 ${tf}px ${M}`;const T='EL PANAL DE LA LEY DE RESCATE';while(ctx.measureText(T).width>W-2*P-CARDW-30&&tf>30){tf-=1;ctx.font=`900 ${tf}px ${M}`}
     const nvOf=c=>{const k=lay.find(l=>l.c===c).cnt;return (k.a||0)+(k.m||0)+(k.n||0)};
     const sub=cs.length>1?`Plenarias, segundo debate: Cámara ${nvOf('cam')} y Senado ${nvOf('sen')} de ${ARTS.length} artículos votados`:`Plenaria de ${CN[cs[0]]}, segundo debate: ${nvOf(cs[0])} de ${ARTS.length} artículos votados${jOpen()?' · '+jLab(jOpen())+' en curso':''}`;
     let sf=23;ctx.font=`700 ${sf}px ${M}`;while(ctx.measureText(sub).width>W-2*P-CARDW-30&&sf>15){sf-=.5;ctx.font=`700 ${sf}px ${M}`}
-    const HH=Math.max(30+tf+14+sf+12+20+26,CARDH+40);
+    const HH=30+tf+14+sf+12+20+26;
     if(D){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,cv.height);ctx.fillStyle=PU;ctx.fillRect(0,0,W,HH);
       ctx.fillStyle='#fff';ctx.font=`900 ${tf}px ${M}`;ctx.fillText(T,P,30+tf*.86);
       ctx.fillStyle=PAN.yel;ctx.font=`700 ${sf}px ${M}`;ctx.fillText(sub,P,30+tf+14+sf*.8);
       ctx.fillStyle='#EBE0F0';ctx.font=`400 16px ${FB}`;ctx.fillText(`PL 477 de 2026 Cámara – 328 de 2026 Senado · corte: ${fecha}, ${hora}`,P,30+tf+14+sf+12+15);
-      const cx=W-P-CARDW,cy=(HH-CARDH)/2;ctx.fillStyle='#fff';rrect(ctx,cx,cy,CARDW,CARDH,16);ctx.fill();
-      if(hasLogo){const lh=CARDH-26,lw=Math.min(CARDW-28,lh*logo.naturalWidth/logo.naturalHeight);try{ctx.drawImage(logo,cx+(CARDW-lw)/2,cy+13,lw,lw*logo.naturalHeight/logo.naturalWidth)}catch(e){}}
-      else{ctx.textAlign='center';ctx.fillStyle='#1F3A8A';ctx.font=`700 18px ${M}`;ctx.fillText('Asesoras y asesores',cx+CARDW/2,cy+50);ctx.font=`900 22px ${M}`;ctx.fillText('UTLs Pacto Histórico',cx+CARDW/2,cy+82);ctx.textAlign='left'}
       ctx.fillStyle=PAN.yel;ctx.fillRect(0,HH,W,8)}
     y=HH+8+26;
     for(const L of lay){const c=L.c,w=L.w,h=L.h;
@@ -1431,7 +1425,7 @@ async function drawPanal(cs){
     const items=[['a','Aprobado como venía'],['m','Con cambios'],['n','Negado o suprimido'],['x','Aplazado'],['v','En discusión'],['p','Pendiente']];
     ctx.font=`600 15px ${FB}`;const iw=items.map(([,t])=>30+ctx.measureText(t).width+26);ctx.font=`800 13px ${M}`;const bw0=ctx.measureText('B14').width+12;ctx.font=`600 15px ${FB}`;
     const otxt='votación orgánica: mayoría absoluta (art. 151 CP)';ctx.font=`800 11px ${M}`;const ow0=ctx.measureText('ORGÁNICA').width+16;ctx.font=`600 15px ${FB}`;const ow=ORG.size?26+ow0+8+ctx.measureText(otxt).width:0;
-    const btxt='se votaron juntos (voto en bloque) · D1, D2…: jornada de la votación',bw=bw0+8+ctx.measureText(btxt).width+ow,rtxt=`Seguimiento en vivo: ${url} · UTLs Pacto Histórico`;ctx.font=`700 15px ${M}`;const rw=ctx.measureText(rtxt).width;
+    const btxt='se votaron juntos (voto en bloque) · D1, D2…: jornada de la votación',bw=bw0+8+ctx.measureText(btxt).width+ow,rtxt=`Seguimiento en vivo: ${url}`;ctx.font=`700 15px ${M}`;const rw=ctx.measureText(rtxt).width;
     const lw=iw.reduce((t,v)=>t+v,0)+bw,two=lw+40+rw>W-2*P,FH=two?96:62;
     if(D){ctx.fillStyle=PAN.lav;ctx.fillRect(0,y,W,FH);let fx=P;const fy=y+36;
       items.forEach(([z,t],i)=>{const st=HS[z];hexPath(ctx,fx+11,fy-5,22);ctx.fillStyle=st.f;ctx.fill();ctx.strokeStyle=st.s;ctx.lineWidth=z==='p'?1:2;ctx.stroke();ctx.fillStyle='#2f2338';ctx.font=`600 15px ${FB}`;ctx.fillText(t,fx+30,fy);fx+=iw[i]});
@@ -1754,18 +1748,15 @@ async function drawConcImg(){
   const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
   const paint=D=>{
     ctx.textBaseline='alphabetic';ctx.textAlign='left';
-    const CARDW=hasLogo?236:300,CARDH=124,T='EL PANAL DE LA LEY DE RESCATE';
+    const CARDW=-30,CARDH=0,T='EL PANAL DE LA LEY DE RESCATE';
     let tf=48;ctx.font=`900 ${tf}px ${M}`;while(ctx.measureText(T).width>W-2*P-CARDW-30&&tf>30){tf-=1;ctx.font=`900 ${tf}px ${M}`}
     const sub=`Coinciden en Cámara y Senado: ${CI.ok.length} de ${tot} artículos con el mismo resultado en las dos plenarias`;
     let sf=23;ctx.font=`700 ${sf}px ${M}`;while(ctx.measureText(sub).width>W-2*P-CARDW-30&&sf>15){sf-=.5;ctx.font=`700 ${sf}px ${M}`}
-    const HH=Math.max(30+tf+14+sf+12+20+26,CARDH+40);
+    const HH=30+tf+14+sf+12+20+26;
     if(D){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,cv.height);ctx.fillStyle=PU;ctx.fillRect(0,0,W,HH);
       ctx.fillStyle='#fff';ctx.font=`900 ${tf}px ${M}`;ctx.fillText(T,P,30+tf*.86);
       ctx.fillStyle=PAN.yel;ctx.font=`700 ${sf}px ${M}`;ctx.fillText(sub,P,30+tf+14+sf*.8);
       ctx.fillStyle='#EBE0F0';ctx.font=`400 16px ${FB}`;ctx.fillText(`PL 477 de 2026 Cámara – 328 de 2026 Senado · segundo debate · corte: ${fecha}, ${hora}`,P,30+tf+14+sf+12+15);
-      const cx=W-P-CARDW,cy=(HH-CARDH)/2;ctx.fillStyle='#fff';rrect(ctx,cx,cy,CARDW,CARDH,16);ctx.fill();
-      if(hasLogo){const lh=CARDH-26,lw=Math.min(CARDW-28,lh*logo.naturalWidth/logo.naturalHeight);try{ctx.drawImage(logo,cx+(CARDW-lw)/2,cy+13,lw,lw*logo.naturalHeight/logo.naturalWidth)}catch(e){}}
-      else{ctx.textAlign='center';ctx.fillStyle='#1F3A8A';ctx.font=`700 18px ${M}`;ctx.fillText('Asesoras y asesores',cx+CARDW/2,cy+50);ctx.font=`900 22px ${M}`;ctx.fillText('UTLs Pacto Histórico',cx+CARDW/2,cy+82);ctx.textAlign='left'}
       ctx.fillStyle=PAN.yel;ctx.fillRect(0,HH,W,8)}
     let y=HH+8+30;
     // cifras
@@ -1795,7 +1786,7 @@ async function drawConcImg(){
         if(st){hexPath(ctx,x0+11,fy-5,22);ctx.fillStyle=st.f;ctx.fill();ctx.strokeStyle=st.s;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#2f2338';ctx.font=`600 15px ${FB}`;ctx.fillText(t,x0+30,fy)}
         else{rrect(ctx,x0,fy-15,ow0,19,9.5);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.fillStyle='#fff';ctx.font=`800 11px ${M}`;ctx.textAlign='center';ctx.fillText('ORGÁNICA',x0+ow0/2,fy-1.5);ctx.textAlign='left';ctx.fillStyle='#2f2338';ctx.font=`600 15px ${FB}`;ctx.fillText(t,x0+ow0+8,fy)}});
       let cy2=fy0+fr*30+14+16;ctx.fillStyle='#5b4a68';ctx.font=`400 14px ${FB}`;for(const l of cl){ctx.fillText(l,P,cy2);cy2+=19}
-      ctx.fillStyle=PU;ctx.font=`700 15px ${M}`;ctx.fillText(`Seguimiento en vivo: ${url} · UTLs Pacto Histórico`,P,cy2+18)}
+      ctx.fillStyle=PU;ctx.font=`700 15px ${M}`;ctx.fillText(`Seguimiento en vivo: ${url}`,P,cy2+18)}
     return y+FH;
   };
   const H=Math.ceil(paint(false)),S=Math.min(2,Math.sqrt(16e6/(W*H)));cv.width=Math.round(W*S);cv.height=Math.round(H*S);ctx.scale(S,S);paint(true);return cv;
@@ -1878,7 +1869,7 @@ async function drawAprImg(){await ensureMont();try{await document.fonts?.ready}c
   ctx.font=`900 56px ${M}`;const t1='Lo que ya se aprobó…',t2='y por qué preocupa',w1=ctx.measureText(t1+' ').width;ctx.font=`italic 900 56px ${M}`;const w2=ctx.measureText(t2).width,oneT=w1+w2<=W-2*P;
   const sub=wr(`Corte: ${corte}${/\.$/.test(corte)?'':'.'} Cámara: ${nc} de ${tot} artículos decididos · Senado: ${ns_} de ${tot}. Lo aprobado en una sola cámara todavía debe pasar por la otra.`,`400 24px ${FB}`,W-2*P);
   const tl=temas.length?wr('Todavía no se vota: '+temas.join(' · '),`600 22px ${FB}`,W-2*P-48):[];
-  const foot=wr(`Fuente: seguimiento de las plenarias de Cámara y Senado y análisis publicados en ${String(PUB_URL).replace(/^https?:\/\//,'').replace(/\/$/,'')}`,`400 15px ${FB}`,W-2*P-330);
+  const foot=wr(`Fuente: seguimiento de las plenarias de Cámara y Senado y análisis publicados en ${String(PUB_URL).replace(/^https?:\/\//,'').replace(/\/$/,'')}`,`400 15px ${FB}`,W-2*P);
   let H=40+46+34+(oneT?66:132)+12+sub.length*32+22;const y0=H;for(const r of rows)H+=Math.max(...r.map(c=>c.h))+G;if(!cards.length)H+=120;
   const yBar=H+4;if(tl.length)H+=tl.length*30+36+16;const yFoot=H+10;H+=Math.max(foot.length*20,40)+34;
   const Sc=Math.min(2,Math.sqrt(16e6/(W*H)));cv.width=Math.round(W*Sc);cv.height=Math.round(H*Sc);ctx.scale(Sc,Sc);ctx.textBaseline='alphabetic';
@@ -1899,7 +1890,6 @@ async function drawAprImg(){await ensureMont();try{await document.fonts?.ready}c
   if(tl.length){const bh=tl.length*30+36;ctx.fillStyle='#3A3A3A';ctx.fillRect(P,yBar,W-2*P,bh);let by=yBar+18;const lab='Todavía no se vota: ';
     tl.forEach((l,i)=>{by+=30;let x=P+24;if(i===0&&l.startsWith(lab)){ctx.font=`600 22px ${FB}`;ctx.fillStyle='#E6E6E6';ctx.fillText(lab,x,by);x+=ctx.measureText(lab).width;l=l.slice(lab.length)}ctx.font=`700 22px ${FB}`;ctx.fillStyle=MI;ctx.fillText(l,x,by)})}
   ctx.fillStyle='#777';ctx.font=`400 15px ${FB}`;let fy=yFoot;for(const l of foot){fy+=20;ctx.fillText(l,P,fy)}
-  ctx.textAlign='right';ctx.fillStyle='#222';ctx.font=`800 17px ${M}`;ctx.fillText('Análisis de las UTLs',W-P,yFoot+20);ctx.fillText('del Pacto Histórico',W-P,yFoot+41);ctx.textAlign='left';
   return cv}
 let AIMGBOX=null,AIMGSIG='',AIMGT=null,AIMGB=null,AIMGTS=0;
 function aimgParse(t){const out=[];for(const m of String(t).matchAll(/(\d{1,3})(?:\s*(?:-|–|a)\s*(\d{1,3}))?/g)){const a=+m[1],b=m[2]?+m[2]:a;for(let n=Math.min(a,b);n<=Math.max(a,b)&&n-a<40;n++)out.push(n)}return [...new Set(out)].filter(n=>n>=1&&n<=161)}
@@ -1908,8 +1898,9 @@ function aimgEdFill(){const box=AIMGBOX.querySelector('[data-c="rows"]');if(!box
 function aimgMiss(){const el=AIMGBOX.querySelector('[data-c="miss"]');if(!el)return;const cov=new Set(aimgItems().flatMap(it=>(it.ns||[]).map(Number))),miss=Object.keys(AN).map(Number).filter(n=>!cov.has(n)&&(aApr('cam',n)||aApr('sen',n))).sort((a,b)=>a-b);
   el.innerHTML=miss.length?`Análisis publicados que aún no están en la imagen: ${miss.map(n=>'art. '+n).join(', ')}. <button type="button" class="lnk" data-c="addmiss">Agregarlos como filas</button>`:''}
 function aimgUI(){const op=!!(canW&&db);
-  if(!AIMGBOX){AIMGBOX=document.createElement('section');AIMGBOX.className='aimg';AIMGBOX.setAttribute('aria-labelledby','aimgt');
-    AIMGBOX.innerHTML=`<h3 id="aimgt">Imagen de lo aprobado</h3><p class="who">Recoge las ideas principales de los análisis publicados sobre artículos ya aprobados, lo que se cayó en las dos cámaras y los temas sensibles que todavía no se votan. Se actualiza sola.</p><div class="shr"><a data-c="dl" download hidden>Descargar imagen</a><button type="button" data-c="sh" hidden>Compartir imagen</button><button type="button" data-c="cp" hidden>Copiar imagen</button><span class="who" data-c="m" role="status"></span></div><img data-c="img" class="resprev" alt="Imagen con las ideas principales de lo aprobado hasta ahora" hidden><details class="aimged" data-c="ed" hidden><summary>Editar los textos de la imagen (solo operadores)</summary><p class="who">Una fila por tarjeta: artículos (uno o un grupo, p. ej. «12-15» o «104, 105, 108»), título corto, idea principal e ícono. Una tarjeta solo aparece cuando al menos uno de sus artículos está aprobado y tiene análisis publicado.</p><p class="who" data-c="miss"></p><div data-c="rows"></div><div class="shr"><button type="button" data-c="add">Agregar fila</button><button type="button" data-c="save">Guardar textos de la imagen</button><span class="who" data-c="em" role="status"></span></div></details>`;
+  if(!AIMGBOX){AIMGBOX=document.createElement('details');AIMGBOX.className='aimg';
+    AIMGBOX.innerHTML=`<summary>Ver la imagen de lo aprobado (para descargar o compartir)</summary><div class="aimgin"><p class="who">Recoge las ideas principales de los análisis publicados sobre artículos ya aprobados, lo que se cayó en las dos cámaras y los temas sensibles que todavía no se votan. Se actualiza sola.</p><div class="shr"><a data-c="dl" download hidden>Descargar imagen</a><button type="button" data-c="sh" hidden>Compartir imagen</button><button type="button" data-c="cp" hidden>Copiar imagen</button><span class="who" data-c="m" role="status"></span></div><img data-c="img" class="resprev" alt="Imagen con las ideas principales de lo aprobado hasta ahora" hidden><details class="aimged" data-c="ed" hidden><summary>Editar los textos de la imagen (solo operadores)</summary><p class="who">Una fila por tarjeta: artículos (uno o un grupo, p. ej. «12-15» o «104, 105, 108»), título corto, idea principal e ícono. Una tarjeta solo aparece cuando al menos uno de sus artículos está aprobado y tiene análisis publicado.</p><p class="who" data-c="miss"></p><div data-c="rows"></div><div class="shr"><button type="button" data-c="add">Agregar fila</button><button type="button" data-c="save">Guardar textos de la imagen</button><span class="who" data-c="em" role="status"></span></div></details></div>`;
+    AIMGBOX.addEventListener('toggle',e=>{if(e.target===AIMGBOX&&AIMGBOX.open){AIMGSIG='';aimgUI()}});
     const q=k=>AIMGBOX.querySelector(`[data-c="${k}"]`);
     q('sh').onclick=async()=>{if(!AIMGB)return;try{await navigator.share({files:[new File([AIMGB],q('sh').dataset.fn,{type:'image/png'})],title:'Lo aprobado hasta ahora'})}catch(e){if(e.name!=='AbortError')q('m').textContent='No se pudo compartir; use «Descargar imagen».'}};
     q('cp').onclick=async()=>{if(!AIMGB)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':AIMGB})]);q('m').textContent='Imagen copiada: péguela en WhatsApp Web o en el chat.'}catch(e){q('m').textContent='No se pudo copiar; use «Descargar imagen».'}};
@@ -1922,6 +1913,7 @@ function aimgUI(){const op=!!(canW&&db);
         t.disabled=true;q('em').textContent='Guardando…';try{await db.doc('redes/img_aprobado').set({items,ts:Date.now(),by:me});q('em').textContent=`Guardado: ${items.length} filas. La imagen se actualiza en unos segundos.`;AIMGSIG=''}catch(err){q('em').textContent='No se pudo guardar ('+(err.code||err.message)+').'}t.disabled=false}});}
   const ph=$('#aimgph');if(ph)ph.replaceWith(AIMGBOX);AIMGBOX.querySelector('[data-c="ed"]').hidden=!op;if(op)aimgMiss();
   const sig=JSON.stringify([aimgSel().map(it=>[it.ns,it.tit,it.idea,it.ic,it.ns.map(n=>[est('cam',n).s,est('sen',n).s])]),coinc().ok.filter(x=>x.s==='N').map(x=>x.n),Object.keys(SENS).filter(n=>!aDec('cam',+n)&&!aDec('sen',+n)),voted('cam').length,voted('sen').length]);
+  if(!AIMGBOX.open)return;
   if(sig!==AIMGSIG||Date.now()-AIMGTS>120000){AIMGSIG=sig;AIMGTS=Date.now();clearTimeout(AIMGT);AIMGT=setTimeout(genAprImg,500)}}
 async function genAprImg(){const q=k=>AIMGBOX.querySelector(`[data-c="${k}"]`);const cv=await drawAprImg();
   cv.toBlob(b=>{if(!b)return;AIMGB=b;const u=URL.createObjectURL(b),img=q('img');if(img.dataset.u)URL.revokeObjectURL(img.dataset.u);img.dataset.u=u;img.src=u;img.hidden=false;
