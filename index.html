@@ -939,7 +939,7 @@ function kpis(){
   const cb=ARTS.filter(a=>conc(a.n).k==='bad').length;
   $('#kpis').innerHTML=[[f('cam')+'/161','votados en Cámara'],[f('sen')+'/161','votados en Senado'],[Object.keys(PP).length,'proposiciones en plenaria'],[withP,'artículos con alguna proposición'],[161-withP,'artículos sin proposición'],[cb,'requieren conciliación'],[nb,`proposiciones de la bancada PH (${wb} artículos)`]].map(([v,l])=>`<div><strong>${esc(v)}</strong>${esc(l)}</div>`).join('');
 }
-function showLive(){pactoUI();repState();for(const c of ['cam','sen']){const L=LIVE[c];$('#lv-'+c).textContent=L?.arts?.length?(L.arts.length>1?`Bloque: arts. ${L.arts.join(', ')}`:`Art. ${L.arts[0]} · ${ARTS.find(a=>a.n===L.arts[0])?.tema||''}`):'—';$('#lvm-'+c).textContent=L?.ts?`${L.bloque?L.bloque+' · ':''}desde ${hhmm(L.ts)}`:''}}
+function showLive(){pactoUI();repState();{const v=$('#v-bph'),ae=document.activeElement;if(v&&!v.hidden&&!(v.contains(ae)&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)))renderBph()}for(const c of ['cam','sen']){const L=LIVE[c];$('#lv-'+c).textContent=L?.arts?.length?(L.arts.length>1?`Bloque: arts. ${L.arts.join(', ')}`:`Art. ${L.arts[0]} · ${ARTS.find(a=>a.n===L.arts[0])?.tema||''}`):'—';$('#lvm-'+c).textContent=L?.ts?`${L.bloque?L.bloque+' · ':''}desde ${hhmm(L.ts)}`:''}}
 
 // ---------- detail ----------
 function openArt(n){cur=ARTS.find(a=>a.n===+n);if(!cur)return;$('#dlg').hidden=false;fillDetail(true);$('#dclose').focus()}
@@ -2005,18 +2005,20 @@ function fillSens(){const el=$('#dsens');if(!el||!cur)return;const n=cur.n??cur,
 $('#dsens').addEventListener('change',async e=>{const k=e.target.dataset.sens;if(!k||!db||!canW||!cur)return;const n=cur.n??cur,c=new Set(SENS[n]?.c||[]);e.target.checked?c.add(k):c.delete(k);
   const v={...(SENS[n]||{}),c:[...c],prop:0,ts:Date.now(),by:me||''};try{await db.collection('redes').doc('sensibles').update({['m.'+n]:v})}catch(err){try{await db.collection('redes').doc('sensibles').set({m:{...(REDES.sensibles?.m||{}),[n]:v}})}catch(e2){toast('No se pudo guardar la clasificación.')}}});
 // --- alertas: proposiciones del Pacto sobre artículos en discusión ---
-function pactoAl(){const out=[];for(const c of ['cam','sen'])for(const n of [...new Set(LIVE[c]?.arts||[])].sort((a,b)=>a-b)){const ps=bOf(n).filter(p=>!p.corp||p.corp===c);if(ps.length)out.push({c,n,ps})}return out}
-function pactoUI(){const A=pactoAl(),el=$('#pacal'),tb=document.querySelector('.tabs [data-v=bph]');
-  if(tb){tb.classList.toggle('alrt',A.length>0);tb.innerHTML=`Bancada PH${A.length?`<span class="acount" title="Artículos en discusión con proposiciones del Pacto">${A.length}</span>`:''}`}
+function pactoAl(only){const out=[];for(const c of (only?[only]:['cam','sen']))for(const n of [...new Set(LIVE[c]?.arts||[])].sort((a,b)=>a-b)){const ps=bOf(n).filter(p=>!p.corp||p.corp===c);if(ps.length)out.push({c,n,ps})}return out}
+function pactoUI(){const A=pactoAl(corp),el=$('#pacal'),tb=document.querySelector('.tabs [data-v=bph]');
+  if(tb){tb.classList.toggle('alrt',A.length>0);tb.innerHTML=`Bancada PH${A.length?`<span class="acount" title="Artículos en discusión en ${CN[corp]} con proposiciones del Pacto">${A.length}</span>`:''}`;tb.setAttribute('aria-label',`Bancada PH${A.length?`: ${A.length} artículo${A.length===1?'':'s'} en discusión en ${CN[corp]} con proposiciones del Pacto`:''}`)}
   if(!el)return;if(!A.length){el.hidden=true;el.innerHTML='';return}
   const li=a=>{const ts=[...new Set(a.ps.map(p=>(p.tipo||'').toLowerCase()).filter(Boolean))],au=[...new Set(a.ps.map(p=>p.corto||p.autor).filter(Boolean))];
     return `<li><b>Art. ${a.n}</b>${PLAB[a.n]?` (${esc(PLAB[a.n])})`:''}: ${a.ps.length} proposici${a.ps.length===1?'ón':'ones'}${ts.length?' · '+esc(ts.join(', ')):''}${au.length?' · '+esc(au.join(', ')):''}${sensChips(a.n)}</li>`};
-  el.innerHTML=`<b class="t">⚠ Proposiciones del Pacto sobre artículos en discusión</b>${['cam','sen'].map(c=>{const L=A.filter(a=>a.c===c);return L.length?`<div><b>${CN[c]}</b><ul>${L.slice(0,8).map(li).join('')}${L.length>8?`<li>y ${L.length-8} artículo${L.length-8===1?'':'s'} más</li>`:''}</ul></div>`:''}).join('')}<button type="button" id="pacgo">Ver detalle en Bancada PH</button>`;
+  el.innerHTML=`<b class="t">⚠ Proposiciones del Pacto sobre artículos en discusión en ${corp==='sen'?'el Senado':'la Cámara'}</b><ul>${A.slice(0,8).map(li).join('')}${A.length>8?`<li>y ${A.length-8} artículo${A.length-8===1?'':'s'} más</li>`:''}</ul><button type="button" id="pacgo">Ver detalle en Bancada PH</button>`;
   el.hidden=false}
 $('#pacal').addEventListener('click',e=>{if(e.target.id!=='pacgo')return;document.querySelector('.tabs [data-v=bph]').click();setTimeout(()=>document.getElementById('balrt')?.scrollIntoView({behavior:'smooth',block:'start'}),60)});
-function bphAlerts(){const A=pactoAl();if(!A.length)return `<section class="balrt none" id="balrt"><h2>Alertas en discusión</h2><p class="who">No hay proposiciones del Pacto sobre los artículos marcados en discusión en este momento. Cuando las haya, esta pestaña se enciende en rojo y aparece un aviso arriba de la página.</p></section>`;
-  return `<section class="balrt" id="balrt"><h2>⚠ Proposiciones del Pacto sobre artículos en discusión</h2><p class="who">Artículos marcados en discusión en este momento que tienen proposiciones de congresistas del Pacto.</p>${['cam','sen'].map(c=>{const L=A.filter(a=>a.c===c);if(!L.length)return'';
-    return `<h3 style="margin:14px 0 4px">${CN[c]}</h3>`+L.map(a=>{const ar=ARTS.find(x=>x.n===a.n);return `<div class="bgrp"><h3>Artículo ${a.n}${ar?' · '+esc(ar.tema):''}${sensChips(a.n)} <button class="lnk" data-open="${a.n}">Abrir ficha</button></h3>${a.ps.sort(bSort).map(p=>bItem(p)).join('')}</div>`}).join('')}).join('')}</section>`}
+function bphAlerts(){const A=pactoAl(corp),o=corp==='cam'?'sen':'cam',nO=pactoAl(o).length,enC=corp==='sen'?'el Senado':'la Cámara',enO=o==='sen'?'el Senado':'la Cámara';
+  const otra=`<p class="who" style="margin-top:8px">${nO?`En ${enO} hay ${nO} artículo${nO===1?'':'s'} en discusión con proposiciones del Pacto.`:`En ${enO} no hay artículos en discusión con proposiciones del Pacto.`} <button type="button" class="lnk" data-pacc="${o}">Ver ${CN[o]}</button></p>`;
+  if(!A.length)return `<section class="balrt none" id="balrt"><h2>Alertas en discusión · ${CN[corp]}</h2><p class="who">No hay proposiciones del Pacto sobre los artículos marcados en discusión en ${enC} en este momento. Cuando las haya, esta pestaña se enciende en rojo mientras se esté viendo ${enC}.</p>${otra}</section>`;
+  return `<section class="balrt" id="balrt"><h2>⚠ Proposiciones del Pacto sobre artículos en discusión · ${CN[corp]}</h2><p class="who">Artículos marcados en discusión en ${enC} que tienen proposiciones de congresistas del Pacto. La alerta cambia al elegir Cámara o Senado.</p>${otra}${[corp].map(c=>{const L=A.filter(a=>a.c===c);if(!L.length)return'';
+    return L.map(a=>{const ar=ARTS.find(x=>x.n===a.n);return `<div class="bgrp"><h3>Artículo ${a.n}${ar?' · '+esc(ar.tema):''}${sensChips(a.n)} <button class="lnk" data-open="${a.n}">Abrir ficha</button></h3>${a.ps.sort(bSort).map(p=>bItem(p)).join('')}</div>`}).join('')}).join('')}</section>`}
 // --- pestaña «Lo aprobado» ---
 const STC={A:['Aprobado como venía','#1E7E45'],M:['Aprobado con modificaciones','#C2510B'],N:['Negado o suprimido','#472057']};
 const anHtml=d=>{const ps=String(d.texto||'').split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);const fu=(d.fuentes||[]).filter(f=>f&&(f.t||f.u));
@@ -2206,7 +2208,8 @@ ${canW&&db?'<button class="btn" id="bnew">+ Registrar proposición</button>':''}
   if(focused&&document.getElementById(focused)){const el=document.getElementById(focused);el.focus();if(el.id==='bfq')el.setSelectionRange(el.value.length,el.value.length)}
 }
 $('#v-bph').addEventListener('change',e=>{const id=e.target.id;if(id==='bfau')bF.au=e.target.value;else if(id==='bfco')bF.co=e.target.value;else if(id==='bfti')bF.ti=e.target.value;else if(id==='bfal')bF.al=e.target.checked;else return;renderBph()});
-let bqt;$('#v-bph').addEventListener('input',e=>{if(e.target.id!=='bfq')return;clearTimeout(bqt);bqt=setTimeout(()=>{bF.q=e.target.value;renderBph()},200)});
+let bqt;$('#v-bph').addEventListener('click',e=>{const b=e.target.closest('[data-pacc]');if(b)setCorp(b.dataset.pacc)});
+$('#v-bph').addEventListener('input',e=>{if(e.target.id!=='bfq')return;clearTimeout(bqt);bqt=setTimeout(()=>{bF.q=e.target.value;renderBph()},200)});
 document.addEventListener('click',e=>{
   const ed=e.target.closest('[data-bed]');if(ed){openB(BANC[ed.dataset.bed],null);return}
   const ad=e.target.closest('[data-badd]');if(ad){openB(null,+ad.dataset.badd);return}
@@ -2260,7 +2263,7 @@ $('#bdel').onclick=async()=>{const p=bEdit;if(!p||p.origen!=='manual'||!db)retur
   try{await db.doc('bancada/'+p.id).delete();log(`Bancada PH: eliminada proposición de ${p.autor}`,bArts(p)[0]);closeB()}catch(e){$('#bmsg').textContent='No se pudo eliminar ('+(e.code||e.message)+').'}finally{delete $('#bdel').dataset.ok;$('#bdel').textContent='Eliminar esta proposición'}};
 
 // ---------- controls ----------
-function setCorp(c){corp=c;try{localStorage.setItem('rescate.corp',c)}catch(e){}document.querySelectorAll('.corp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));render();if(cur)fillDetail(true)}
+function setCorp(c){corp=c;try{localStorage.setItem('rescate.corp',c)}catch(e){}document.querySelectorAll('.corp button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c));render();if(cur)fillDetail(true);if(!$('#v-bph').hidden)renderBph()}
 document.querySelectorAll('.corp button').forEach(b=>b.onclick=()=>setCorp(b.dataset.c));setCorp(corp);
 $('#tagchips').addEventListener('click',e=>{const t=e.target.dataset?.t;if(t===undefined)return;tagF=t;document.querySelectorAll('#tagchips .chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.t===t));render()});
 let qt;$('#q').addEventListener('input',()=>{clearTimeout(qt);qt=setTimeout(render,180)});
