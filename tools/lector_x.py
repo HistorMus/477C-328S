@@ -82,7 +82,7 @@ def main():
         return
     token, sa = os.environ.get('X_BEARER_TOKEN'), os.environ.get('FIREBASE_SERVICE_ACCOUNT')
     if not token or not sa: log('Faltan los secretos X_BEARER_TOKEN y/o FIREBASE_SERVICE_ACCOUNT.'); return
-    horas = max(1, min(24, int(os.environ.get('LECTOR_HORAS') or 2)))
+    horas = max(1, min(168, int(os.environ.get('LECTOR_HORAS') or 2)))
     end = dt.datetime.now(dt.timezone.utc) - dt.timedelta(seconds=30); start = end - dt.timedelta(hours=horas)
     posts = leer(token, cuentas, start, end)
     log(f'Publicaciones: {len(posts)} de {len(cuentas)} cuentas ({horas} h)')

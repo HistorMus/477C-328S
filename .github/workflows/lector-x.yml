@@ -6,7 +6,12 @@ on:
   schedule:
     - cron: '17 13-23 * * *'
     - cron: '17 0-4 * * *'
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      horas:
+        description: 'Horas hacia atrás (máximo 168)'
+        required: false
+        default: '2'
 
 permissions:
   contents: read
@@ -29,5 +34,5 @@ jobs:
         env:
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          LECTOR_HORAS: ${{ vars.LECTOR_HORAS }}
+          LECTOR_HORAS: ${{ inputs.horas || vars.LECTOR_HORAS }}
         run: python tools/lector_x.py
