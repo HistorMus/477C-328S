@@ -3,7 +3,7 @@ las publicaciones recientes de las cuentas de referencia que tocan temas de la L
 No publica nada: los operadores las ven como insumo al escribir los análisis de «Lo aprobado».
 
 Secretos: X_BEARER_TOKEN y FIREBASE_SERVICE_ACCOUNT (los mismos del Pulso).
-Cuentas: tools/cuentas_x.json. Variable opcional LECTOR_HORAS (ventana hacia atrás, 2 por defecto).
+Cuentas: tools/cuentas_x.json. Variables opcionales LECTOR_HORAS (ventana hacia atrás, 2 por defecto) y LECTOR_CUENTAS (lista separada por comas para leer solo esas cuentas).
 """
 import json, os, sys, datetime as dt, pathlib
 
@@ -77,6 +77,8 @@ def guardar(doc_id, doc, sa_json):
 
 def main():
     cuentas = json.load(open(pathlib.Path(__file__).with_name('cuentas_x.json')))['cuentas']
+    solo = [c.strip().lstrip('@').lower() for c in (os.environ.get('LECTOR_CUENTAS') or '').split(',') if c.strip()]
+    if solo: cuentas = [c for c in cuentas if c.lower() in solo]
     if os.environ.get('LECTOR_SOLO_CONSULTAS'):
         for q in consultas(cuentas): print(len(q), q)
         return

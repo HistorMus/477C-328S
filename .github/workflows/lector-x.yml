@@ -12,6 +12,10 @@ on:
         description: 'Horas hacia atrás (máximo 168)'
         required: false
         default: '2'
+      cuentas:
+        description: 'Solo estas cuentas, separadas por comas (vacío = todas)'
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -35,4 +39,5 @@ jobs:
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           LECTOR_HORAS: ${{ inputs.horas || vars.LECTOR_HORAS }}
+          LECTOR_CUENTAS: ${{ inputs.cuentas }}
         run: python tools/lector_x.py
