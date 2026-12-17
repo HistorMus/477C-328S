@@ -347,6 +347,8 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 .qb #qa{flex:2 1 220px;font-weight:600}
 .qb #blkname{flex:1 1 150px}
 .qb input[type=number]{width:74px}
+.qb .blkun{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:0 10px;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;cursor:pointer}.qb .blkun input{width:18px;height:18px;min-height:0;margin:0}
+.qb input:disabled{opacity:.45}
 .qb button{min-height:42px;border-radius:8px;border:0;padding:6px 12px;font-weight:600;background:var(--gl);color:#14201c}
 .qb .hot{background:var(--bad)}
 .qb .x{background:none;color:#fff;border:1px solid rgba(255,255,255,.5)}
@@ -400,7 +402,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <input id="blkname" placeholder="Nombre del bloque" aria-label="Nombre del bloque">
 <select id="blkres" aria-label="Resultado"><option value="A">Aprobado (ponencia)</option><option value="M">Aprobado con modificaciones</option><option value="N">Negado / suprimido</option><option value="Ap">Aplazado</option><option value="D0">Quitar votación: vuelve a «En discusión»</option><option value="P0">Quitar votación: vuelve a «Pendiente»</option></select>
 <input id="blksi" type="number" min="0" placeholder="Sí" aria-label="Votos Sí" inputmode="numeric">
-<input id="blkno" type="number" min="0" placeholder="No" aria-label="Votos No" inputmode="numeric">
+<input id="blkno" type="number" min="0" placeholder="No" aria-label="Votos No" inputmode="numeric"><label class="blkun"><input type="checkbox" id="blkun"> Unánime</label>
 <button class="hot" id="qdisc">Marcar en discusión</button>
 <button class="x" id="qout">Sacar de la discusión</button>
 <button class="x" id="qmod">Modificaciones…</button>
@@ -431,6 +433,8 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 .sec h3{font-size:16px;margin-bottom:6px}
 .frm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:8px}
 .frm label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:3px}
+.frm label.chk{flex-direction:row;align-items:center;gap:8px;min-height:44px;color:var(--ink,inherit);font-size:14px;cursor:pointer}.frm label.chk input{width:20px;height:20px;margin:0}
+.frm input:disabled{opacity:.5}
 .frm input,.frm select,.frm textarea{min-height:44px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px}
 .frm textarea{min-height:90px;grid-column:1/-1;resize:vertical}
 .frm .wide{grid-column:1/-1}
@@ -567,7 +571,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <label>Estado<select id="fst"><option value="P">Pendiente</option><option value="D">En discusión</option><option value="Ap">Aplazado</option><option value="A">Aprobado (texto de la ponencia)</option><option value="M">Aprobado con modificaciones</option><option value="N">Negado / suprimido</option></select></label>
 <label>Bloque<input id="fbl" placeholder="Ej. Bloque 3 sin proposiciones"></label>
 <label>Votos Sí<input id="fsi" type="number" min="0" inputmode="numeric"></label>
-<label>Votos No<input id="fno" type="number" min="0" inputmode="numeric"></label>
+<label>Votos No<input id="fno" type="number" min="0" inputmode="numeric"></label><label class="chk"><input type="checkbox" id="fun"> Votación unánime (sin votos en contra)</label>
 <label class="wide">Nota (modificación, adición, supresión, debate)<textarea id="fnt"></textarea></label>
 <label class="wide">Texto final completo del artículo, si lo tiene (opcional)<textarea id="ftx"></textarea></label>
 </div>
@@ -625,6 +629,7 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hasV=x=>!!x&&(x.un===true||(x.si!=null&&x.si!==''));const vtS=(x,sep)=>x.un?'unánime':`${x.si}${sep}${x.no??''}`;
 const ST={P:'Pendiente',D:'En discusión',Ap:'Aplazado',A:'Aprobado',M:'Aprobado con modif.',N:'Negado / suprimido'};
 const SC={P:'p',D:'d',Ap:'x',A:'a',M:'m',N:'n'};
 const CN={cam:'Cámara',sen:'Senado'};
@@ -915,7 +920,7 @@ function rowHTML(a){
   const c=est('cam',a.n),s=est('sen',a.n),k=conc(a.n);
   const inDisc=(LIVE[corp]?.arts||[]).includes(a.n);
   const b=[ORG.has(a.n)?`<span class="bd org" title="${ORGT}">Votación orgánica</span>`:'',...a.tags.map(t=>`<span class="bd t">${esc(TAGS[t])}</span>`),a.ch!=='sin cambios'?`<span class="bd ch">${a.ch==='nuevo'?'Nuevo en ponencia':'Modificado en ponencia'}</span>`:'',SEG.has(a.n)?`<span class="bd seg">★ Lo sigue</span>`:'',blkBadges(a.n),B2V.has(a.n)&&blockOf('cam',a.n)?.k!=='0s'?`<span class="bd b2v">Votación separada sugerida</span>`:'',a.pn?.bl?`<span class="bd">Bloque 1.er deb.: ${esc(a.pn.bl)}</span>`:''].join('');
-  const sv=(x,cn)=>`<span class="s ${SC[x.s]}">${cn}: ${ST[x.s]}${x.mods?.length?` (${x.mods.length})`:''}${x.si!=null&&x.si!==''?` ${esc(x.si)}–${esc(x.no??'')}`:''}</span>`;
+  const sv=(x,cn)=>`<span class="s ${SC[x.s]}">${cn}: ${ST[x.s]}${x.mods?.length?` (${x.mods.length})`:''}${hasV(x)?` ${esc(vtS(x,'–'))}`:''}</span>`;
   const ok=OPENX.get(a.n);
   return `<div class="row${inDisc?' disc':''}" id="r-${a.n}"><input type="checkbox" aria-label="Seleccionar artículo ${a.n} para bloque" data-sel="${a.n}" ${sel.has(a.n)?'checked':''}><button class="num" data-open="${a.n}">${a.n}<small>${a.ap?'aprob. '+a.ap:'nuevo'}</small></button><div><button class="ttl" data-open="${a.n}">${esc(a.tema)}</button><div class="badges">${b}</div>${boxesHTML(a)}</div><div class="st">${sv(c,'Cám.')}${sv(s,'Sen.')}${k.k==='bad'?`<span class="cf">${esc(k.t.split(':')[0])}</span>`:''}</div>${ok?xpHTML(a,ok):''}</div>`;
 }
@@ -955,7 +960,7 @@ function fillDetail(full){
   $('#dbadges').innerHTML=(ORG.has(a.n)?`<span class="bd org" title="${ORGT}">Votación orgánica · mayoría absoluta (art. 151 CP)</span>`:'')+a.tags.map(t=>`<span class="bd t">${esc(TAGS[t])}</span>`).join('')+(a.ch!=='sin cambios'?`<span class="bd ch">${a.ch==='nuevo'?'Nuevo en ponencia':'Modificado en ponencia'}</span>`:'');
   $('#dcorp').textContent=CN[corp];
   const focused=document.activeElement&&document.activeElement.closest('.frm');
-  if(full||!focused){$('#fst').value=e.s||'P';$('#fbl').value=e.bl||'';$('#fsi').value=e.si??'';$('#fno').value=e.no??'';$('#fnt').value=e.nt||'';$('#ftx').value=e.tx||''}
+  if(full||!focused){$('#fst').value=e.s||'P';$('#fbl').value=e.bl||'';$('#fsi').value=e.si??'';$('#fno').value=e.no??'';$('#fun').checked=e.un===true;funSync();$('#fnt').value=e.nt||'';$('#ftx').value=e.tx||''}
   renderCmp(a);
   nm(['cam','sen'].map(c=>est(c,a.n).by)).then(()=>{if(cur===a)renderCmp(a)});
   $('#fmsg').textContent=canW?'':'Solo lectura: no puede registrar cambios.';
@@ -964,7 +969,7 @@ function fillDetail(full){
 }
 function renderCmp(a){
   const k=conc(a.n);
-  $('#dcmp').innerHTML=['cam','sen'].map(c=>{const x=est(c,a.n);return `<div><b>${CN[c]}</b>: ${esc(ST[x.s])}${x.si!=null&&x.si!==''?` · Sí ${esc(x.si)} / No ${esc(x.no??'')}`:''}${x.bl?`<br><span class="who">${esc(x.bl)}</span>`:''}${x.nt?`<br>${esc(x.nt)}`:''}${x.mods?.length?`<br><span class="who">Modificaciones:</span> ${esc(modsTxt(x))}`:''}${x.ts?`<br><span class="who">${hhmm(x.ts)} · ${esc(who(x.by))}</span>`:''}</div>`}).join('')+`<div><b>Conciliación</b>: ${esc(k.t)}</div>`;
+  $('#dcmp').innerHTML=['cam','sen'].map(c=>{const x=est(c,a.n);return `<div><b>${CN[c]}</b>: ${esc(ST[x.s])}${hasV(x)?(x.un?' · por unanimidad':` · Sí ${esc(x.si)} / No ${esc(x.no??'')}`):''}${x.bl?`<br><span class="who">${esc(x.bl)}</span>`:''}${x.nt?`<br>${esc(x.nt)}`:''}${x.mods?.length?`<br><span class="who">Modificaciones:</span> ${esc(modsTxt(x))}`:''}${x.ts?`<br><span class="who">${hhmm(x.ts)} · ${esc(who(x.by))}</span>`:''}</div>`}).join('')+`<div><b>Conciliación</b>: ${esc(k.t)}</div>`;
   renderMods(a);
 }
 
@@ -1016,7 +1021,7 @@ try{SEG=new Set(JSON.parse(localStorage.getItem('rescate.seg')||'[]').map(Number
 let SEGREADY=false,AC=null;
 function segSave(){try{localStorage.setItem('rescate.seg',JSON.stringify([...SEG]))}catch(e){}}
 function segUI(){const el=$('#segn');if(el)el.textContent=SEG.size?`(${SEG.size})`:''}
-function artLine(c,n){const x=est(c,n);return `${CN[c]}: ${ST[x.s]}${x.si!=null&&x.si!==''?` (${x.si}–${x.no??''})`:''}`}
+function artLine(c,n){const x=est(c,n);return `${CN[c]}: ${ST[x.s]}${hasV(x)?` (${vtS(x,'–')})`:''}`}
 function shareUI(a){
   const url=PUB_URL+'#art-'+a.n,txt=`*Art. ${a.n} – ${a.tema}*\n${artLine('cam',a.n)} · ${artLine('sen',a.n)}\nLey de Rescate (PL 477/26C – 328/26S): ${url}`;
   $('#dwa').href='https://wa.me/?text='+encodeURIComponent(txt);$('#dcopy').dataset.url=url;$('#dshm').textContent='';
@@ -1033,7 +1038,7 @@ function toggleFollow(n){
 }
 $('#dfollow').onclick=()=>{if(cur)toggleFollow(cur.n)};
 $('#segbtn').onclick=()=>{document.querySelector('.tabs [data-v=art]').click();if(!SEG.size){toast('Todavía no sigue ningún artículo. Abra uno y pulse <b>«Seguir este artículo»</b>.');return}$('#fp').value='seg';render();window.scrollTo({top:$('#list').offsetTop-80,behavior:'smooth'})};
-function segSnap(){const o={};for(const n of SEG){o[n]={};for(const c of ['cam','sen']){const x=est(c,n);o[n][c]={d:(LIVE[c]?.arts||[]).includes(n),s:x.s,si:x.si,no:x.no}}}return o}
+function segSnap(){const o={};for(const n of SEG){o[n]={};for(const c of ['cam','sen']){const x=est(c,n);o[n][c]={d:(LIVE[c]?.arts||[]).includes(n),s:x.s,si:x.si,no:x.no,un:x.un===true}}}return o}
 function notifySeg(n,txt){const a=ARTS.find(x=>x.n===n);toast(`<b>★ Art. ${n}</b> ${esc(a?.tema||'')}<br>${esc(txt)}`,n);beep();
   try{if(window.Notification&&Notification.permission==='granted'&&document.hidden)new Notification(`Art. ${n}: ${txt}`,{body:a?.tema||''})}catch(e){}}
 function checkFollow(){
@@ -1044,7 +1049,7 @@ function checkFollow(){
   SEGPREV=now;
 }
 setTimeout(()=>{SEGPREV=segSnap();SEGREADY=true},6000);
-function groupVotes(list){const m=new Map();for(const x of list){const k=[x.bl||'#'+x.n,x.s,x.si??'',x.no??''].join('|');if(!m.has(k))m.set(k,{bl:x.bl,s:x.s,si:x.si,no:x.no,ts:0,arts:[]});const g=m.get(k);g.arts.push(x.n);g.ts=Math.max(g.ts,+x.ts||0)}
+function groupVotes(list){const m=new Map();for(const x of list){const k=[x.bl||'#'+x.n,x.s,x.si??'',x.no??'',x.un?'U':''].join('|');if(!m.has(k))m.set(k,{bl:x.bl,s:x.s,si:x.si,no:x.no,un:x.un===true,ts:0,arts:[]});const g=m.get(k);g.arts.push(x.n);g.ts=Math.max(g.ts,+x.ts||0)}
   return [...m.values()].map(g=>{g.arts.sort((a,b)=>a-b);return{...g,label:(g.bl?g.bl+' · ':'')+(g.arts.length===1?'Art. ':'Arts. ')+compact(g.arts)}}).sort((a,b)=>b.ts-a.ts)}
 const voted=c=>Object.entries(EST).filter(([id,x])=>id.startsWith(c+'-')&&['A','M','N','Ap'].includes(x.s)).map(([id,x])=>({n:+id.split('-')[1],...x}));
 const nVot=c=>ARTS.filter(a=>['A','M','N'].includes(est(c,a.n).s)).length;
@@ -1056,7 +1061,7 @@ function renderTV(){
   if($('#tv').hidden)return;
   $('#tvclock').textContent=new Date().toLocaleTimeString('es-CO',{hour:'2-digit',minute:'2-digit'});
   for(const c of ['cam','sen']){const L=LIVE[c],arts=L?.arts||[],gs=groupVotes(voted(c)).slice(0,6);
-    $('#tv'+c).innerHTML=`<h2>${CN[c]}</h2><div class="k">Votados: ${nVot(c)} de ${ARTS.length}</div><div class="now">${arts.length?(L.bloque?esc(L.bloque)+': ':'')+(arts.length===1?'Art. ':'Arts. ')+esc(compact(arts)):'Sin artículos en discusión'}</div><div class="meta">${arts.length?'En discusión desde '+hhmm(L.ts):'&nbsp;'}${orgIn(arts).length?` <span class="bd org">Votación orgánica (mayoría absoluta): ${orgIn(arts).length===1?'art.':'arts.'} ${compact(orgIn(arts))}</span>`:''}</div><ol>${gs.map(g=>`<li>${esc(g.label)}: <b>${esc(ST[g.s])}</b>${g.si!=null&&g.si!==''?` (${esc(g.si)}–${esc(g.no??'')})`:''} <span class="meta">${hhmm(g.ts)}</span></li>`).join('')||'<li class="meta">Todavía no hay votaciones registradas.</li>'}</ol>`}
+    $('#tv'+c).innerHTML=`<h2>${CN[c]}</h2><div class="k">Votados: ${nVot(c)} de ${ARTS.length}</div><div class="now">${arts.length?(L.bloque?esc(L.bloque)+': ':'')+(arts.length===1?'Art. ':'Arts. ')+esc(compact(arts)):'Sin artículos en discusión'}</div><div class="meta">${arts.length?'En discusión desde '+hhmm(L.ts):'&nbsp;'}${orgIn(arts).length?` <span class="bd org">Votación orgánica (mayoría absoluta): ${orgIn(arts).length===1?'art.':'arts.'} ${compact(orgIn(arts))}</span>`:''}</div><ol>${gs.map(g=>`<li>${esc(g.label)}: <b>${esc(ST[g.s])}</b>${hasV(g)?` (${esc(vtS(g,'–'))})`:''} <span class="meta">${hhmm(g.ts)}</span></li>`).join('')||'<li class="meta">Todavía no hay votaciones registradas.</li>'}</ol>`}
   $('#tvrep').innerHTML=REP.filter(r=>r&&r.t).slice(0,4).map(r=>`<li><time>${hhmm(r.ts)}</time>${r.corp?esc(CN[r.corp])+' · ':''}${esc(r.t)}</li>`).join('')||'<li>Sin reportes todavía.</li>';
 }
 setInterval(()=>{if(!$('#tv').hidden)renderTV()},30000);
@@ -1065,7 +1070,7 @@ function resText(){
   const head=per==='act'&&cj?`Resumen de la jornada ${jLab(cj)}${cj.fin==null?' (en curso)':''}`:per==='jor'?'Resumen por jornadas':'Resumen acumulado';
   const out=['*Ley de Rescate Económico (PL 477/2026C – 328/2026S)*',`${head} · corte ${new Date().toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`];
   const cnts=L=>{const k=s=>L.filter(x=>x.s===s).length,p=[k('A')?`${k('A')} aprobado${k('A')>1?'s':''} como venía${k('A')>1?'n':''}`:'',k('M')?`${k('M')} con modificaciones`:'',k('N')?`${k('N')} negado${k('N')>1?'s':''}`:'',k('Ap')?`${k('Ap')} aplazado${k('Ap')>1?'s':''}`:''].filter(Boolean);return p.join(' · ')};
-  const lines=L=>groupVotes(L).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(g=>`• ${g.label}: *${ST[g.s]}*${g.si!=null&&g.si!==''?` (${g.si} a ${g.no??''})`:''}`);
+  const lines=L=>groupVotes(L).sort((a,b)=>(a.ts||0)-(b.ts||0)).map(g=>`• ${g.label}: *${ST[g.s]}*${hasV(g)?` (${g.un?'por unanimidad':g.si+' a '+(g.no??'')})`:''}`);
   for(const c of cs){
     const all=voted(c),nv=nVot(c);
     out.push('',`*${CN[c].toUpperCase()}*`,`Avance: ${nv} de ${ARTS.length} artículos votados · ${ARTS.length-nv} por votar.`);
@@ -1301,7 +1306,7 @@ async function drawCard(cs){
         vl.forEach(({g,lines},i)=>{if(i){ctx.strokeStyle='#EDF1EF';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(P+PAD,vy-7.5);ctx.lineTo(W-P-PAD,vy-7.5);ctx.stroke()}
           ctx.fillStyle=MUT;ctx.font=`500 14px ${FB}`;ctx.fillText((dTag(g.ts)?dTag(g.ts)+' · ':'')+hhmm(g.ts),P+PAD,vy+1);
           ctx.fillStyle=INK;ctx.font=`500 15px ${FB}`;lines.forEach((s,j)=>ctx.fillText(s,P+PAD+128,vy+j*21));
-          const tal=g.si!=null&&g.si!==''?`${g.si} a ${g.no??''}`:'',rx=W-P-PAD;ctx.font=`500 14px ${FB}`;const tw=tal?ctx.measureText(tal).width+12:0;
+          const tal=hasV(g)?(g.un?'unánime':`${g.si} a ${g.no??''}`):'',rx=W-P-PAD;ctx.font=`500 14px ${FB}`;const tw=tal?ctx.measureText(tal).width+12:0;
           if(tal){ctx.textAlign='right';ctx.fillStyle=MUT;ctx.fillText(tal,rx,vy+1);ctx.textAlign='left'}
           ctx.font=`600 13px ${FB}`;const lab=ST[g.s]||g.s,lw=ctx.measureText(lab).width+20,px=rx-tw-lw;
           ctx.fillStyle=VCOL[g.s]||'#8A949A';rrect(ctx,px,vy-3,lw,24,12);ctx.fill();ctx.fillStyle='#fff';ctx.fillText(lab,px+10,vy+2);
@@ -1347,7 +1352,7 @@ function panCellC(ctx,cx,cy,w,it,st){const M=PANM,PU=PAN.pur;const h=w*.8660254,
       let lf=w*.088,ls;for(;;){ctx.font=`700 ${lf}px ${M}`;ls=wrap(w*.74);if((ls.length<=2&&ctx.measureText(ls[0]).width<=w*.8&&(!ls[1]||ctx.measureText(ls[1]).width<=w*.74))||lf<=w*.066)break;lf-=.25}
       if(ls.length>2||(ls[1]&&ctx.measureText(ls[1]).width>w*.74)){let t=ls.slice(1).join(' ');while(t.length>3&&ctx.measureText(t+'…').width>w*.74)t=t.slice(0,-1);ls=[ls[0],t.trim()+'…']}
       two=ls.length>1;ls.forEach((l,i)=>ctx.fillText(l,cx,top+h*(two?.578:.6)+i*lf*1.12))}
-    const tl=x=>!st.stateOnly&&x.si!=null&&x.si!==''?`${x.si}–${x.no??''}`:(CSH[x.s]||ST[x.s]);
+    const tl=x=>!st.stateOnly&&hasV(x)?vtS(x,'–'):(CSH[x.s]||ST[x.s]);
     ctx.font=`700 ${w*.066}px ${M}`;ctx.fillStyle=st.f===PU?'#E9DDF0':'#5e4a6b';ctx.fillText(`Cám. ${tl(it.c)}`,cx,top+h*(two?.79:.755));ctx.fillText(`Sen. ${tl(it.e)}`,cx,top+h*(two?.888:.86));
     ctx.textAlign='left'}
 async function drawPanal(cs){
@@ -1648,7 +1653,9 @@ async function saveEst(n,obj){
   const body={...prev,...obj,corp,n,ts:Date.now(),by:me};
   try{await db.doc('est/'+k).set(body);return true}catch(e){$('#fmsg').textContent='No se pudo guardar ('+(e.code||e.message)+'). Intente de nuevo.';return false}
 }
-$('#fsave').onclick=async()=>{const n=cur.n;const ok=await saveEst(n,{s:$('#fst').value,bl:$('#fbl').value.trim(),si:$('#fsi').value,no:$('#fno').value,nt:$('#fnt').value.trim(),tx:$('#ftx').value.trim()});if(ok){$('#fmsg').textContent='Guardado.';log(`Art. ${n}: ${ST[$('#fst').value]}${$('#fsi').value?` (Sí ${$('#fsi').value} / No ${$('#fno').value})`:''}`,n)}};
+function funSync(){const u=$('#fun').checked;$('#fsi').disabled=u;$('#fno').disabled=u;if(u){$('#fsi').value='';$('#fno').value=''}}
+$('#fun').onchange=funSync;
+$('#fsave').onclick=async()=>{const n=cur.n,un=$('#fun').checked;const ok=await saveEst(n,{s:$('#fst').value,bl:$('#fbl').value.trim(),si:un?'':$('#fsi').value,no:un?'':$('#fno').value,un,nt:$('#fnt').value.trim(),tx:$('#ftx').value.trim()});if(ok){$('#fmsg').textContent='Guardado.';log(`Art. ${n}: ${ST[$('#fst').value]}${un?' (unánime)':$('#fsi').value?` (Sí ${$('#fsi').value} / No ${$('#fno').value})`:''}`,n)}};
 $('#fdisc').onclick=async()=>{if(!db||!canW)return;const n=cur.n;await saveEst(n,{s:'D'});try{await db.doc('live/'+corp).set({arts:[n],bloque:'',ts:Date.now(),by:me})}catch(e){}$('#fst').value='D';log(`En discusión: art. ${n}`,n)};
 $('#psave').onclick=async()=>{
   if(!db||!canW)return;const au=$('#pau').value.trim(),tx=$('#ptx').value.trim();if(!au||!tx){$('#fmsg').textContent='Escriba autor y resumen de la proposición.';return}
@@ -1690,7 +1697,7 @@ $('#list').addEventListener('click',e=>{const x=e.target.closest('[data-x]');if(
 $('#list').addEventListener('change',e=>{const n=+e.target.dataset.sel;if(!n)return;e.target.checked?sel.add(n):sel.delete(n);$('#qa').value=compact([...sel].sort((a,b)=>a-b));preview()});
 $('#qpre2').addEventListener('change',()=>{const b=blkByKey(corp,$('#qpre2').value);if(!b)return;$('#qa').value=compact(b.a);$('#blkname').value=b.n;$('#qpre2').value='';preview()});
 $('#qpre').addEventListener('change',()=>{const b=$('#qpre').value;if(!b)return;const ns=ARTS.filter(a=>a.pn?.bl===b).map(a=>a.n);$('#qa').value=compact(ns);if(!$('#blkname').value)$('#blkname').value=`Bloque como ${b} de 1.er debate`;$('#qpre').value='';preview()});
-$('#blkclr').onclick=()=>{$('#qa').value='';$('#blkname').value='';$('#blksi').value='';$('#blkno').value='';preview()};
+$('#blkclr').onclick=()=>{$('#qa').value='';$('#blkname').value='';$('#blksi').value='';$('#blkno').value='';$('#blkun').checked=false;blkunSync();preview()};
 $('#qundo').onclick=undoLast;
 $('#qout').onclick=async()=>{
   const arts=preview();if(!db||!canW||!arts.length)return;
@@ -1711,17 +1718,19 @@ $('#qdisc').onclick=async()=>{
   log(`En discusión${bl?' ('+bl+')':''}: arts. ${compact(arts)}`,arts.length===1?arts[0]:null);
   preview();
 };
+function blkunSync(){const u=$('#blkun').checked;$('#blksi').disabled=u;$('#blkno').disabled=u;if(u){$('#blksi').value='';$('#blkno').value=''}}
+$('#blkun').onchange=blkunSync;
 $('#blkgo').onclick=async()=>{
   const arts=preview();if(!db||!canW||!arts.length)return;
-  const bl=$('#blkname').value.trim()||(arts.length>1?'Bloque':''),r=$('#blkres').value,si=$('#blksi').value,no=$('#blkno').value;
-  if(r==='D0'||r==='P0'){const s=r[0];$('#blkgo').disabled=true;for(const n of arts)await saveEst(n,{s,si:'',no:'',...(s==='P'?{bl:''}:{})});log(`Votación quitada: ${compact(arts)} vuelve${arts.length>1?'n':''} a «${ST[s]}»`,arts.length===1?arts[0]:null);$('#blkclr').click();$('#blkres').value='A';return}
+  const bl=$('#blkname').value.trim()||(arts.length>1?'Bloque':''),r=$('#blkres').value,un=$('#blkun').checked,si=un?'':$('#blksi').value,no=un?'':$('#blkno').value;
+  if(r==='D0'||r==='P0'){const s=r[0];$('#blkgo').disabled=true;for(const n of arts)await saveEst(n,{s,si:'',no:'',un:false,...(s==='P'?{bl:''}:{})});log(`Votación quitada: ${compact(arts)} vuelve${arts.length>1?'n':''} a «${ST[s]}»`,arts.length===1?arts[0]:null);$('#blkclr').click();$('#blkres').value='A';return}
   const voted=arts.filter(n=>['A','M','N'].includes(est(corp,n).s));
   if(voted.length&&!$('#qprev').dataset.warned){$('#qprev').dataset.warned='1';$('#qprev').innerHTML=`<span class="bad">Ya tienen votación registrada: ${esc(compact(voted))}. Pulse «Registrar votación» otra vez para sobrescribir.</span>`;return}
   delete $('#qprev').dataset.warned;
   $('#blkgo').disabled=true;
-  for(const n of arts){const rr=(r==='A'&&est(corp,n).mods?.length)?'M':r;await saveEst(n,{s:rr,bl,si,no})}
+  for(const n of arts){const rr=(r==='A'&&est(corp,n).mods?.length)?'M':r;await saveEst(n,{s:rr,bl,si,no,un})}
   const L=LIVE[corp];if(L?.arts?.some(n=>arts.includes(n))){try{await db.doc('live/'+corp).set({arts:[],bloque:'',ts:Date.now(),by:me})}catch(e){}}
-  log(`${bl||'Art.'} ${compact(arts)}: ${ST[r]}${si?` (Sí ${si} / No ${no})`:''}`,arts.length===1?arts[0]:null);
+  log(`${bl||'Art.'} ${compact(arts)}: ${ST[r]}${un?' (unánime)':si?` (Sí ${si} / No ${no})`:''}`,arts.length===1?arts[0]:null);
   $('#blkclr').click();
 };
 $('#qmod').onclick=()=>{
@@ -2044,7 +2053,7 @@ const anHtml=d=>{const ps=String(d.texto||'').split(/\n\s*\n/).map(x=>x.trim()).
   return `<div class="anl">${ps.map(x=>`<p>${esc(x).replace(/\n/g,'<br>')}</p>`).join('')}<p class="afirma">${d.firma==='Borrador'?'Borrador · ':''}${new Date(d.ts||Date.now()).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${fu.length?` · Fuentes: ${fu.map(f=>f.u&&/^https?:\/\//.test(f.u)?`<a href="${esc(f.u)}" target="_blank" rel="noopener">${esc(f.t||f.u)}</a>`:esc(f.t||f.u)).join(' · ')}`:''}</p></div>`};
 const fuTxt=L=>(L||[]).map(f=>[f.t,f.u].filter(Boolean).join(' | ')).join('\n');
 const fuParse=t=>String(t||'').split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const [a,...b]=l.split('|').map(x=>x.trim());const u=[a,...b].find(x=>/^https?:\/\//.test(x))||'';const tt=[a,...b].filter(x=>x&&x!==u).join(' | ');return{t:tt||u,u}});
-function aCard(c,x,both){const n=x.n,ar=ARTS.find(a=>a.n===n),op=!!(canW&&db),dr=AND['an-'+n],pub=AN[n],tv=e=>e&&e.si!=null&&e.si!==''?`${e.si} a ${e.no??''}`:'';
+function aCard(c,x,both){const n=x.n,ar=ARTS.find(a=>a.n===n),op=!!(canW&&db),dr=AND['an-'+n],pub=AN[n],tv=e=>hasV(e)?(e.un?'por unanimidad':`${e.si} a ${e.no??''}`):'';
   let [sl,sc]=STC[x.s]||[ST[x.s],'#8A949A'],dt=dTag(x.ts),tal=tv(x);
   if(both){sl=both.s==='M'?'Aprobado con las mismas modificaciones en las dos cámaras':'Aprobado como venía en las dos cámaras';sc='#1E7E45';dt='';tal=`Cámara ${tv(both.c)||ST[both.c.s]} · Senado ${tv(both.e)||ST[both.e.s]}`}
   let h=`<div class="aitem" id="apr-${c}-${n}"><div class="ahd"><b>Art. ${n} · ${esc(PLAB[n]||ar?.tema||'')}</b><span class="stt" style="background:${sc}">${sl}</span>${tal?`<span class="who">${tal}</span>`:''}${dt?`<span class="who">${dt.replace('D','Día ')}</span>`:''}${sensChips(n)}<button class="lnk" data-open="${n}">Abrir ficha</button>${(TFC[c]?.arts||[]).some(a=>a.n===n)?`<button class="lnk" data-tfopen="${n}" data-tfc="${c}">Ver texto aprobado en ${CN[c]}</button>`:''}</div>${ar?`<p class="who" style="margin:4px 0 0">${esc(ar.tema)}</p>`:''}`;
@@ -2054,7 +2063,7 @@ function aCard(c,x,both){const n=x.n,ar=ARTS.find(a=>a.n===n),op=!!(canW&&db),dr
       h+=xBox(n)+`<div class="shr"><button type="button" data-aedit="${c}:${n}">${pub||dr?'Editar análisis':'Escribir análisis'}</button>${dr&&dr.estado==='borrador'?`<button type="button" data-apubdr="${n}">Publicar borrador</button>`:''}${pub?`<button type="button" data-aunpub="${n}">Retirar publicación</button>`:''}</div>`}
     else if(!pub)h+=`<p class="who">Análisis en preparación.</p>`}
   return h+'</div>'}
-function aChips(c,L){return L.length?`<div class="chips">${L.sort((a,b)=>a.n-b.n).map(x=>`<button type="button" class="chip" data-open="${x.n}" title="${esc(ARTS.find(a=>a.n===x.n)?.tema||'')}">${x.n}${PLAB[x.n]?' · '+esc(PLAB[x.n]):''}${x.si!=null&&x.si!==''?` <span class="who">(${x.si}–${x.no??''})</span>`:''}</button>`).join('')}</div>`:'<p class="who">Ninguno por ahora.</p>'}
+function aChips(c,L){return L.length?`<div class="chips">${L.sort((a,b)=>a.n-b.n).map(x=>`<button type="button" class="chip" data-open="${x.n}" title="${esc(ARTS.find(a=>a.n===x.n)?.tema||'')}">${x.n}${PLAB[x.n]?' · '+esc(PLAB[x.n]):''}${hasV(x)?` <span class="who">(${vtS(x,'–')})</span>`:''}</button>`).join('')}</div>`:'<p class="who">Ninguno por ahora.</p>'}
 function renderApr(){const v=$('#v-apr');if(!v||v.hidden)return;const ae=document.activeElement;if(APRED!=null&&ae&&v.contains(ae)&&ae.tagName==='TEXTAREA')return;
   const CI=coinc(),by=k=>CI.ok.filter(x=>x.s===k).map(x=>({...x.c,n:x.n}));
   let h=`<h2>Lo aprobado</h2><p class="who" style="max-width:85ch">Lo que ya decidieron las plenarias y las alertas sobre los artículos más sensibles para la clase media, los sectores populares, la progresividad tributaria y los límites del poder.</p>`+refBox()+'<div id="aimgph"></div>';
@@ -2096,7 +2105,7 @@ function renderConc(){
 function csv(){
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
   const h=['Art. ponencia','Art. aprobado','Título','Tema','Cámara estado','Cámara bloque','Cámara Sí','Cámara No','Cámara nota','Cámara modificaciones','Senado estado','Senado bloque','Senado Sí','Senado No','Senado nota','Senado modificaciones','Conciliación','Prop. plenaria','Prop. bancada','Prop. 1.er debate'];
-  return [h.map(q).join(',')].concat(ARTS.map(a=>{const c=est('cam',a.n),s=est('sen',a.n);return [a.n,a.ap,a.tl,a.tema,ST[c.s],c.bl,c.si,c.no,c.nt,modsTxt(c),ST[s.s],s.bl,s.si,s.no,s.nt,modsTxt(s),conc(a.n).t,ppOf(a.n).length,(PH[a.n]||[]).length,(A1[a.n]||[]).length].map(q).join(',')})).join('\n');
+  return [h.map(q).join(',')].concat(ARTS.map(a=>{const c=est('cam',a.n),s=est('sen',a.n);return [a.n,a.ap,a.tl,a.tema,ST[c.s],c.bl,c.un?'unánime':c.si,c.un?'0':c.no,c.nt,modsTxt(c),ST[s.s],s.bl,s.un?'unánime':s.si,s.un?'0':s.no,s.nt,modsTxt(s),conc(a.n).t,ppOf(a.n).length,(PH[a.n]||[]).length,(A1[a.n]||[]).length].map(q).join(',')})).join('\n');
 }
 function dl(){try{const u=URL.createObjectURL(new Blob(['\ufeff'+csv()],{type:'text/csv;charset=utf-8'}));const x=document.createElement('a');x.href=u;x.download='seguimiento-ley-rescate.csv';document.body.appendChild(x);x.click();x.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}catch(e){$('#csvm').textContent='No se completó la descarga.'}}
 
