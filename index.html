@@ -932,7 +932,7 @@ function render(){pactoUI();
   if(fb){fb.setAttribute('aria-pressed',fd);fb.textContent=fd?`Viendo solo en discusión · ${cn} (quitar)`:`Solo en discusión · ${cn}`}
   $('#list').innerHTML=h||(fd?`<p class="empty">${db?`No hay artículos marcados en discusión en ${cn} en este momento.`:'El estado en vivo solo se ve con la sesión de Claude iniciada.'} Cuando un operador marque un artículo o un bloque, aparecerá aquí sin recargar la página.</p>`:'<p>Ningún artículo coincide con los filtros.</p>');
 }
-function refresh(ns){if($('#fe').value==='disc')render();else patchRows(ns)}
+function refresh(ns){if($('#fe').value==='disc')render();else patchRows(ns);try{tfRefresh()}catch(e){}}
 function patchRows(ns){for(const n of new Set(ns)){const a=ARTS.find(x=>x.n===+n);const el=document.getElementById('r-'+n);if(a&&el){const tmp=document.createElement('div');tmp.innerHTML=rowHTML(a);el.replaceWith(tmp.firstChild)}}}
 function kpis(){
   if(!ARTS.length)return;
@@ -1110,7 +1110,12 @@ function tfArt(c,a){const [sl,sx]=tfOth(c,a.n),adv=[...(sx?[sx]:[]),...a.adv],p=
 ${adv.length?`<div class="tfadv" role="note"><b>Advertencias</b><ul>${adv.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
 <div class="tfbody">${a.html}</div>
 <div class="acts"><button type="button" class="btn sec2" data-tfcopy="${a.n}">Copiar texto</button><a class="btn sec2" target="_blank" rel="noopener" href="${tfWa(c,a)}">Compartir por WhatsApp</a><button type="button" class="btn sec2" data-tfart="${a.n}">Abrir ficha del artículo</button><button type="button" class="lnk" data-tftop="1">Volver al índice</button><span class="who" id="${p}m-${a.n}" aria-live="polite"></span></div></section>`}
-function renderTF(c){const T=TFC[c],ar=T.arts,K=TFK[c];$('#tft').textContent='Textos aprobados con modificaciones · '+CN[c];
+let TFSIG='';
+function tfSig(c){return (TFC[c]?.arts||[]).map(a=>est(TFO[c].o,a.n).s||'').join(',')}
+function tfRefresh(){if($('#tfdlg').hidden||tfSig(TFCUR)===TFSIG)return;const pan=$('#tfpan'),st=pan.scrollTop,ae=document.activeElement;let key='';
+  if(ae&&pan.contains(ae)){const k=['tfcopy','tfart','tfgo','tftop'].find(k=>ae.dataset?.[k]!=null);key=k?`[data-${k}="${ae.dataset[k]}"]`:(ae.id?'#'+CSS.escape(ae.id):'')}
+  renderTF(TFCUR);pan.scrollTop=st;if(key){const el=pan.querySelector(key);el&&el.focus({preventScroll:true})}}
+function renderTF(c){const T=TFC[c],ar=T.arts,K=TFK[c];TFSIG=tfSig(c);$('#tft').textContent='Textos aprobados con modificaciones · '+CN[c];
   $('#tfbody').innerHTML=`<p class="who">${K.PL} · ${esc(T.fecha)}${T.corte?` (corte ${esc(T.corte)})`:''} · ${ar.length} artículos</p>
 <div class="tfwarn" role="note"><b>Antes de leer:</b> texto consolidado a partir de la ponencia para segundo debate (Gaceta 2012 de 2026) y de las proposiciones avaladas y aprobadas en la plenaria. No es el texto oficial: el definitivo lo expide la Secretaría General ${K.sg} y puede variar en forma y numeración. <mark class="tchg">Resaltado en amarillo</mark>: lo que cambió frente a la ponencia. <del>Tachado</del>: texto de la ponencia que se suprimió. <mark class="tpend">Ámbar</mark>: dato por confirmar.</div>
 <nav class="tfidx" aria-label="Artículos aprobados con modificaciones en ${CN[c]}">${ar.map(a=>`<a href="#${K.pre}-${a.n}" data-tfgo="${a.n}">Art. ${a.n} · ${esc(PLAB[a.n]||a.tema)}</a>`).join('')}</nav>
