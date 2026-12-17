@@ -284,7 +284,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <li><b>Proposiciones en plenaria:</b> regístrelas en la ficha del artículo (o como artículo nuevo) con autor, tipo, aval del Gobierno y resultado.</li>
 <li><b>Recuadros bajo cada artículo:</b> «Proyecto de ley» (texto radicado cuando está disponible), «Primer debate» (texto aprobado en comisiones), «Ponencia 2.º debate», «Comparar versiones» (las tres en columnas), las proposiciones por tipo (primer debate, bancada y las registradas en plenaria), la posición de la ponencia alternativa y lo ocurrido en comisiones. Cada recuadro se abre y se cierra con un clic.</li>
 <li><b>Bancada Pacto Histórico:</b> el recuadro rojo bajo cada artículo y la pestaña «Bancada PH» muestran las proposiciones de la carpeta compartida en Drive: tipo, congresista, qué propone, texto completo y justificación. Cada una está asociada al artículo de la ponencia con el que se vota; si el documento cita la numeración del texto aprobado u otra distinta, aparece una alerta roja con el número correcto. Desde «Editar estado, artículo o nota» se registra si se radicó, avaló, aprobó o negó, se corrige el artículo y se deja una nota; «Registrar proposición» agrega una que aún no esté en el Drive. Las proposiciones del Drive se actualizan cuando se pide a Claude sincronizar la carpeta; los estados y notas del equipo se conservan.</li>
-<li><b>Conciliación:</b> compara artículo por artículo lo aprobado en cada plenaria y señala dónde hay diferencias.</li>
+<li><b>Conciliación:</b> compara artículo por artículo lo aprobado en cada plenaria y señala dónde hay diferencias. Arriba trae la «Imagen de las coincidencias» (artículos con el mismo resultado en las dos plenarias y los que requieren conciliación), para descargar, copiar o compartir; se actualiza sola.</li>
 </ol>
 <p style="max-width:70ch;color:var(--mut)">Datos precargados: articulado y renumeración de la ponencia mayoritaria para segundo debate en la Cámara (texto por OCR, verificar contra el PDF); 1.076 proposiciones del Anexo 1 de esa ponencia (presentadas en primer debate, asociadas al artículo actual por tema; el resumen viene del OCR, con su página); posición de la ponencia alternativa para segundo debate (Sen. Deisy Osorio, mapeada desde el texto radicado), borradores de proposiciones de la bancada, y del Panal de la UTL los bloques de votación, las grietas de la coalición y el voto por partido del primer debate. Si la ponencia del Senado difiere de la de la Cámara, la conciliación debe verificarse contra cada texto.</p>
 </section>
@@ -1219,6 +1219,22 @@ function ensureMont(){if(MONT)return MONT;MONT=(async()=>{try{
   if(!document.getElementById('montf')){const l=document.createElement('link');l.id='montf';l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&display=swap';document.head.appendChild(l);await new Promise(r=>{l.onload=r;l.onerror=r;setTimeout(r,3000)})}
   await Promise.race([Promise.all(['900 40px Montserrat','800 16px Montserrat','700 12px Montserrat','600 12px Montserrat'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3000))])}catch(e){}})();return MONT}
 function hexPath(ctx,cx,cy,w){const h=w*.8660254,a=w/2,q=w/4;ctx.beginPath();ctx.moveTo(cx-a,cy);ctx.lineTo(cx-q,cy-h/2);ctx.lineTo(cx+q,cy-h/2);ctx.lineTo(cx+a,cy);ctx.lineTo(cx+q,cy+h/2);ctx.lineTo(cx-q,cy+h/2);ctx.closePath()}
+const PANM='"Montserrat","Inter Tight",system-ui,sans-serif';
+function panOrgPill(ctx,cx,by,w){const M=PANM;const t='ORGÁNICA',fs=w*.07;ctx.font=`800 ${fs}px ${M}`;const tw=ctx.measureText(t).width,pw=tw+w*.09,ph=w*.115,py=by-ph/2;
+    rrect(ctx,cx-pw/2,py,pw,ph,ph/2);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,w*.014);ctx.stroke();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(t,cx,py+ph*.71);ctx.textAlign='left'}
+function panCellC(ctx,cx,cy,w,it,st){const M=PANM,PU=PAN.pur;const h=w*.8660254,top=cy-h/2,n=it.n;
+    hexPath(ctx,cx,cy,w*.955);ctx.fillStyle=st.f;ctx.fill();ctx.lineJoin='round';ctx.lineWidth=Math.max(1,w*st.lw);ctx.strokeStyle=st.s;ctx.stroke();
+    ctx.textBaseline='alphabetic';ctx.textAlign='center';
+    if(st.tag){let fs=w*.068;ctx.font=`800 ${fs}px ${M}`;while(ctx.measureText(st.tag).width>w*.56&&fs>5){fs-=.25;ctx.font=`800 ${fs}px ${M}`}ctx.fillStyle=st.tc||st.t;ctx.fillText(st.tag,cx,top+h*.17)}
+    ctx.fillStyle=st.t;ctx.font=`900 ${w*.27}px ${M}`;ctx.fillText(String(n),cx,top+h*.445);
+    const lab=(PLAB[n]||'').replace(/ %/g,'\u00a0%').replace(/art\. /g,'art.\u00a0');let two=false;
+    if(lab){const wrap=mw=>{const o=[];let line='';for(const wd of lab.split(/ +/)){const tr=line?line+' '+wd:wd;if(ctx.measureText(tr).width>mw&&line){o.push(line);line=wd}else line=tr}if(line)o.push(line);return o};
+      let lf=w*.088,ls;for(;;){ctx.font=`700 ${lf}px ${M}`;ls=wrap(w*.74);if((ls.length<=2&&ctx.measureText(ls[0]).width<=w*.8&&(!ls[1]||ctx.measureText(ls[1]).width<=w*.74))||lf<=w*.066)break;lf-=.25}
+      if(ls.length>2||(ls[1]&&ctx.measureText(ls[1]).width>w*.74)){let t=ls.slice(1).join(' ');while(t.length>3&&ctx.measureText(t+'…').width>w*.74)t=t.slice(0,-1);ls=[ls[0],t.trim()+'…']}
+      two=ls.length>1;ls.forEach((l,i)=>ctx.fillText(l,cx,top+h*(two?.578:.6)+i*lf*1.12))}
+    const tl=x=>!st.stateOnly&&x.si!=null&&x.si!==''?`${x.si}–${x.no??''}`:(CSH[x.s]||ST[x.s]);
+    ctx.font=`700 ${w*.066}px ${M}`;ctx.fillStyle=st.f===PU?'#E9DDF0':'#5e4a6b';ctx.fillText(`Cám. ${tl(it.c)}`,cx,top+h*(two?.79:.755));ctx.fillText(`Sen. ${tl(it.e)}`,cx,top+h*(two?.888:.86));
+    ctx.textAlign='left'}
 async function drawPanal(cs){
   await ensureMont();try{await document.fonts?.ready}catch(e){}
   const W=2000,P=36,M='"Montserrat","Inter Tight",system-ui,sans-serif',FB='"Inter",system-ui,sans-serif',PU=PAN.pur,BMAX=1300,WMAX=132;
@@ -1318,21 +1334,7 @@ async function drawPanal(cs){
       ctx.fillStyle=PU;ctx.font=`700 15px ${M}`;if(two){ctx.fillText(rtxt,P,fy+34)}else{ctx.textAlign='right';ctx.fillText(rtxt,W-P,fy);ctx.textAlign='left'}}
     return y+FH;
   };
-  const orgPill=(cx,by,w)=>{const t='ORGÁNICA',fs=w*.07;ctx.font=`800 ${fs}px ${M}`;const tw=ctx.measureText(t).width,pw=tw+w*.09,ph=w*.115,py=by-ph/2;
-    rrect(ctx,cx-pw/2,py,pw,ph,ph/2);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=Math.max(1,w*.014);ctx.stroke();ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillText(t,cx,py+ph*.71);ctx.textAlign='left'};
-  const cellC=(cx,cy,w,it,st)=>{const h=w*.8660254,top=cy-h/2,n=it.n;
-    hexPath(ctx,cx,cy,w*.955);ctx.fillStyle=st.f;ctx.fill();ctx.lineJoin='round';ctx.lineWidth=Math.max(1,w*st.lw);ctx.strokeStyle=st.s;ctx.stroke();
-    ctx.textBaseline='alphabetic';ctx.textAlign='center';
-    if(st.tag){let fs=w*.068;ctx.font=`800 ${fs}px ${M}`;while(ctx.measureText(st.tag).width>w*.56&&fs>5){fs-=.25;ctx.font=`800 ${fs}px ${M}`}ctx.fillStyle=st.tc||st.t;ctx.fillText(st.tag,cx,top+h*.17)}
-    ctx.fillStyle=st.t;ctx.font=`900 ${w*.27}px ${M}`;ctx.fillText(String(n),cx,top+h*.445);
-    const lab=(PLAB[n]||'').replace(/ %/g,'\u00a0%').replace(/art\. /g,'art.\u00a0');let two=false;
-    if(lab){const wrap=mw=>{const o=[];let line='';for(const wd of lab.split(/ +/)){const tr=line?line+' '+wd:wd;if(ctx.measureText(tr).width>mw&&line){o.push(line);line=wd}else line=tr}if(line)o.push(line);return o};
-      let lf=w*.088,ls;for(;;){ctx.font=`700 ${lf}px ${M}`;ls=wrap(w*.74);if((ls.length<=2&&ctx.measureText(ls[0]).width<=w*.8&&(!ls[1]||ctx.measureText(ls[1]).width<=w*.74))||lf<=w*.066)break;lf-=.25}
-      if(ls.length>2||(ls[1]&&ctx.measureText(ls[1]).width>w*.74)){let t=ls.slice(1).join(' ');while(t.length>3&&ctx.measureText(t+'…').width>w*.74)t=t.slice(0,-1);ls=[ls[0],t.trim()+'…']}
-      two=ls.length>1;ls.forEach((l,i)=>ctx.fillText(l,cx,top+h*(two?.578:.6)+i*lf*1.12))}
-    const tl=x=>x.si!=null&&x.si!==''?`${x.si}–${x.no??''}`:(CSH[x.s]||ST[x.s]);
-    ctx.font=`700 ${w*.066}px ${M}`;ctx.fillStyle=st.f===PU?'#E9DDF0':'#5e4a6b';ctx.fillText(`Cám. ${tl(it.c)}`,cx,top+h*(two?.79:.755));ctx.fillText(`Sen. ${tl(it.e)}`,cx,top+h*(two?.888:.86));
-    ctx.textAlign='left'};
+  const orgPill=(cx,by,w)=>panOrgPill(ctx,cx,by,w),cellC=(cx,cy,w,it,st)=>panCellC(ctx,cx,cy,w,it,st);
   const cell=(cx,cy,w,n,z,lab,badge,tally)=>{const st=HS[z],h=w*.8660254,top=cy-h/2;
     hexPath(ctx,cx,cy,w*.955);ctx.fillStyle=st.f;ctx.fill();ctx.lineJoin='round';ctx.lineWidth=Math.max(1,w*st.lw);ctx.strokeStyle=st.s;ctx.stroke();
     ctx.textBaseline='alphabetic';ctx.textAlign='center';
@@ -1616,17 +1618,97 @@ $('#mdlg').addEventListener('click',e=>{if(e.target.id==='mdlg')$('#mdlg').hidde
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mdlg').hidden)$('#mdlg').hidden=true});
 document.addEventListener('keydown',e=>{if(e.key==='/'&&!e.target.closest('input,textarea,select')&&$('#dlg').hidden&&$('#mdlg').hidden&&!$('#qb').hidden){e.preventDefault();$('#qa').focus()}});
 
+// ---------- imagen de la pestaña Conciliación ----------
+async function drawConcImg(){
+  await ensureMont();try{await document.fonts?.ready}catch(e){}
+  const P=36,M=PANM,FB='"Inter",system-ui,sans-serif',PU=PAN.pur;
+  const logo=document.querySelector('.brand img'),hasLogo=!!(logo&&logo.complete&&logo.naturalWidth);
+  const now=new Date(),fecha=now.toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'}),hora=now.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'});
+  const url=String(PUB_URL).replace(/^https?:\/\//,'').replace(/\/$/,'');
+  const CI=coinc(),tot=ARTS.length,pend=tot-CI.ok.length-CI.bad.length;
+  const mx=Math.max(1,CI.ok.filter(x=>x.s==='A').length,CI.ok.filter(x=>x.s==='N').length,CI.ok.filter(x=>x.s==='M').length,CI.bad.length),W=Math.round(Math.max(1500,Math.min(2000,2*P+150+(mx-1)*112.5)));
+  const G=[['A','Aprobados como venían en las dos plenarias','a','APROBADO'],['N','Negados o suprimidos en las dos plenarias','n','NEGADO'],['M','Aprobados con las mismas modificaciones','m','CON CAMBIOS']]
+    .map(([k,t,z,tag])=>({t,items:CI.ok.filter(x=>x.s===k),st:{...HS[z],tag}})).filter(g=>g.items.length);
+  if(CI.bad.length)G.push({t:'Requieren conciliación: resultado distinto en Cámara y Senado',items:CI.bad,st:{f:'#fff',s:'#F07B22',lw:.045,t:PU,tag:'CONCILIAR',tc:'#C2510B',stateOnly:true},bad:true});
+  const w2=150,h2=w2*.8660254,per=Math.max(1,Math.floor((W-2*P-w2)/(.75*w2))+1);
+  const stripH=k=>k>1?h2*1.5:h2,strips=list=>{const o=[];for(let i=0;i<list.length;i+=per)o.push(list.slice(i,i+per));return o};
+  const hOf=list=>strips(list).reduce((t,st)=>t+stripH(st.length)+h2*.22,0);
+  const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+  const paint=D=>{
+    ctx.textBaseline='alphabetic';ctx.textAlign='left';
+    const CARDW=hasLogo?236:300,CARDH=124,T='EL PANAL DE LA LEY DE RESCATE';
+    let tf=48;ctx.font=`900 ${tf}px ${M}`;while(ctx.measureText(T).width>W-2*P-CARDW-30&&tf>30){tf-=1;ctx.font=`900 ${tf}px ${M}`}
+    const sub=`Coinciden en Cámara y Senado: ${CI.ok.length} de ${tot} artículos con el mismo resultado en las dos plenarias`;
+    let sf=23;ctx.font=`700 ${sf}px ${M}`;while(ctx.measureText(sub).width>W-2*P-CARDW-30&&sf>15){sf-=.5;ctx.font=`700 ${sf}px ${M}`}
+    const HH=Math.max(30+tf+14+sf+12+20+26,CARDH+40);
+    if(D){ctx.fillStyle='#fff';ctx.fillRect(0,0,W,cv.height);ctx.fillStyle=PU;ctx.fillRect(0,0,W,HH);
+      ctx.fillStyle='#fff';ctx.font=`900 ${tf}px ${M}`;ctx.fillText(T,P,30+tf*.86);
+      ctx.fillStyle=PAN.yel;ctx.font=`700 ${sf}px ${M}`;ctx.fillText(sub,P,30+tf+14+sf*.8);
+      ctx.fillStyle='#EBE0F0';ctx.font=`400 16px ${FB}`;ctx.fillText(`PL 477 de 2026 Cámara – 328 de 2026 Senado · segundo debate · corte: ${fecha}, ${hora}`,P,30+tf+14+sf+12+15);
+      const cx=W-P-CARDW,cy=(HH-CARDH)/2;ctx.fillStyle='#fff';rrect(ctx,cx,cy,CARDW,CARDH,16);ctx.fill();
+      if(hasLogo){const lh=CARDH-26,lw=Math.min(CARDW-28,lh*logo.naturalWidth/logo.naturalHeight);try{ctx.drawImage(logo,cx+(CARDW-lw)/2,cy+13,lw,lw*logo.naturalHeight/logo.naturalWidth)}catch(e){}}
+      else{ctx.textAlign='center';ctx.fillStyle='#1F3A8A';ctx.font=`700 18px ${M}`;ctx.fillText('Asesoras y asesores',cx+CARDW/2,cy+50);ctx.font=`900 22px ${M}`;ctx.fillText('UTLs Pacto Histórico',cx+CARDW/2,cy+82);ctx.textAlign='left'}
+      ctx.fillStyle=PAN.yel;ctx.fillRect(0,HH,W,8)}
+    let y=HH+8+30;
+    // cifras
+    if(D){let x=P;const kp=[[CI.ok.length,CI.ok.length===1?'coincide':'coinciden',PU,'#fff'],[CI.bad.length,CI.bad.length===1?'requiere conciliación':'requieren conciliación','#F07B22','#fff'],[pend,'pendientes en alguna plenaria','#F3F1F5',PU]];
+      for(const [n,t,bg,fg] of kp){ctx.font=`900 30px ${M}`;const nw=ctx.measureText(String(n)).width;ctx.font=`700 18px ${M}`;const tw=ctx.measureText(t).width,bw=nw+tw+44;
+        rrect(ctx,x,y,bw,52,26);ctx.fillStyle=bg;ctx.fill();if(bg==='#F3F1F5'){ctx.strokeStyle='#a898b4';ctx.lineWidth=1.5;ctx.stroke()}
+        ctx.fillStyle=fg;ctx.font=`900 30px ${M}`;ctx.fillText(String(n),x+18,y+37);ctx.font=`700 18px ${M}`;ctx.fillText(t,x+18+nw+10,y+34);x+=bw+16}}
+    y+=52+34;
+    if(!G.length){if(D){ctx.fillStyle='#4f3d5c';ctx.font=`500 20px ${FB}`;ctx.fillText('Aún no hay artículos votados en las dos plenarias.',P,y+20)}y+=60}
+    for(const g of G){const col=g.bad?'#C2510B':PU;
+      if(D){ctx.fillStyle=col;ctx.font=`900 24px ${M}`;const t=g.t.toUpperCase().split(':')[0];ctx.fillText(t,P,y+22);const tw=ctx.measureText(t).width;ctx.font=`800 18px ${M}`;
+        const rest=g.bad?`  ·  ${g.items.length} artículo${g.items.length===1?'':'s'} con resultado distinto`:`  ·  ${g.items.length} artículo${g.items.length===1?'':'s'}`;ctx.fillText(rest,P+tw,y+21);
+        ctx.fillStyle=g.bad?'#F07B22':PAN.yel;ctx.fillRect(P,y+34,W-2*P,5)}
+      y+=34+5+22;
+      if(D){let yy=y;const pl=[];for(const st of strips(g.items)){st.forEach((it,j)=>{const cx=P+w2/2+j*.75*w2,cy=yy+(j%2?h2/2:0)+h2/2;panCellC(ctx,cx,cy,w2,it,g.st);if(ORG.has(it.n))pl.push([cx,cy+h2/2])});yy+=stripH(st.length)+h2*.22}for(const [cx,by] of pl)panOrgPill(ctx,cx,by,w2)}
+      y+=hOf(g.items)+20}
+    // convenciones
+    const items=[[HS.a,'Aprobado como venía en las dos'],[HS.n,'Negado o suprimido en las dos'],[HS.m,'Con las mismas modificaciones'],[{f:'#fff',s:'#F07B22'},'Requiere conciliación']];
+    if(ORG.size)items.push([null,'votación orgánica: mayoría absoluta (art. 151 CP)']);
+    ctx.font=`800 11px ${M}`;const ow0=ctx.measureText('ORGÁNICA').width+16;ctx.font=`600 15px ${FB}`;
+    const pos=[];let fx=P,fr=0;for(const [st,t] of items){const iw=(st?30:ow0+8)+ctx.measureText(t).width+28;if(fx+iw-28>W-P&&fx>P){fr++;fx=P}pos.push([fx,fr]);fx+=iw}
+    const cav='La comparación supone que las dos plenarias partieron del mismo texto de ponencia; si el texto del Senado difiere, verifique cada caso. «Cám.» y «Sen.»: votos Sí–No o resultado registrado.';
+    ctx.font=`400 14px ${FB}`;const cl=wrapTxt(ctx,cav,W-2*P);
+    const FH=36+fr*30+14+cl.length*19+14+20+22;
+    if(D){ctx.fillStyle=PAN.lav;ctx.fillRect(0,y,W,FH);const fy0=y+36;
+      items.forEach(([st,t],i)=>{const [x0,r]=pos[i],fy=fy0+r*30;
+        if(st){hexPath(ctx,x0+11,fy-5,22);ctx.fillStyle=st.f;ctx.fill();ctx.strokeStyle=st.s;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='#2f2338';ctx.font=`600 15px ${FB}`;ctx.fillText(t,x0+30,fy)}
+        else{rrect(ctx,x0,fy-15,ow0,19,9.5);ctx.fillStyle='#1F6FB5';ctx.fill();ctx.fillStyle='#fff';ctx.font=`800 11px ${M}`;ctx.textAlign='center';ctx.fillText('ORGÁNICA',x0+ow0/2,fy-1.5);ctx.textAlign='left';ctx.fillStyle='#2f2338';ctx.font=`600 15px ${FB}`;ctx.fillText(t,x0+ow0+8,fy)}});
+      let cy2=fy0+fr*30+14+16;ctx.fillStyle='#5b4a68';ctx.font=`400 14px ${FB}`;for(const l of cl){ctx.fillText(l,P,cy2);cy2+=19}
+      ctx.fillStyle=PU;ctx.font=`700 15px ${M}`;ctx.fillText(`Seguimiento en vivo: ${url} · UTLs Pacto Histórico`,P,cy2+18)}
+    return y+FH;
+  };
+  const H=Math.ceil(paint(false)),S=Math.min(2,Math.sqrt(16e6/(W*H)));cv.width=Math.round(W*S);cv.height=Math.round(H*S);ctx.scale(S,S);paint(true);return cv;
+}
+let CIMGBOX=null,CIMGSIG='',CIMGT=null,CIMGB=null,CIMGTS=0;
+function concImgUI(){
+  if(!CIMGBOX){CIMGBOX=document.createElement('div');CIMGBOX.innerHTML=`<h3 style="margin-top:18px">Imagen de las coincidencias</h3><p class="who">Artículos con el mismo resultado en Cámara y Senado (aprobados como venían, negados o con las mismas modificaciones) y, si los hay, los que requieren conciliación. Se actualiza sola con cada votación.</p><div class="shr"><a data-c="dl" download hidden>Descargar imagen</a><button type="button" data-c="sh" hidden>Compartir imagen</button><button type="button" data-c="cp" hidden>Copiar imagen</button><span class="who" data-c="m" role="status"></span></div><img data-c="img" class="resprev" alt="Panal con los artículos que coinciden en Cámara y Senado" hidden>`;
+    const q=k=>CIMGBOX.querySelector(`[data-c="${k}"]`);
+    q('sh').onclick=async()=>{if(!CIMGB)return;try{await navigator.share({files:[new File([CIMGB],q('sh').dataset.fn,{type:'image/png'})],title:'Coinciden en Cámara y Senado'})}catch(e){if(e.name!=='AbortError')q('m').textContent='No se pudo compartir; use «Descargar imagen».'}};
+    q('cp').onclick=async()=>{if(!CIMGB)return;try{await navigator.clipboard.write([new ClipboardItem({'image/png':CIMGB})]);q('m').textContent='Imagen copiada: péguela en WhatsApp Web o en el chat.'}catch(e){q('m').textContent='No se pudo copiar; use «Descargar imagen».'}}}
+  const ph=$('#cimgph');if(ph)ph.replaceWith(CIMGBOX);
+  const CI=coinc(),sig=JSON.stringify([CI.ok.map(x=>[x.n,x.s,x.c.si,x.c.no,x.e.si,x.e.no]),CI.bad.map(x=>[x.n,x.c.s,x.e.s])]);
+  if(sig!==CIMGSIG||Date.now()-CIMGTS>120000){CIMGSIG=sig;CIMGTS=Date.now();clearTimeout(CIMGT);CIMGT=setTimeout(genConcImg,400)}
+}
+async function genConcImg(){const q=k=>CIMGBOX.querySelector(`[data-c="${k}"]`);const cv=await drawConcImg();
+  cv.toBlob(b=>{if(!b)return;CIMGB=b;const u=URL.createObjectURL(b),img=q('img');if(img.dataset.u)URL.revokeObjectURL(img.dataset.u);img.dataset.u=u;img.src=u;img.hidden=false;
+    const d=new Date(),fn=`coinciden-camara-senado-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}-${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}.png`;
+    q('dl').href=u;q('dl').download=fn;q('dl').hidden=false;let can=false;try{can=!!(navigator.canShare&&navigator.canShare({files:[new File([b],fn,{type:'image/png'})]}))}catch(e){}
+    q('sh').hidden=!can;q('sh').dataset.fn=fn;q('cp').hidden=!(navigator.clipboard&&window.ClipboardItem)},'image/png')}
 // ---------- conciliation ----------
 function renderConc(){
   const rows=ARTS.map(a=>({a,k:conc(a.n),c:est('cam',a.n),s:est('sen',a.n)}));
   const bad=rows.filter(r=>r.k.k==='bad'),ok=rows.filter(r=>r.k.k==='ok'),pend=rows.length-bad.length-ok.length;
   const nuevos=Object.values(PP).filter(p=>p.es==='Aprobada'&&p.tipo==='Aditiva');
   const tr=r=>`<tr><td>${r.a.n}</td><td>${esc(r.a.tema)}</td><td>${esc(ST[r.c.s])}${r.c.mods?.length?'<br>'+esc(modsTxt(r.c)):''}${r.c.nt?'<br><span class="who">'+esc(r.c.nt)+'</span>':''}</td><td>${esc(ST[r.s.s])}${r.s.mods?.length?'<br>'+esc(modsTxt(r.s)):''}${r.s.nt?'<br><span class="who">'+esc(r.s.nt)+'</span>':''}</td><td>${esc(r.k.t)}</td></tr>`;
-  $('#v-conc').innerHTML=`<h2 style="margin:20px 0 6px;font-size:26px">${bad.length} artículo${bad.length===1?'':'s'} requiere${bad.length===1?'':'n'} conciliación</h2><p class="who">${ok.length} coinciden · ${pend} pendientes en alguna plenaria. La comparación supone que ambas plenarias partieron del mismo texto de ponencia; si la del Senado difiere, verifique cada caso.</p>
+  $('#v-conc').innerHTML=`<h2 style="margin:20px 0 6px;font-size:26px">${bad.length} artículo${bad.length===1?'':'s'} requiere${bad.length===1?'':'n'} conciliación</h2><p class="who">${ok.length} coinciden · ${pend} pendientes en alguna plenaria. La comparación supone que ambas plenarias partieron del mismo texto de ponencia; si la del Senado difiere, verifique cada caso.</p><div id="cimgph"></div>
   <h3 style="margin-top:18px">Diferencias</h3><div class="scroll"><table class="stack"><thead><tr><th>Art.</th><th>Tema</th><th>Cámara</th><th>Senado</th><th>Resultado</th></tr></thead><tbody>${bad.map(tr).join('')||'<tr><td colspan="5">Sin diferencias registradas.</td></tr>'}</tbody></table></div>
   <h3 style="margin-top:18px">Proposiciones aditivas aprobadas (posibles artículos nuevos)</h3><div class="scroll"><table class="stack"><thead><tr><th>Corporación</th><th>Art.</th><th>Autor</th><th>Resumen</th></tr></thead><tbody>${nuevos.map(p=>`<tr><td>${esc(CN[p.corp])}</td><td>${esc(p.art)}</td><td>${esc(p.au)}</td><td>${esc(p.tx)}</td></tr>`).join('')||'<tr><td colspan="4">Ninguna registrada.</td></tr>'}</tbody></table></div>
   <h3 style="margin-top:18px">Coinciden</h3><div class="scroll"><table class="stack"><thead><tr><th>Art.</th><th>Tema</th><th>Cámara</th><th>Senado</th><th>Resultado</th></tr></thead><tbody>${ok.map(tr).join('')||'<tr><td colspan="5">Aún ninguno.</td></tr>'}</tbody></table></div>
   <div class="acts"><button class="btn" id="csv">Descargar registro (CSV)</button><button class="btn sec2" id="csvc">Copiar CSV</button></div><p class="msg" id="csvm"></p>`;
+  concImgUI();
   $('#csv').onclick=dl;$('#csvc').onclick=async()=>{try{await navigator.clipboard.writeText(csv());$('#csvm').textContent='Copiado.'}catch(e){$('#csvm').textContent='No se pudo copiar.'}};
 }
 function csv(){
@@ -1827,6 +1909,6 @@ document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.que
 }
 </script>
 <footer class="gf">Asesoras y asesores · UTLs Pacto Histórico. Fuentes: informe de ponencia mayoritaria para segundo debate (Cámara), texto aprobado en primer debate en comisiones económicas, Anexo 1 de la ponencia y carpeta compartida de proposiciones de la bancada. Textos transcritos por OCR: verificar contra los documentos oficiales.</footer>
-<script>(function(){const v=document.getElementById("v-ayuda");if(v)v.innerHTML="<h2>C\u00f3mo usar esta p\u00e1gina</h2>\n<h3>Para consultar (sin cuenta)</h3><ul>\n<li><b>En vivo:</b> arriba aparece el art\u00edculo o bloque en discusi\u00f3n en C\u00e1mara y en Senado. Los estados (en discusi\u00f3n, aprobado, negado, con modificaciones) y los votos se actualizan solos, sin recargar.</li>\n<li><b>Bloques por corporaci\u00f3n:</b> el filtro de bloques muestra los de la corporaci\u00f3n elegida (\u00abVer C\u00e1mara\u00bb o \u00abVer Senado\u00bb). Cada art\u00edculo lleva su etiqueta (\u00abC\u00e1mara: \u2026\u00bb, \u00abSenado: \u2026\u00bb).</li>\n<li><b>Bloques de segundo debate:</b> el filtro \u00abTodos los bloques de plenaria\u00bb deja ver un bloque (0 a 7 y cierre) seg\u00fan la cuadr\u00edcula de votaci\u00f3n de la plenaria de C\u00e1mara. La etiqueta \u00abVotaci\u00f3n separada sugerida\u00bb sigue la marca V de la cuadr\u00edcula.</li>\n<li><b>Solo en discusi\u00f3n:</b> el bot\u00f3n rojo de la barra de filtros deja visibles solo los art\u00edculos en discusi\u00f3n de la corporaci\u00f3n elegida (\u00abVer C\u00e1mara\u00bb o \u00abVer Senado\u00bb).</li>\n<li><b>Articulado:</b> bajo cada art\u00edculo, los recuadros muestran el proyecto radicado, el texto aprobado en primer debate, la ponencia, la comparaci\u00f3n de versiones (con las diferencias resaltadas) y las proposiciones por tipo. La etiqueta roja \u00abPacto\u00bb marca las de congresistas del Pacto Hist\u00f3rico.</li>\n<li><b>Bancada PH:</b> todas las proposiciones de la bancada para segundo debate, con filtros por congresista, corporaci\u00f3n, tipo y alertas de numeraci\u00f3n.</li>\n<li><b>Conciliaci\u00f3n y Bit\u00e1cora:</b> diferencias entre lo aprobado en C\u00e1mara y en Senado, y el registro cronol\u00f3gico de la sesi\u00f3n.</li>\n</ul>\n<h3>Para registrar (operadores)</h3><ul>\n<li>Pulse <b>\u00abEntrar como operador\u00bb</b> y use la cuenta de Google que le autorizaron. Elija la corporaci\u00f3n que opera (botones \u00abC\u00e1mara\u00bb o \u00abSenado\u00bb).</li>\n<li><b>Marque el art\u00edculo en discusi\u00f3n</b> desde su ficha, o escriba en la barra inferior los art\u00edculos que anuncia la Presidencia (por ejemplo \u00ab2-6, 8, 16 a 19 excepto 17\u00bb) y pulse \u00abMarcar en discusi\u00f3n\u00bb.</li>\n<li><b>Conformar bloques:</b> con \u00abC\u00e1mara\u00bb o \u00abSenado\u00bb elegido, pulse \u00abConformar bloques\u00bb en la barra inferior, escriba el nombre y los art\u00edculos y guarde. Puede editarlos, borrarlos y ordenarlos; todos los ven al instante.</li>\n<li><b>Para votar un bloque de segundo debate</b>, elija en la barra inferior \u00abBloques de 2.\u00ba debate\u2026\u00bb: se cargan sus art\u00edculos y su nombre, listos para \u00abMarcar en discusi\u00f3n\u00bb o \u00abRegistrar votaci\u00f3n\u00bb.</li>\n<li><b>Registre la votaci\u00f3n</b> del bloque o del art\u00edculo con el resultado y los votos. Las modificaciones aprobadas y las proposiciones en plenaria se registran en la ficha del art\u00edculo.</li>\n<li><b>Si retiran un art\u00edculo de la discusi\u00f3n:</b> escriba su n\u00famero en la barra inferior y pulse \u00abSacar de la discusi\u00f3n\u00bb: sale del recuadro sin tocar el resto del bloque y vuelve a \u00abPendiente\u00bb (si la plenaria lo aplaza, m\u00e1rquelo \u00abAplazado\u00bb en su ficha).</li>\n<li><b>Si registr\u00f3 algo por error:</b> \u00abDeshacer\u00bb, en la barra inferior, anula su \u00faltimo registro hecho en ese navegador (pide confirmaci\u00f3n con un segundo clic). Para corregir una votaci\u00f3n anterior, escriba los art\u00edculos, elija en el resultado \u00abQuitar votaci\u00f3n: vuelve a \u201cEn discusi\u00f3n\u201d\u00bb (o \u00aba \u201cPendiente\u201d\u00bb) y pulse \u00abRegistrar votaci\u00f3n\u00bb.</li>\n<li>Lo que registre aparece al instante para todos. Si dos operadores cubren la misma corporaci\u00f3n, coordinen qui\u00e9n registra cada votaci\u00f3n.</li>\n</ul>\n<p class=\"who\">Textos transcritos por OCR: verifique contra los documentos oficiales antes de citarlos.</p>"})();</script>
+<script>(function(){const v=document.getElementById("v-ayuda");if(v)v.innerHTML="<h2>C\u00f3mo usar esta p\u00e1gina</h2>\n<h3>Para consultar (sin cuenta)</h3><ul>\n<li><b>En vivo:</b> arriba aparece el art\u00edculo o bloque en discusi\u00f3n en C\u00e1mara y en Senado. Los estados (en discusi\u00f3n, aprobado, negado, con modificaciones) y los votos se actualizan solos, sin recargar.</li>\n<li><b>Bloques por corporaci\u00f3n:</b> el filtro de bloques muestra los de la corporaci\u00f3n elegida (\u00abVer C\u00e1mara\u00bb o \u00abVer Senado\u00bb). Cada art\u00edculo lleva su etiqueta (\u00abC\u00e1mara: \u2026\u00bb, \u00abSenado: \u2026\u00bb).</li>\n<li><b>Bloques de segundo debate:</b> el filtro \u00abTodos los bloques de plenaria\u00bb deja ver un bloque (0 a 7 y cierre) seg\u00fan la cuadr\u00edcula de votaci\u00f3n de la plenaria de C\u00e1mara. La etiqueta \u00abVotaci\u00f3n separada sugerida\u00bb sigue la marca V de la cuadr\u00edcula.</li>\n<li><b>Solo en discusi\u00f3n:</b> el bot\u00f3n rojo de la barra de filtros deja visibles solo los art\u00edculos en discusi\u00f3n de la corporaci\u00f3n elegida (\u00abVer C\u00e1mara\u00bb o \u00abVer Senado\u00bb).</li>\n<li><b>Articulado:</b> bajo cada art\u00edculo, los recuadros muestran el proyecto radicado, el texto aprobado en primer debate, la ponencia, la comparaci\u00f3n de versiones (con las diferencias resaltadas) y las proposiciones por tipo. La etiqueta roja \u00abPacto\u00bb marca las de congresistas del Pacto Hist\u00f3rico.</li>\n<li><b>Bancada PH:</b> todas las proposiciones de la bancada para segundo debate, con filtros por congresista, corporaci\u00f3n, tipo y alertas de numeraci\u00f3n.</li>\n<li><b>Conciliaci\u00f3n y Bit\u00e1cora:</b> diferencias entre lo aprobado en C\u00e1mara y en Senado, y el registro cronol\u00f3gico de la sesi\u00f3n. En \u00abConciliaci\u00f3n\u00bb, la \u00abImagen de las coincidencias\u00bb muestra los art\u00edculos con el mismo resultado en las dos plenarias (aprobados como ven\u00edan, negados o con las mismas modificaciones) y los que requieren conciliaci\u00f3n, para descargar, copiar o compartir.</li>\n</ul>\n<h3>Para registrar (operadores)</h3><ul>\n<li>Pulse <b>\u00abEntrar como operador\u00bb</b> y use la cuenta de Google que le autorizaron. Elija la corporaci\u00f3n que opera (botones \u00abC\u00e1mara\u00bb o \u00abSenado\u00bb).</li>\n<li><b>Marque el art\u00edculo en discusi\u00f3n</b> desde su ficha, o escriba en la barra inferior los art\u00edculos que anuncia la Presidencia (por ejemplo \u00ab2-6, 8, 16 a 19 excepto 17\u00bb) y pulse \u00abMarcar en discusi\u00f3n\u00bb.</li>\n<li><b>Conformar bloques:</b> con \u00abC\u00e1mara\u00bb o \u00abSenado\u00bb elegido, pulse \u00abConformar bloques\u00bb en la barra inferior, escriba el nombre y los art\u00edculos y guarde. Puede editarlos, borrarlos y ordenarlos; todos los ven al instante.</li>\n<li><b>Para votar un bloque de segundo debate</b>, elija en la barra inferior \u00abBloques de 2.\u00ba debate\u2026\u00bb: se cargan sus art\u00edculos y su nombre, listos para \u00abMarcar en discusi\u00f3n\u00bb o \u00abRegistrar votaci\u00f3n\u00bb.</li>\n<li><b>Registre la votaci\u00f3n</b> del bloque o del art\u00edculo con el resultado y los votos. Las modificaciones aprobadas y las proposiciones en plenaria se registran en la ficha del art\u00edculo.</li>\n<li><b>Si retiran un art\u00edculo de la discusi\u00f3n:</b> escriba su n\u00famero en la barra inferior y pulse \u00abSacar de la discusi\u00f3n\u00bb: sale del recuadro sin tocar el resto del bloque y vuelve a \u00abPendiente\u00bb (si la plenaria lo aplaza, m\u00e1rquelo \u00abAplazado\u00bb en su ficha).</li>\n<li><b>Si registr\u00f3 algo por error:</b> \u00abDeshacer\u00bb, en la barra inferior, anula su \u00faltimo registro hecho en ese navegador (pide confirmaci\u00f3n con un segundo clic). Para corregir una votaci\u00f3n anterior, escriba los art\u00edculos, elija en el resultado \u00abQuitar votaci\u00f3n: vuelve a \u201cEn discusi\u00f3n\u201d\u00bb (o \u00aba \u201cPendiente\u201d\u00bb) y pulse \u00abRegistrar votaci\u00f3n\u00bb.</li>\n<li>Lo que registre aparece al instante para todos. Si dos operadores cubren la misma corporaci\u00f3n, coordinen qui\u00e9n registra cada votaci\u00f3n.</li>\n</ul>\n<p class=\"who\">Textos transcritos por OCR: verifique contra los documentos oficiales antes de citarlos.</p>"})();</script>
 </body>
 </html>
