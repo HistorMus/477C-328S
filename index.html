@@ -1296,7 +1296,7 @@ async function drawPanal(cs){
       const Lv=LIVE[c],la=[...(Lv?.arts||[])].sort((a,b)=>a-b);
       const disc=la.length?`En discusión ahora: ${Lv.bloque?Lv.bloque+' · ':''}${la.length===1?'art. ':'arts. '}${compact(la)}`:'';
       ctx.font=`600 17px ${FB}`;const dl=disc?wrapTxt(ctx,disc,W-2*P-30).slice(0,2):[];
-      const JG=jGroups(voted(c).filter(x=>['A','M','N'].includes(x.s))).filter(g=>g.st!=='programada'||true),jtx=JG.length?'Por jornada: '+JG.map(g=>`${g.j?`Día ${JOR.indexOf(g.j)+1} (${jFecha(g.j.ini)}${g.st==='en curso'?', en curso':g.st==='programada'?', programada':''})`:g.lab.replace(' (sin jornada registrada)','')}: ${g.items.length}`).join(' · '):'';
+      const JG=jGroups(voted(c).filter(x=>['A','M','N'].includes(x.s))).filter(g=>g.st!=='programada'||true),jtx=JG.filter(g=>g.st!=='programada').length?'Por jornada: '+JG.filter(g=>g.st!=='programada').map(g=>`${g.lab.replace(' · ',' (')}${g.st==='en curso'?', en curso':''})${': '+g.items.length}`).join(' · '):'';
       const RH=30+10+24+(jtx?24:0)+dl.length*24;
       if(D){ctx.fillStyle=PU;ctx.font=`900 26px ${M}`;const ttl=('Plenaria de '+CN[c]).toUpperCase();ctx.fillText(ttl,P,y+24);const tw=ctx.measureText(ttl).width;
         ctx.font=`800 19px ${M}`;ctx.fillText(`  ·  ${nv} de ${ARTS.length} votados`,P+tw,y+23);
@@ -1728,20 +1728,23 @@ function subRedes(){if(!db)return;
   if(canW&&!andSub)andSub=db.collection('redes_borrador').onSnapshot(s=>{for(const ch of s.docChanges()){if(!ch.doc.id.startsWith('an-'))continue;if(ch.type==='removed')delete AND[ch.doc.id];else AND[ch.doc.id]=ch.doc.data()}if(!$('#v-apr').hidden)renderApr()},()=>{});
 }
 const jFecha=ts=>new Date(ts).toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'').replace(',','').replace(/ de /g,' ');
-const jLab=j=>`Día ${JOR.indexOf(j)+1} · ${jFecha(j.ini)}`;
 function jorOf(ts){ts=+ts;if(!ts)return null;let r=null;for(const j of JOR){if(j.prog)continue;if(ts>=j.ini&&(j.fin==null||ts<=j.fin))r=j}return r}
+const dKey=ts=>new Date(+ts-6*3600e3).toDateString();
+function dayKeys(){const S=new Set();for(const j of JOR)S.add(dKey(j.ini));for(const x of Object.values(EST))if(x&&['A','M','N','Ap'].includes(x.s)&&+x.ts&&!jorOf(x.ts))S.add(dKey(x.ts));return [...S].sort((a,b)=>new Date(a)-new Date(b))}
+const dNum=ts=>dayKeys().indexOf(dKey(ts))+1;
+const jLab=j=>`Día ${dNum(j.ini)} · ${jFecha(j.ini)}`;
 const jOpen=()=>{const L=JOR.filter(j=>!j.prog&&j.fin==null);return L[L.length-1]||null};
 const jCur=()=>jOpen()||JOR.filter(j=>!j.prog).slice(-1)[0]||null;
 const jEstado=j=>j.prog?'programada':(j.fin==null?'en curso':'cerrada');
-const dTag=ts=>{const j=jorOf(ts);return j?'D'+(JOR.indexOf(j)+1):''};
+const dTag=ts=>+ts?'D'+dNum(ts):'';
 function jGroups(L){const m=new Map();for(const j of JOR)m.set(j,[]);const sin=new Map();
   for(const x of L){const j=jorOf(x.ts);if(j)m.get(j).push(x);else{const t=+x.ts||0,k=new Date(t-6*3600e3).toDateString();if(!sin.has(k))sin.set(k,{t,items:[]});sin.get(k).items.push(x)}}
   const out=[...m.entries()].map(([j,items])=>({j,lab:jLab(j),st:jEstado(j),items,ini:j.ini}));
-  for(const g of sin.values())out.push({j:null,lab:`Votaciones del ${jFecha(g.t)} (sin jornada registrada)`,st:'',items:g.items,ini:g.t});
+  for(const g of sin.values())out.push({j:null,lab:`Día ${dNum(g.t)} · ${jFecha(g.t)}`,st:'',items:g.items,ini:g.t});
   return out.sort((a,b)=>a.ini-b.ini)}
 function renderJorn(){const el=$('#jorn');if(!el)return;const o=jOpen(),op=!!(canW&&db),R=JOR.filter(j=>!j.prog),last=R[R.length-1],next=JOR.find(j=>j.prog&&j.ini>Date.now()-12*3600e3);
   let t='';if(o)t=`<span class="jdot" aria-hidden="true"></span><b>${esc(jLab(o))}</b> · jornada en curso desde las ${hhmm(o.ini)}`;
-  else if(last)t=`<b>${esc(jLab(last))}</b> · jornada cerrada (${jFecha(last.fin)}, ${hhmm(last.fin)})`;else if(op)t='Aún no hay jornadas registradas.';
+  else if(last)t=`<b>${esc(jLab(last))}</b> · jornada cerrada (${jFecha(last.fin)}, ${hhmm(last.fin)})`;else{const K=dayKeys();if(K.length){const t0=new Date(K[K.length-1]).getTime()+12*3600e3;t=`<b>Día ${K.length} · ${jFecha(t0)}</b> · última jornada con votaciones`}else if(op)t='Aún no hay jornadas registradas.'}
   if(next)t+=`${t?' · ':''}Próxima: <b>${esc(jLab(next))}</b>`;
   el.innerHTML=(t?`<span class="jtx">${t}</span>`:'')+(op?`<button type="button" class="${o?'':'jgo'}" id="${o?'jclose':'jopen'}">${o?'Cerrar jornada':'Abrir jornada'}</button><button type="button" id="jedit">Editar jornadas</button>`:'');
   el.hidden=!el.innerHTML}
@@ -1752,14 +1755,14 @@ $('#jorn').addEventListener('click',async e=>{const id=e.target.id;if(!id||!db||
   if(id==='jopen'){const now=Date.now(),L=JOR.map(j=>({...j})),today=new Date(now).toDateString();let p=L.find(j=>j.prog&&new Date(j.ini).toDateString()===today);
     for(const j of L)if(!j.prog&&j.fin==null)j.fin=now-1;
     if(p){p.prog=false;p.ini=now;p.fin=null}else{p={id:'j'+now,ini:now,fin:null};L.push(p)}
-    e.target.disabled=true;await saveJor(L,`Jornada abierta: Día ${L.filter(j=>j.ini<=now||!j.prog).sort((a,b)=>a.ini-b.ini).indexOf(p)+1}`);e.target.disabled=false}
+    e.target.disabled=true;await saveJor(L,`Jornada abierta (${jFecha(now)})`);e.target.disabled=false}
   else if(id==='jclose'){const o=jOpen();if(!o)return;if(e.target.dataset.ok!=='1'){e.target.dataset.ok='1';e.target.textContent='¿Cerrar la jornada? Pulse otra vez';setTimeout(()=>{if(e.target.isConnected){e.target.dataset.ok='';e.target.textContent='Cerrar jornada'}},5000);return}
     e.target.disabled=true;await saveJor(JOR.map(j=>j===o?{...j,fin:Date.now()}:{...j}),`Jornada cerrada: ${jLab(o)}`)}
   else if(id==='jedit')openJorDlg()});
 const toLoc=ts=>{if(!ts)return'';const d=new Date(+ts),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`};
 const fromLoc=v=>v?new Date(v).getTime():null;
 function openJorDlg(){JED=JOR.map(j=>({...j}));renderJorDlg();$('#jorm').textContent='';$('#jordlg').hidden=false;$('#jorx').focus()}
-function renderJorDlg(){JED.sort((a,b)=>(a.ini||0)-(b.ini||0));$('#jorl').innerHTML=JED.length?JED.map((j,i)=>`<div class="jrow" data-i="${i}"><b>Día ${i+1}</b><label>Inicio <input type="datetime-local" data-f="ini" value="${toLoc(j.ini)}"></label><label>Fin <input type="datetime-local" data-f="fin" value="${toLoc(j.fin)}"></label><label><input type="checkbox" data-f="prog"${j.prog?' checked':''}> Programada</label><button type="button" data-jdel="${i}">Quitar</button></div>`).join(''):'<p class="who">No hay jornadas. Use «Agregar jornada».</p>'}
+function renderJorDlg(){JED.sort((a,b)=>(a.ini||0)-(b.ini||0));$('#jorl').innerHTML=JED.length?JED.map((j,i)=>`<div class="jrow" data-i="${i}"><b>${j.ini?jFecha(j.ini):'Nueva'}</b><label>Inicio <input type="datetime-local" data-f="ini" value="${toLoc(j.ini)}"></label><label>Fin <input type="datetime-local" data-f="fin" value="${toLoc(j.fin)}"></label><label><input type="checkbox" data-f="prog"${j.prog?' checked':''}> Programada</label><button type="button" data-jdel="${i}">Quitar</button></div>`).join(''):'<p class="who">No hay jornadas. Use «Agregar jornada».</p>'}
 $('#jorl').addEventListener('change',e=>{const r=e.target.closest('.jrow');if(!r)return;const j=JED[+r.dataset.i],f=e.target.dataset.f;if(f==='prog')j.prog=e.target.checked;else j[f]=fromLoc(e.target.value)});
 $('#jorl').addEventListener('click',e=>{const d=e.target.dataset.jdel;if(d==null)return;JED.splice(+d,1);renderJorDlg()});
 $('#joradd').onclick=()=>{const last=JED.slice(-1)[0],t=last?(last.fin||last.ini)+18*3600e3:Date.now();const d=new Date(t);d.setHours(9,0,0,0);JED.push({id:'j'+d.getTime(),ini:d.getTime(),fin:null,prog:d.getTime()>Date.now()});renderJorDlg()};
