@@ -101,7 +101,7 @@ footer.gf{max-width:1400px;margin:40px auto 30px;padding:16px clamp(14px,3vw,32p
 <ol class="repl" id="repl"><li class="empty">Todavía no hay reportes.</li></ol>
 <button type="button" class="repmore" id="repmore" hidden>Ver todos los reportes</button>
 </div>
-<p class="snap" id="snap"><span class="live-dot" aria-hidden="true"></span><b>En vivo</b></p>
+<p class="snap" id="snap"><span class="live-dot" aria-hidden="true"></span><b>En vivo</b><span id="vis"></span></p>
 <div class="kpis" id="kpis"></div>
 <nav class="tabs" role="tablist">
 <button role="tab" data-v="art" aria-selected="true">Articulado</button>
@@ -564,6 +564,7 @@ const who=id=>canW?(names[id]||'Alguien'):'Operador';
   db.collection('pp').onSnapshot(s=>{for(const ch of s.docChanges()){if(ch.type==='removed')delete PP[ch.doc.id];else PP[ch.doc.id]={id:ch.doc.id,...ch.doc.data()}}patchRows(s.docChanges().map(c=>c.doc.data()?.art));kpis();updTime();if(cur)renderPP();if(!$('#v-conc').hidden)renderConc()},err);
   db.collection('live').onSnapshot(s=>{for(const d of s.docs)LIVE[d.id]=d.data();showLive();refresh(ARTS.map(a=>a.n));updTime()},err);
   subRep();subBlq();
+  contarVisita();setInterval(()=>verVisitas(),5*60*1000);
   document.querySelector('.tabs [data-v=log]')?.addEventListener('click',subLog);
   AUTH.onAuthStateChanged(async u=>{
     isAdmin=false;canW=false;me=null;ME_EMAIL='';for(const k in names)delete names[k];
@@ -587,6 +588,18 @@ const who=id=>canW?(names[id]||'Alguien'):'Operador';
     checkSeed();
   });
 })();
+// ---------- contador de visitas ----------
+async function verVisitas(){try{const d=await FS.collection('stats').doc('visitas').get();const n=d.exists?+d.data().n||0:0;const el=document.getElementById('vis');if(el&&n)el.textContent=` · ${n.toLocaleString('es-CO')} ${n===1?'visita':'visitas'}`}catch(e){}}
+async function contarVisita(){
+  const ref=FS.collection('stats').doc('visitas');let ya=false;
+  try{ya=sessionStorage.getItem('rescate.vis')==='1'}catch(e){}
+  if(!ya){
+    try{await ref.update({n:firebase.firestore.FieldValue.increment(1)})}
+    catch(e){if(e.code==='not-found'){try{await ref.set({n:1})}catch(e2){}}}
+    try{sessionStorage.setItem('rescate.vis','1')}catch(e){}
+  }
+  verVisitas();
+}
 // ---------- administración: operadores e importación ----------
 let SEED_EMPTY=null;
 function checkSeed(s){if(s&&!s.metadata?.fromCache)SEED_EMPTY=s.empty;}
