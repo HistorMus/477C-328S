@@ -78,7 +78,7 @@ header .sub{color:var(--gl);margin:4px 0 14px;font-size:15px}
 @media (prefers-reduced-motion:reduce){.pacal,.tabs button.alrt{animation:none}}
 .tfbtn{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;width:100%;margin:0 0 12px;padding:10px 16px;min-height:48px;border-radius:12px;border:2px solid #F5B800;background:#F5B800;color:#1d1d1d;font-family:inherit;font-weight:700;font-size:15px;line-height:1.3;text-align:left;cursor:pointer;animation:tfpulse 1.6s ease-in-out infinite}
 .tfbtn[hidden]{display:none}
-.tfrow{display:grid;gap:10px;margin:0 0 12px}.tfrow .tfbtn{margin:0}.tfrow.two{grid-template-columns:1fr 1fr}@media (max-width:760px){.tfrow.two{grid-template-columns:1fr}}
+.tfrow{display:grid;gap:10px;margin:0 0 12px}.tfrow .tfbtn{margin:0}.tfrow.two{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}@media (max-width:760px){.tfrow.two{grid-template-columns:1fr}}
 .tfsup ul{margin:4px 0 0;padding-left:18px}.tfsup li{margin:3px 0}
 .tfbtn .tfn{display:inline-block;min-width:22px;text-align:center;background:#1d1d1d;color:#F5B800;border-radius:999px;padding:1px 8px;font-size:13px}
 .tfbtn .tfgo{margin-left:auto;text-decoration:underline;font-weight:800;white-space:nowrap}
@@ -187,7 +187,7 @@ footer.gf{max-width:1400px;margin:40px auto 30px;padding:16px clamp(14px,3vw,32p
 <header><div class="hwrap">
 <h1>Ley de Reforma Tributaria y Recorte del Estado en plenarias</h1>
 <p class="sub">PL 477/2026 Cámara – 328/2026 Senado · articulado de la ponencia para segundo debate (161 artículos)</p>
-<div class="tfrow" id="tfrow"><button type="button" class="tfbtn" id="tfbtn" aria-haspopup="dialog" hidden><span>Textos aprobados con modificaciones · Cámara</span><span class="tfn" id="tfn"></span><span class="tfgo">Consultar los textos</span></button><button type="button" class="tfbtn" id="tfbtn-sen" aria-haspopup="dialog" hidden><span>Textos aprobados con modificaciones · Senado</span><span class="tfn"></span><span class="tfgo">Consultar los textos</span></button></div>
+<div class="tfrow" id="tfrow"><button type="button" class="tfbtn" id="tfbtn" aria-haspopup="dialog" hidden><span>Textos aprobados con modificaciones · Cámara</span><span class="tfn" id="tfn"></span><span class="tfgo">Consultar los textos</span></button><button type="button" class="tfbtn" id="tfbtn-sen" aria-haspopup="dialog" hidden><span>Textos aprobados con modificaciones · Senado</span><span class="tfn"></span><span class="tfgo">Consultar los textos</span></button><button type="button" class="tfbtn" id="nvbtn-cam" aria-haspopup="dialog" hidden><span>Artículos nuevos · Cámara</span><span class="tfn"></span><span class="tfgo">Consultar los textos</span></button><button type="button" class="tfbtn" id="nvbtn-sen" aria-haspopup="dialog" hidden><span>Artículos nuevos · Senado</span><span class="tfn"></span><span class="tfgo">Consultar los textos</span></button></div>
 <div class="live">
 <div class="lv"><b>Cámara · en discusión</b><div class="now" id="lv-cam">—</div><div class="meta" id="lvm-cam"></div></div>
 <div class="lv"><b>Senado · en discusión</b><div class="now" id="lv-sen">—</div><div class="meta" id="lvm-sen"></div></div>
@@ -564,7 +564,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <div class="dlg" id="nvdlg" hidden><div class="pan blqp" role="dialog" aria-modal="true" aria-labelledby="nvh">
 <button class="close" id="nvclose" aria-label="Cerrar">✕</button>
 <h2 id="nvh">Artículos nuevos</h2>
-<p class="who">Artículos que no estaban en la ponencia y que la plenaria votó por proposición (por lo general, con aval). Los aprobados se publican en «Textos aprobados con modificaciones» de su corporación, con todo el texto resaltado como nuevo, y entran a «Lo aprobado» y a «Conciliación».</p>
+<p class="who">Artículos que no estaban en la ponencia y que la plenaria votó por proposición (por lo general, con aval). Todos se publican en el botón «Artículos nuevos» de su corporación (en discusión, aprobados y negados), con el texto resaltado como nuevo; los aprobados entran también a «Lo aprobado» y a «Conciliación».</p>
 <div class="nvbulk" id="nvbulk" hidden><h3>Registrar la votación de varios artículos nuevos</h3><p class="who">Marque en la lista los artículos que se votaron juntos y registre el resultado una sola vez.</p>
 <div class="nvrow"><button type="button" class="x" id="nvselall">Marcar los que están en discusión</button><button type="button" class="x" id="nvselnone">Desmarcar todos</button></div>
 <div class="nvrow"><select id="nvbs" aria-label="Resultado"><option value="A">Aprobado</option><option value="N">Negado</option><option value="D">En discusión</option></select><input id="nvbsi" type="number" min="0" placeholder="Sí" aria-label="Votos Sí" inputmode="numeric"><input id="nvbno" type="number" min="0" placeholder="No" aria-label="Votos No" inputmode="numeric"><label><input type="checkbox" id="nvbun"> Unánime</label><input id="nvbbl" maxlength="120" placeholder="Bloque o momento (opcional)" aria-label="Bloque o momento de la votación" autocomplete="off"><button type="button" class="hot" id="nvbgo" disabled>Registrar votación</button></div>
@@ -1141,7 +1141,7 @@ function tfSame(n){if(!TFSAME){TFSAME=new Set();try{const nt=h=>{const d=documen
 const TFO={cam:{o:'sen',A:['aprobado como venía en la ponencia','En el Senado se aprobó como venía en la ponencia. Como el texto de Cámara cambió, este artículo irá a conciliación.'],M:['aprobado con modificaciones','En el Senado también se aprobó con modificaciones: irá a conciliación si los dos textos no coinciden.'],N:['negado o suprimido','En el Senado fue negado o suprimido: irá a conciliación.'],D:['en discusión','']},
  sen:{o:'cam',A:['aprobado como venía en la ponencia','En la Cámara se aprobó como venía en la ponencia. Como el texto del Senado cambió, este artículo irá a conciliación.'],M:['aprobado con modificaciones','En la Cámara también se aprobó con modificaciones: irá a conciliación si los dos textos no coinciden.'],N:['negado o suprimido','En la Cámara fue negado o suprimido: irá a conciliación.'],D:['en discusión','']}};
 const TFK={cam:{pre:'tfc',hash:'textos-camara',pl:'la Cámara',PL:'Plenaria de la Cámara de Representantes',sg:'de la Cámara',src:'PL 477 de 2026 Cámara'},sen:{pre:'tfs',hash:'textos-senado',pl:'el Senado',PL:'Plenaria del Senado de la República',sg:'del Senado',src:'PL 328 de 2026 Senado'}};
-let TFCUR='cam';
+let TFCUR='cam',TFMODE='tf';
 function tfOth(c,n){if(typeof n==='string')return nvOth(c,n);const x=TFO[c],o=est(x.o,n).s;if(o==='M'&&est(c,n).s==='M'&&tfSame(n))return ['aprobado con modificaciones · mismo texto',`${c==='cam'?'El Senado':'La Cámara'} aprobó el mismo texto: este artículo no requiere conciliación.`];return x[o]||['por votar','']}
 function tfWa(c,a){return 'https://wa.me/?text='+encodeURIComponent(`*Texto aprobado con modificaciones · Plenaria ${c==='sen'?'del Senado':'de la Cámara'}*\n${a.lab||'Art. '+a.n} – ${a.tema} (aprobado ${a.un?'por unanimidad':a.si+' a '+a.no})\nConsulte el texto y sus advertencias: ${PUB_URL}#${TFK[c].pre}-${a.n}`)}
 function tfPlain(c,a){const d=document.createElement('div');d.innerHTML=a.html.replace(/<\/p>/g,'\n\n').replace(/<\/t[dh]>/g,' · ').replace(/<\/tr>/g,'\n').replace(/<\/table>/g,'\n');const [,sx]=tfOth(c,a.n),adv=[...(sx?[sx]:[]),...a.adv],K=TFK[c];
@@ -1217,7 +1217,7 @@ $('#nvbgo').onclick=async()=>{const M=t=>{$('#nvbmsg').textContent=t};if(!db||!c
   try{for(const k of ks){const x={...NV[k]};delete x.key;Object.assign(x,{s,si,no,un,ts:Date.now(),by:me});if(bl)x.bl=bl;await db.doc('nv/'+k).set(x);ok++;labs.push(x.lab||'artículo nuevo')}
     const c=NV[ks[0]]?.corp||corp;
     try{await db.collection('log').add({ts:Date.now(),by:me,corp:c,t:`Artículos nuevos · ${NVST[s]}${s!=='D'?(un?' por unanimidad':` ${si} a ${no}`):''}: ${labs.join(', ')}`,n:null})}catch(err){}
-    NVSEL.clear();M(`Votación registrada en ${ok} artículo${ok===1?'':'s'} nuevo${ok===1?'':'s'}.${s==='A'?' Ya aparecen en «Textos aprobados con modificaciones».':''}`);for(const i of ['nvbsi','nvbno','nvbbl'])$('#'+i).value='';$('#nvbun').checked=false;$('#nvbsi').disabled=false;$('#nvbno').disabled=false}
+    NVSEL.clear();M(`Votación registrada en ${ok} artículo${ok===1?'':'s'} nuevo${ok===1?'':'s'}.${' Se actualizó «Artículos nuevos · '+CN[c]+'».'}`);for(const i of ['nvbsi','nvbno','nvbbl'])$('#'+i).value='';$('#nvbun').checked=false;$('#nvbsi').disabled=false;$('#nvbno').disabled=false}
   catch(err){M(`Se registraron ${ok} de ${ks.length}; se detuvo (${err.code||err.message||''}).`)}
   finally{nvbUI();renderNV()}};
 $('#nvun').addEventListener('change',()=>{const u=$('#nvun').checked;$('#nvsi').disabled=u;$('#nvno').disabled=u});
@@ -1234,34 +1234,56 @@ $('#nvf').addEventListener('submit',async e=>{e.preventDefault();const M=t=>{$('
   $('#nvsave').disabled=true;
   try{await db.doc('nv/'+key).set(data);
     try{await db.collection('log').add({ts:Date.now(),by:me,corp:c,t:`${prev?'Artículo nuevo editado':'Artículo nuevo registrado'}: ${data.lab} · ${tema} (${NVST[s]}${s!=='D'?(un?' por unanimidad':` ${si} a ${no}`):''}${data.aval?', con aval':''})`,n:null})}catch(err){}
-    M(`${prev?'Cambios guardados':'Guardado'}: ${data.lab} · ${CN[c]}.${s==='A'?' Ya aparece en «Textos aprobados con modificaciones».':''}`);nvReset()}
+    M(`${prev?'Cambios guardados':'Guardado'}: ${data.lab} · ${CN[c]}.${' Ya aparece en «Artículos nuevos · '+CN[c]+'».'}`);nvReset()}
   catch(err){M('No se pudo guardar ('+(err.code||err.message||'')+').')}
   finally{$('#nvsave').disabled=false}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#nvdlg').hidden){$('#nvdlg').hidden=true;$('#qnv').focus()}});
+
+function nvStat(x){const v=x.un?'por unanimidad':`${x.si||0} a ${x.no||0}`;return x.s==='A'?`aprobado ${v}${x.aval?' con aval':''}`:x.s==='N'?`negado ${v}`:`en discusión · pendiente de votación${x.aval?' · con aval':''}`}
+function nvSig(){return 'nv|'+TFCUR+'|'+Object.values(NV).filter(Boolean).map(x=>x.corp+x.id+x.ts+x.s).sort().join(',')}
+function nvWa(c,x){return 'https://wa.me/?text='+encodeURIComponent(`*Artículo nuevo · Plenaria ${c==='sen'?'del Senado':'de la Cámara'}*\n${x.lab||'Artículo nuevo'} – ${x.tema||''} (${nvStat(x)})\nConsulte el texto: ${PUB_URL}#${TFK[c].pre}-${x.id}`)}
+function nvPlain(c,x){const a=nvArt(x),K=TFK[c],d=document.createElement('div');d.innerHTML=a.html.replace(/<\/p>/g,'\n\n');const [,sx]=x.s==='A'?nvOth(c,x.id):['',''],adv=[...(sx?[sx]:[]),...a.adv];
+  return `${a.lab} · ${a.tema}\nArtículo nuevo · Plenaria ${c==='sen'?'del Senado':'de la Cámara'} · ${nvStat(x)}. Texto no oficial; el definitivo lo expide la Secretaría General ${K.sg}.\n\n${d.textContent.replace(/\n{3,}/g,'\n\n').trim()}${adv.length?'\n\nAdvertencias:\n'+adv.map(t=>'- '+t).join('\n'):''}\n\n${PUB_URL}#${K.pre}-${x.id}`}
+function nvSec(c,x){const a=nvArt(x),p=TFK[c].pre,o=TFO[c].o,[sl,sx]=x.s==='A'?nvOth(c,x.id):['',''],adv=[...(sx?[sx]:[]),...a.adv];
+  return `<section class="tfart" id="${p}-${a.n}" tabindex="-1" aria-labelledby="${p}h-${a.n}"><h3 id="${p}h-${a.n}">${esc(a.lab)} · ${esc(a.tema)}</h3>
+<p class="tfmeta">${esc(a.bl)} · <b>${nvStat(x)}</b>${sl?` · ${CN[o]}: <b>${sl}</b>`:''}</p>${x.res?`<p class="tfchg"><b>Qué agrega:</b> ${esc(x.res)}</p>`:''}${a.intro?`<p class="who">${esc(a.intro)}</p>`:''}
+${adv.length?`<div class="tfadv" role="note"><b>Advertencias</b><ul>${adv.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`:''}
+<div class="tfbody">${a.html}</div>
+<div class="acts"><button type="button" class="btn sec2" data-tfcopy="${a.n}">Copiar texto</button><a class="btn sec2" target="_blank" rel="noopener" href="${nvWa(c,x)}">Compartir por WhatsApp</a><button type="button" class="lnk" data-tftop="1">Volver al índice</button><span class="who" id="${p}m-${a.n}" aria-live="polite"></span></div></section>`}
+function renderNVP(c){TFMODE='nv';TFCUR=c;TFSIG=nvSig();const L=nvOf(c,true),K=TFK[c],g=s=>L.filter(x=>x.s===s),pl=(n,a,b)=>n+' '+(n===1?a:b);
+  const G=[['A','Aprobados','aprobado','aprobados'],['D','En discusión · pendientes de votación','en discusión','en discusión'],['N','Negados','negado','negados']].filter(([s])=>g(s).length);
+  $('#tft').textContent='Artículos nuevos · '+CN[c];
+  $('#tfbody').innerHTML=`<p class="who">${K.PL} · ${pl(L.length,'artículo nuevo','artículos nuevos')}${G.length?': '+G.map(([s,,a,b])=>pl(g(s).length,a,b)).join(', '):''}</p>
+<div class="tfwarn" role="note"><b>Antes de leer:</b> artículos que no estaban en la ponencia para segundo debate y que se propusieron en la plenaria. Los textos vienen de la lectura en la sesión y no son oficiales: el definitivo lo expide la Secretaría General ${K.sg}. <mark class="tchg">Resaltado en amarillo</mark>: texto nuevo. <mark class="tpend">Ámbar</mark>: lo que no se leyó completo o está por confirmar.</div>
+${L.length?`<nav class="tfidx" aria-label="Artículos nuevos en ${CN[c]}">${L.map(x=>`<a href="#${K.pre}-${x.id}" data-tfgo="${x.id}">${esc(x.lab||'Artículo nuevo')} · ${esc(x.tema||'')}${x.s==='D'?'':' · '+(x.s==='A'?'aprobado':'negado')}</a>`).join('')}</nav>`:'<p class="who">Todavía no hay artículos nuevos registrados.</p>'}
+${G.map(([s,t])=>`<h3 class="tfsec">${t} (${g(s).length})</h3>${g(s).map(x=>nvSec(c,x)).join('')}`).join('')}`}
+function openNVP(c,id){if(c!=='sen')c='cam';renderNVP(c);$('#tfdlg').hidden=false;if(id&&document.getElementById(TFK[c].pre+'-'+id))tfGo(id);else{$('#tfpan').scrollTop=0;$('#tfclose').focus()}}
 function tfSig(c){return (TFC[c]?.arts||[]).map(a=>est(TFO[c].o,a.n).s||'').join(',')+'|'+Object.values(NV).map(x=>x.id+x.corp+x.ts+x.s).sort().join(',')}
-function tfRefresh(){if($('#tfdlg').hidden||tfSig(TFCUR)===TFSIG)return;const pan=$('#tfpan'),st=pan.scrollTop,ae=document.activeElement;let key='';
+function tfRefresh(){if($('#tfdlg').hidden||(TFMODE==='nv'?nvSig():tfSig(TFCUR))===TFSIG)return;const pan=$('#tfpan'),st=pan.scrollTop,ae=document.activeElement;let key='';
   if(ae&&pan.contains(ae)){const k=['tfcopy','tfart','tfgo','tftop'].find(k=>ae.dataset?.[k]!=null);key=k?`[data-${k}="${ae.dataset[k]}"]`:(ae.id?'#'+CSS.escape(ae.id):'')}
-  renderTF(TFCUR);pan.scrollTop=st;if(key){const el=pan.querySelector(key);el&&el.focus({preventScroll:true})}}
-function renderTF(c){const T=TFC[c],ar=T.arts,K=TFK[c],nv=nvOf(c).map(nvArt);TFSIG=tfSig(c);$('#tft').textContent='Textos aprobados con modificaciones · '+CN[c];
-  $('#tfbody').innerHTML=`<p class="who">${K.PL} · ${esc(T.fecha)}${T.corte?` (corte ${esc(T.corte)})`:''} · ${ar.length} artículos${nv.length?` y ${nv.length} artículo${nv.length===1?'':'s'} nuevo${nv.length===1?'':'s'}`:''}</p>
+  TFMODE==='nv'?renderNVP(TFCUR):renderTF(TFCUR);pan.scrollTop=st;if(key){const el=pan.querySelector(key);el&&el.focus({preventScroll:true})}}
+function renderTF(c){const T=TFC[c],ar=T.arts,K=TFK[c];TFMODE='tf';TFSIG=tfSig(c);$('#tft').textContent='Textos aprobados con modificaciones · '+CN[c];
+  $('#tfbody').innerHTML=`<p class="who">${K.PL} · ${esc(T.fecha)}${T.corte?` (corte ${esc(T.corte)})`:''} · ${ar.length} artículos${nvOf(c,true).length?` · Los artículos nuevos tienen su propio botón: «Artículos nuevos · ${CN[c]}».`:''}</p>
 <div class="tfwarn" role="note"><b>Antes de leer:</b> texto consolidado a partir de la ponencia para segundo debate (Gaceta 2012 de 2026) y de las proposiciones avaladas y aprobadas en la plenaria. No es el texto oficial: el definitivo lo expide la Secretaría General ${K.sg} y puede variar en forma y numeración. <mark class="tchg">Resaltado en amarillo</mark>: lo que cambió frente a la ponencia. <del>Tachado</del>: texto de la ponencia que se suprimió. <mark class="tpend">Ámbar</mark>: dato por confirmar.</div>
-<nav class="tfidx" aria-label="Artículos aprobados con modificaciones en ${CN[c]}">${ar.map(a=>`<a href="#${K.pre}-${a.n}" data-tfgo="${a.n}">Art. ${a.n} · ${esc(PLAB[a.n]||a.tema)}</a>`).join('')}${nv.map(a=>`<a href="#${K.pre}-${a.n}" data-tfgo="${a.n}">${esc(a.lab)} · ${esc(a.tema)}</a>`).join('')}</nav>
-${ar.map(a=>tfArt(c,a)).join('')}${nv.length?`<h3 class="tfsec" id="${K.pre}-nuevos">Artículos nuevos aprobados (${nv.length})</h3><p class="who">No estaban en la ponencia: todo su texto es nuevo.</p>${nv.map(a=>tfArt(c,a)).join('')}`:''}
+<nav class="tfidx" aria-label="Artículos aprobados con modificaciones en ${CN[c]}">${ar.map(a=>`<a href="#${K.pre}-${a.n}" data-tfgo="${a.n}">Art. ${a.n} · ${esc(PLAB[a.n]||a.tema)}</a>`).join('')}</nav>
+${ar.map(a=>tfArt(c,a)).join('')}
 <p class="who" style="margin-top:20px">Fuente: «Texto final consolidado: artículos aprobados con modificaciones»${c==='sen'?' (Senado)':''}, ${K.src}, plenaria${/ y /.test(T.fecha)?'s':''} del ${esc(T.fecha)}${T.corte?`, corte ${esc(T.corte)}`:''}${/\.$/.test(T.corte||'')?'':'.'}</p>`}
 function tfGo(n){const el=document.getElementById(TFK[TFCUR].pre+'-'+n);if(el){el.scrollIntoView({block:'start'});el.focus({preventScroll:true})}}
-function openTF(c,n){if(!TFC[c])c='cam';TFCUR=c;renderTF(c);$('#tfdlg').hidden=false;if(n)tfGo(n);else{$('#tfpan').scrollTop=0;$('#tfclose').focus()}}
-function closeTF(back=true){$('#tfdlg').hidden=true;if(/^#(textos-camara|textos-senado|tf[cs]-n?\d+)$/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(back)$('#tfbtn'+(TFCUR==='sen'?'-sen':'')).focus()}
-function tfUI(){for(const c of ['cam','sen']){const b=$('#tfbtn'+(c==='sen'?'-sen':'')),k=(TFC[c]?.arts.length||0)+nvOf(c).length;if(!b)continue;b.hidden=!k;b.querySelector('.tfn').textContent=k;b.setAttribute('aria-label',`Textos aprobados con modificaciones en ${CN[c]}: ${k} artículos. Consultar los textos`)}
-  $('#tfrow').classList.toggle('two',!!(((TFC.cam?.arts.length||0)+nvOf('cam').length)&&((TFC.sen?.arts.length||0)+nvOf('sen').length)))}
-$('#tfbtn').onclick=()=>openTF('cam');$('#tfbtn-sen').onclick=()=>openTF('sen');$('#tfclose').onclick=()=>closeTF();
+function openTF(c,n){if(typeof n==='string'&&/^n\d+$/.test(n))return openNVP(c,n);if(!TFC[c])c='cam';TFCUR=c;renderTF(c);$('#tfdlg').hidden=false;if(n)tfGo(n);else{$('#tfpan').scrollTop=0;$('#tfclose').focus()}}
+function closeTF(back=true){$('#tfdlg').hidden=true;if(/^#(textos-camara|textos-senado|nuevos-camara|nuevos-senado|tf[cs]-n?\d+)$/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(back)(TFMODE==='nv'?$('#nvbtn-'+TFCUR):$('#tfbtn'+(TFCUR==='sen'?'-sen':''))).focus()}
+function tfUI(){for(const c of ['cam','sen']){const nb=$('#nvbtn-'+c),nk=nvOf(c,true).length;if(nb){nb.hidden=!nk;nb.querySelector('.tfn').textContent=nk;const na=nvOf(c).length,nd=nvOf(c,true).filter(x=>x.s==='D').length;nb.setAttribute('aria-label',`Artículos nuevos en ${CN[c]}: ${nk} (${na} aprobados, ${nd} en discusión). Consultar los textos`)}
+  const b=$('#tfbtn'+(c==='sen'?'-sen':'')),k=TFC[c]?.arts.length||0;if(!b)continue;b.hidden=!k;b.querySelector('.tfn').textContent=k;b.setAttribute('aria-label',`Textos aprobados con modificaciones en ${CN[c]}: ${k} artículos. Consultar los textos`)}
+  $('#tfrow').classList.toggle('two',[...document.querySelectorAll('#tfrow .tfbtn')].filter(b=>!b.hidden).length>1)}
+$('#nvbtn-cam').onclick=()=>openNVP('cam');$('#nvbtn-sen').onclick=()=>openNVP('sen');$('#tfbtn').onclick=()=>openTF('cam');$('#tfbtn-sen').onclick=()=>openTF('sen');$('#tfclose').onclick=()=>closeTF();
 $('#tfdlg').addEventListener('click',async e=>{if(e.target.id==='tfdlg'){closeTF();return}const d=e.target.dataset||{};
   if(d.tfgo){e.preventDefault();tfGo(/^\d+$/.test(d.tfgo)?+d.tfgo:d.tfgo);return}
   if(d.tftop){$('#tfpan').scrollTop=0;$('#tfclose').focus();return}
   if(d.tfart){closeTF(false);openArt(+d.tfart);return}
-  if(d.tfcopy){const c=TFCUR,a=/^\d+$/.test(d.tfcopy)?TFC[c].arts.find(x=>x.n===+d.tfcopy):nvOf(c).map(nvArt).find(x=>x.n===d.tfcopy),m=document.getElementById(TFK[c].pre+'m-'+a.n);try{await navigator.clipboard.writeText(tfPlain(c,a));m.textContent='Texto copiado.'}catch(err){m.textContent='No se pudo copiar; seleccione el texto y cópielo.'}}});
+  if(d.tfcopy&&!/^\d+$/.test(d.tfcopy)){const c=TFCUR,x=NV[c+'-'+d.tfcopy],m=document.getElementById(TFK[c].pre+'m-'+d.tfcopy);if(!x)return;try{await navigator.clipboard.writeText(nvPlain(c,x));m.textContent='Texto copiado.'}catch(err){m.textContent='No se pudo copiar; seleccione el texto y cópielo.'}return}
+  if(d.tfcopy){const c=TFCUR,a=TFC[c].arts.find(x=>x.n===+d.tfcopy),m=document.getElementById(TFK[c].pre+'m-'+a.n);try{await navigator.clipboard.writeText(tfPlain(c,a));m.textContent='Texto copiado.'}catch(err){m.textContent='No se pudo copiar; seleccione el texto y cópielo.'}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#tfdlg').hidden)closeTF()});
 tfUI();
-function routeHash(){const h=decodeURIComponent(location.hash.slice(1)),m=h.match(/^art-(\d{1,3})$/),t=h.match(/^tf([cs])-(n?\d{1,3})$/);if(h==='textos-camara'||h==='textos-senado'||t){openTF(t?(t[1]==='s'?'sen':'cam'):(h==='textos-senado'?'sen':'cam'),t?(/^\d/.test(t[2])?+t[2]:t[2]):0);return}if(m&&ARTS.length){openArt(+m[1]);return}if(h==='pantalla')openTV()}
+function routeHash(){const h=decodeURIComponent(location.hash.slice(1)),m=h.match(/^art-(\d{1,3})$/),t=h.match(/^tf([cs])-(n?\d{1,3})$/);if(h==='nuevos-camara'||h==='nuevos-senado'){openNVP(h==='nuevos-senado'?'sen':'cam');return}if(h==='textos-camara'||h==='textos-senado'||t){openTF(t?(t[1]==='s'?'sen':'cam'):(h==='textos-senado'?'sen':'cam'),t?(/^\d/.test(t[2])?+t[2]:t[2]):0);return}if(m&&ARTS.length){openArt(+m[1]);return}if(h==='pantalla')openTV()}
 addEventListener('hashchange',routeHash);
 {const rh=setInterval(()=>{if(ARTS.length){clearInterval(rh);routeHash()}},300)}
 segUI();
