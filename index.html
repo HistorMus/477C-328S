@@ -748,10 +748,12 @@ function authUI(u){
   $('#alogout').onclick=()=>AUTH.signOut();
   if(isAdmin)$('#aops').onclick=openOps;
 }
+async function gapiOk(){try{await Promise.race([fetch('https://apis.google.com/js/api.js',{mode:'no-cors',cache:'no-store'}),new Promise((_,j)=>setTimeout(()=>j(new Error('t')),6000))]);return true}catch(e){return false}}
 async function login(){
   const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await AUTH.signInWithPopup(p)}catch(e){
     if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code)){try{await AUTH.signInWithRedirect(p)}catch(e2){whoSet('No se pudo iniciar sesión: '+(e2.code||''))}}
+    else if(['auth/internal-error','auth/network-request-failed'].includes(e.code)&&!(await gapiOk()))whoSet('No se pudo entrar: esta red no deja conectar con apis.google.com, el servicio que Google usa para iniciar sesión. Entre una vez desde otra red (por ejemplo, con los datos del celular como punto de acceso); después la sesión queda abierta aunque vuelva a esta red.');
     else if(e.code!=='auth/popup-closed-by-user')whoSet('No se pudo iniciar sesión: '+(e.code||''));
   }
 }
