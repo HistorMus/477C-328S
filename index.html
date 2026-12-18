@@ -260,6 +260,13 @@ main{max-width:1400px;margin:auto;padding:12px clamp(14px,3vw,32px) 170px}
 .blql li{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
 .blql .arts{font-size:14px;color:var(--mut)}.blql .ba{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .blql .ba button{min-height:36px;padding:0 10px}
+.nvf select,.nvf textarea{width:100%;font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.nvf textarea{min-height:0;line-height:1.45}
+.nvrow{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;border:1px solid var(--line);border-radius:8px;margin:12px 0 0;padding:8px 12px}
+.nvrow legend{font-weight:600;padding:0 4px}.nvrow select{width:auto}.nvrow input[type=number]{width:90px;font-size:16px;min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.nvrow label{display:inline-flex;gap:6px;align-items:center;font-weight:400;margin:0}
+.tfsec{margin:30px 0 6px;padding-top:12px;border-top:3px solid #F5B800;font-size:21px}
+.nvapr{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:6px}.nvapr li{border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:var(--card)}
 .blqf label{display:block;font-weight:600;margin:10px 0 4px}.blqf input{width:100%;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
 .blqf .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .hact{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
@@ -411,6 +418,7 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <button class="x" id="blkclr">Limpiar</button>
 <button class="x" id="qundo" disabled>Deshacer</button>
 <button class="x" id="qblq">Conformar bloques</button>
+<button class="x" id="qnv">Artículos nuevos…</button>
 <div class="qprev" id="qprev" aria-live="polite">Escriba números o rangos, o marque las casillas. Atajo: tecla «/» para escribir aquí.</div>
 </div></div>
 
@@ -549,6 +557,25 @@ body.nodiff .d-del{display:none}body.nodiff .d-add{background:none;color:inherit
 <div class="acts"><button class="hot" type="submit" id="blqsave">Guardar bloque</button><button type="button" class="x" id="blqfromq">Usar los artículos de la barra inferior</button><button type="button" class="x" id="blqcancel" hidden>Cancelar edición</button></div>
 <p class="msg" id="blqmsg" role="status"></p>
 </form></div></div>
+<div class="dlg" id="nvdlg" hidden><div class="pan blqp" role="dialog" aria-modal="true" aria-labelledby="nvh">
+<button class="close" id="nvclose" aria-label="Cerrar">✕</button>
+<h2 id="nvh">Artículos nuevos</h2>
+<p class="who">Artículos que no estaban en la ponencia y que la plenaria votó por proposición (por lo general, con aval). Los aprobados se publican en «Textos aprobados con modificaciones» de su corporación, con todo el texto resaltado como nuevo, y entran a «Lo aprobado» y a «Conciliación».</p>
+<ol class="blql" id="nvl"></ol>
+<form id="nvf" class="blqf nvf">
+<h3 id="nvfh">Registrar artículo nuevo</h3>
+<label for="nvc">Corporación</label><select id="nvc"><option value="cam">Cámara</option><option value="sen">Senado</option></select>
+<label for="nvlab">Identificación</label><input id="nvlab" maxlength="60" placeholder="Si lo deja en blanco: «Artículo nuevo 1», «Artículo nuevo 2»…" autocomplete="off">
+<label for="nvt">Tema o título</label><input id="nvt" maxlength="200" placeholder="Ej.: Tarifa diferencial para micro y pequeñas cervecerías" autocomplete="off">
+<label for="nvx">Texto aprobado</label><textarea id="nvx" rows="10" placeholder="Pegue el texto tal como se aprobó, un párrafo por línea. «Artículo nuevo.», «Parágrafo 1.» y los literales se formatean solos."></textarea>
+<label for="nvres">Qué agrega (resumen corto, opcional)</label><textarea id="nvres" rows="2"></textarea>
+<label for="nvau">Autores de la proposición (opcional)</label><input id="nvau" maxlength="300" autocomplete="off">
+<fieldset class="nvrow"><legend>Resultado</legend><select id="nvs" aria-label="Resultado"><option value="A">Aprobado</option><option value="N">Negado</option><option value="D">En discusión</option></select><label><input type="checkbox" id="nvav" checked> Con aval</label><input id="nvsi" type="number" min="0" placeholder="Sí" aria-label="Votos Sí" inputmode="numeric"><input id="nvno" type="number" min="0" placeholder="No" aria-label="Votos No" inputmode="numeric"><label><input type="checkbox" id="nvun"> Unánime</label></fieldset>
+<label for="nvbl">Bloque o momento de la votación</label><input id="nvbl" maxlength="120" placeholder="Si lo deja en blanco: «Artículos nuevos · fecha de hoy»" autocomplete="off">
+<label for="nvadv">Advertencias (opcional, una por línea)</label><textarea id="nvadv" rows="2"></textarea>
+<div class="acts"><button class="hot" type="submit" id="nvsave">Guardar artículo nuevo</button><button type="button" class="x" id="nvcancel" hidden>Cancelar edición</button></div>
+<p class="msg" id="nvmsg" role="status"></p>
+</form></div></div>
 <div class="dlg" id="tfdlg" hidden><div class="pan tfpan" role="dialog" aria-modal="true" aria-labelledby="tft" id="tfpan"><button class="close" id="tfclose" aria-label="Cerrar">✕</button><h2 id="tft">Textos aprobados con modificaciones · Cámara</h2><div id="tfbody"></div></div></div>
 <div id="opsdlg" hidden><div class="op" role="dialog" aria-modal="true" aria-labelledby="opsh">
 <h2 id="opsh">Operadores</h2>
@@ -669,23 +696,24 @@ Promise.all([Promise.resolve(EMB('d-art')),Promise.resolve(EMB('d-prop'))]).then
 const FBCFG={"apiKey": "AIzaSyAPHmGcUfLiZ0gjSa1F11qDkGJ08VRnk-8", "authDomain": "pl-rescate-economico.firebaseapp.com", "projectId": "pl-rescate-economico", "storageBucket": "pl-rescate-economico.firebasestorage.app", "messagingSenderId": "47228938179", "appId": "1:47228938179:web:3097467dcbe1eca1227f76"};
 const FB_OK=!!(FBCFG&&FBCFG.apiKey&&window.firebase);
 let FS=null,AUTH=null,isAdmin=false,logSub=null,bovSub=null,ME_EMAIL='';
-const SHN={est:2,pp:6};
-const shardOf=(c,id)=>{if(c==='est')return id.startsWith('sen')?'sen':'cam';let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))|0;return String(Math.abs(h)%SHN[c])};
+const SHN={est:2,pp:6,nv:2};
+const COLN=c=>c==='nv'?'est_s':c+'_s',FLDN=c=>c==='nv'?'nv':'m';
+const shardOf=(c,id)=>{if(c==='est'||c==='nv')return id.startsWith('sen')?'sen':'cam';let h=0;for(const ch of id)h=(h*31+ch.charCodeAt(0))|0;return String(Math.abs(h)%SHN[c])};
 function mkDb(fs){
   const FP=firebase.firestore.FieldPath,FV=firebase.firestore.FieldValue;
-  const ref=(c,id)=>fs.collection(c+'_s').doc(shardOf(c,id));
+  const ref=(c,id)=>fs.collection(COLN(c)).doc(shardOf(c,id));
   async function upd(c,id,pairs){
     const r=ref(c,id),args=[];
-    for(const [p,v] of pairs)args.push(new FP('m',id,...p),v);
-    try{await r.update(...args)}catch(e){if(e.code==='not-found'){await r.set({m:{}},{merge:true});await r.update(...args)}else throw e}
+    for(const [p,v] of pairs)args.push(new FP(FLDN(c),id,...p),v);
+    try{await r.update(...args)}catch(e){if(e.code==='not-found'){await r.set({[FLDN(c)]:{}},{merge:true});await r.update(...args)}else throw e}
   }
   const snap=(id,d)=>({id,exists:d!==undefined,data:()=>d});
   const docApi=(c,id)=>({id,set:d=>upd(c,id,[[[],d]]),update:o=>upd(c,id,Object.entries(o).map(([k,v])=>[k.split('.'),v])),delete:()=>upd(c,id,[[[],FV.delete()]])});
   const sharded=c=>({
     onSnapshot(cb,err){
       const cur={};
-      return fs.collection(c+'_s').onSnapshot(s=>{
-        const nw={};for(const d of s.docs){const m=d.data().m||{};for(const k in m)nw[k]=m[k]}
+      return fs.collection(COLN(c)).onSnapshot(s=>{
+        const nw={};for(const d of s.docs){const m=d.data()[FLDN(c)]||{};for(const k in m)nw[k]=m[k]}
         const ch=[];
         for(const k in nw){if(!(k in cur))ch.push({type:'added',doc:snap(k,nw[k])});else if(JSON.stringify(cur[k])!==JSON.stringify(nw[k]))ch.push({type:'modified',doc:snap(k,nw[k])})}
         for(const k in cur)if(!(k in nw))ch.push({type:'removed',doc:snap(k,undefined)});
@@ -740,7 +768,7 @@ const who=id=>canW?(names[id]||'Alguien'):'Operador';
   db.collection('est').onSnapshot(s=>{const fc=!!s.metadata?.fromCache;if(!fc){clearTimeout(t);if(!canW)whoSet('En vivo')}for(const ch of s.docChanges()){if(ch.type==='removed')delete EST[ch.doc.id];else EST[ch.doc.id]=ch.doc.data()}refresh(s.docChanges().map(c=>+c.doc.id.split('-')[1]));kpis();updTime();if(cur)fillDetail(false);if(!$('#v-conc').hidden)renderConc();if(!$('#v-apr').hidden)renderApr();checkSeed(s);if(canW)nm(Object.values(EST).map(x=>x.by)).then(()=>{if(!$('#v-conc').hidden)renderConc();if(!$('#v-apr').hidden)renderApr()})},err);
   db.collection('pp').onSnapshot(s=>{for(const ch of s.docChanges()){if(ch.type==='removed')delete PP[ch.doc.id];else PP[ch.doc.id]={id:ch.doc.id,...ch.doc.data()}}patchRows(s.docChanges().map(c=>c.doc.data()?.art));kpis();updTime();if(cur)renderPP();if(!$('#v-conc').hidden)renderConc();if(!$('#v-apr').hidden)renderApr()},err);
   db.collection('live').onSnapshot(s=>{for(const d of s.docs)LIVE[d.id]=d.data();showLive();refresh(ARTS.map(a=>a.n));updTime()},err);
-  subRep();subBlq();
+  subRep();subBlq();setTimeout(()=>subNV(),0);
   contarVisita();setInterval(()=>verVisitas(),5*60*1000);
   document.querySelector('.tabs [data-v=log]')?.addEventListener('click',subLog);
   AUTH.onAuthStateChanged(async u=>{
@@ -1106,43 +1134,106 @@ const TFO={cam:{o:'sen',A:['aprobado como venía en la ponencia','En el Senado s
  sen:{o:'cam',A:['aprobado como venía en la ponencia','En la Cámara se aprobó como venía en la ponencia. Como el texto del Senado cambió, este artículo irá a conciliación.'],M:['aprobado con modificaciones','En la Cámara también se aprobó con modificaciones: irá a conciliación si los dos textos no coinciden.'],N:['negado o suprimido','En la Cámara fue negado o suprimido: irá a conciliación.'],D:['en discusión','']}};
 const TFK={cam:{pre:'tfc',hash:'textos-camara',pl:'la Cámara',PL:'Plenaria de la Cámara de Representantes',sg:'de la Cámara',src:'PL 477 de 2026 Cámara'},sen:{pre:'tfs',hash:'textos-senado',pl:'el Senado',PL:'Plenaria del Senado de la República',sg:'del Senado',src:'PL 328 de 2026 Senado'}};
 let TFCUR='cam';
-function tfOth(c,n){const x=TFO[c],o=est(x.o,n).s;if(o==='M'&&est(c,n).s==='M'&&tfSame(n))return ['aprobado con modificaciones · mismo texto',`${c==='cam'?'El Senado':'La Cámara'} aprobó el mismo texto: este artículo no requiere conciliación.`];return x[o]||['por votar','']}
-function tfWa(c,a){return 'https://wa.me/?text='+encodeURIComponent(`*Texto aprobado con modificaciones · Plenaria ${c==='sen'?'del Senado':'de la Cámara'}*\nArt. ${a.n} – ${a.tema} (aprobado ${a.un?'por unanimidad':a.si+' a '+a.no})\nConsulte el texto y sus advertencias: ${PUB_URL}#${TFK[c].pre}-${a.n}`)}
+function tfOth(c,n){if(typeof n==='string')return nvOth(c,n);const x=TFO[c],o=est(x.o,n).s;if(o==='M'&&est(c,n).s==='M'&&tfSame(n))return ['aprobado con modificaciones · mismo texto',`${c==='cam'?'El Senado':'La Cámara'} aprobó el mismo texto: este artículo no requiere conciliación.`];return x[o]||['por votar','']}
+function tfWa(c,a){return 'https://wa.me/?text='+encodeURIComponent(`*Texto aprobado con modificaciones · Plenaria ${c==='sen'?'del Senado':'de la Cámara'}*\n${a.lab||'Art. '+a.n} – ${a.tema} (aprobado ${a.un?'por unanimidad':a.si+' a '+a.no})\nConsulte el texto y sus advertencias: ${PUB_URL}#${TFK[c].pre}-${a.n}`)}
 function tfPlain(c,a){const d=document.createElement('div');d.innerHTML=a.html.replace(/<\/p>/g,'\n\n').replace(/<\/t[dh]>/g,' · ').replace(/<\/tr>/g,'\n').replace(/<\/table>/g,'\n');const [,sx]=tfOth(c,a.n),adv=[...(sx?[sx]:[]),...a.adv],K=TFK[c];
-  return `Artículo ${a.n} · ${a.tema}\nTexto aprobado con modificaciones en la plenaria ${c==='sen'?'del Senado':'de la Cámara'} (${TFC[c].fecha}). Consolidado no oficial; el texto definitivo lo expide la Secretaría General ${K.sg}.\n\n${d.textContent.replace(/\n{3,}/g,'\n\n').trim()}${adv.length?'\n\nAdvertencias:\n'+adv.map(x=>'- '+x).join('\n'):''}\n\n${PUB_URL}#${K.pre}-${a.n}`}
+  return `${a.lab||'Artículo '+a.n} · ${a.tema}\nTexto aprobado con modificaciones en la plenaria ${c==='sen'?'del Senado':'de la Cámara'} (${TFC[c].fecha}). Consolidado no oficial; el texto definitivo lo expide la Secretaría General ${K.sg}.\n\n${d.textContent.replace(/\n{3,}/g,'\n\n').trim()}${adv.length?'\n\nAdvertencias:\n'+adv.map(x=>'- '+x).join('\n'):''}\n\n${PUB_URL}#${K.pre}-${a.n}`}
 function tfSup(a){if(!a.sup)return '';const L=Array.isArray(a.sup)?a.sup:[a.sup];return L.length===1&&!Array.isArray(a.sup)?`<div class="tfsup"><b>Texto de la ponencia que se suprimió:</b> <del>${esc(L[0])}</del></div>`:`<div class="tfsup"><b>Texto de la ponencia que se suprimió o reemplazó:</b><ul>${L.map(x=>{const [l,t]=x.includes('::')?x.split('::'):['',x];return `<li>${l?esc(l)+': ':''}<del>${esc(t)}</del></li>`}).join('')}</ul></div>`}
 function tfArt(c,a){const [sl,sx]=tfOth(c,a.n),dup=sx&&/mismo texto/.test(sl),adv=[...(sx?[sx]:[]),...a.adv.filter(x=>!(dup&&/palabra por palabra/.test(x)))],p=TFK[c].pre,o=TFO[c].o;
-  return `<section class="tfart" id="${p}-${a.n}" tabindex="-1" aria-labelledby="${p}h-${a.n}"><h3 id="${p}h-${a.n}">Artículo ${a.n} · ${esc(a.tema)}</h3>
-<p class="tfmeta">${esc(a.bl)} · aprobado ${a.un?'por unanimidad':a.si+' a '+a.no} · ${CN[o]}: <b>${sl}</b></p>
+  return `<section class="tfart" id="${p}-${a.n}" tabindex="-1" aria-labelledby="${p}h-${a.n}"><h3 id="${p}h-${a.n}">${a.lab?esc(a.lab):'Artículo '+a.n} · ${esc(a.tema)}</h3>
+<p class="tfmeta">${esc(a.bl)} · aprobado ${a.un?'por unanimidad':a.si+' a '+a.no}${a.aval?' con aval':''} · ${CN[o]}: <b>${sl}</b></p>
 <p class="tfchg"><b>Qué cambió frente a la ponencia:</b> ${esc(a.cambio)}</p>${tfSup(a)}${a.intro?`<p class="who">${esc(a.intro)}</p>`:''}
 ${adv.length?`<div class="tfadv" role="note"><b>Advertencias</b><ul>${adv.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
 <div class="tfbody">${a.html}</div>
-<div class="acts"><button type="button" class="btn sec2" data-tfcopy="${a.n}">Copiar texto</button><a class="btn sec2" target="_blank" rel="noopener" href="${tfWa(c,a)}">Compartir por WhatsApp</a><button type="button" class="btn sec2" data-tfart="${a.n}">Abrir ficha del artículo</button><button type="button" class="lnk" data-tftop="1">Volver al índice</button><span class="who" id="${p}m-${a.n}" aria-live="polite"></span></div></section>`}
+<div class="acts"><button type="button" class="btn sec2" data-tfcopy="${a.n}">Copiar texto</button><a class="btn sec2" target="_blank" rel="noopener" href="${tfWa(c,a)}">Compartir por WhatsApp</a>${typeof a.n==='number'?`<button type="button" class="btn sec2" data-tfart="${a.n}">Abrir ficha del artículo</button>`:''}<button type="button" class="lnk" data-tftop="1">Volver al índice</button><span class="who" id="${p}m-${a.n}" aria-live="polite"></span></div></section>`}
 let TFSIG='';
-function tfSig(c){return (TFC[c]?.arts||[]).map(a=>est(TFO[c].o,a.n).s||'').join(',')}
+
+// ---------- artículos nuevos (aprobados por proposición, fuera de la ponencia) ----------
+let NV={},nvSub=null,NVED=null,NVHASH=false;
+const NVST={A:'Aprobado',N:'Negado',D:'En discusión'};
+function subNV(){if(nvSub||!db)return;nvSub=db.collection('nv').onSnapshot(s=>{for(const ch of s.docChanges()){if(ch.type==='removed')delete NV[ch.doc.id];else NV[ch.doc.id]={...ch.doc.data(),key:ch.doc.id}}nvChanged()},()=>{})}
+const nvNum=x=>+String(x.id||'').replace(/\D/g,'')||0;
+function nvOf(c,all){return Object.values(NV).filter(x=>x&&x.corp===c&&(all||x.s==='A')).sort((a,b)=>nvNum(a)-nvNum(b))}
+const nvNorm=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+function nvHtml(t){return String(t||'').replace(/\r/g,'').split(/\n+/).map(l=>l.trim()).filter(Boolean).map(l=>{
+  const m=l.match(/^(Art[íi]culo (?:nuevo|\d+[A-Za-z-]*)(?: nuevo)?\.|Par[áa]grafo(?: \d+°?| transitorio| (?:primero|segundo|tercero|cuarto|quinto|sexto|único))?\.)\s*/i),li=!m&&/^([a-zñ]\)|\d+(\.\d+)*[.)]|[ivx]+\))\s/i.test(l);
+  const lab=m?m[1]:'',rest=l.slice(m?m[0].length:0);
+  return `<p${li?' class="li"':''}>${lab?`<b>${esc(lab)}</b>${rest?' ':''}`:''}${rest?`<mark class="tchg">${esc(rest)}</mark>`:''}</p>`}).join('')}
+function nvArt(x){const au=String(x.au||'').trim();
+  return {n:x.id,lab:x.lab||('Artículo nuevo '+nvNum(x)),tema:x.tema||'',bl:x.bl||'Artículos nuevos',si:x.si||0,no:x.no||0,un:!!x.un,aval:!!x.aval,
+    cambio:'Artículo nuevo: no estaba en la ponencia.'+(x.res?' '+String(x.res).trim():''),intro:au?'Proposición de '+au+'.':'',html:nvHtml(x.tx),adv:Array.isArray(x.adv)?x.adv.filter(Boolean):[]}}
+function nvOth(c,id){const x=NV[c+'-'+id],o=TFO[c].o,ON=o==='cam'?'La Cámara':'El Senado';if(!x)return ['artículo nuevo',''];
+  const L=nvOf(o),same=L.find(y=>nvNorm(y.tx)===nvNorm(x.tx));
+  if(same)return ['aprobó el mismo artículo nuevo',`${ON} aprobó un artículo nuevo con el mismo texto: no requiere conciliación.`];
+  const tem=L.find(y=>nvNorm(y.tema)&&nvNorm(y.tema)===nvNorm(x.tema));
+  if(tem)return ['aprobó un artículo nuevo sobre el mismo tema',`${ON} aprobó un artículo nuevo sobre el mismo tema con otro texto: irá a conciliación.`];
+  return ['no lo tiene (artículo nuevo)',`Es un artículo nuevo: ${o==='cam'?'la Cámara':'el Senado'} no ha aprobado un texto igual, así que irá a conciliación.`]}
+function nvAprH(c){const L=nvOf(c);if(!L.length)return '';
+  return `<h4>Artículos nuevos aprobados (${L.length})</h4><ul class="nvapr">${L.map(x=>{const a=nvArt(x);return `<li><b>${esc(a.lab)}</b> · ${esc(a.tema)} · aprobado ${a.un?'por unanimidad':a.si+' a '+a.no}${a.aval?' con aval':''} <button type="button" class="lnk" data-tfopen="${esc(a.n)}" data-tfc="${c}">Ver texto aprobado</button></li>`}).join('')}</ul>`}
+function nvConcH(){const L=[...nvOf('cam'),...nvOf('sen')];
+  return `<h3 style="margin-top:18px">Artículos nuevos aprobados (${L.length})</h3><p class="who">No estaban en la ponencia. Van a conciliación salvo que la otra plenaria haya aprobado un artículo nuevo con el mismo texto.</p><div class="scroll"><table class="stack"><thead><tr><th>Corporación</th><th>Artículo</th><th>Tema</th><th>Votación</th><th>En la otra cámara</th></tr></thead><tbody>${L.map(x=>{const a=nvArt(x),[sl]=nvOth(x.corp,x.id);return `<tr><td>${esc(CN[x.corp])}</td><td>${esc(a.lab)}</td><td>${esc(a.tema)}<br><button type="button" class="lnk" data-tfopen="${esc(a.n)}" data-tfc="${x.corp}">Ver texto</button></td><td>${a.un?'Unanimidad':a.si+' a '+a.no}${a.aval?' · con aval':''}</td><td>${esc(sl)}</td></tr>`}).join('')||'<tr><td colspan="5">Ninguno registrado.</td></tr>'}</tbody></table></div>`}
+function nvChanged(){tfUI();tfRefresh();if(!$('#nvdlg').hidden)renderNV();if(!$('#v-conc').hidden)renderConc();if(!$('#v-apr').hidden)renderApr();
+  const t=location.hash.match(/^#tf([cs])-(n\d+)$/);if(t&&!NVHASH&&!$('#tfdlg').hidden&&document.getElementById(location.hash.slice(1))){NVHASH=true;tfGo(t[2])}}
+function nvNext(c){let m=0;for(const x of Object.values(NV))if(x&&x.corp===c)m=Math.max(m,nvNum(x));return 'n'+(m+1)}
+const nvHoy=()=>new Date().toLocaleDateString('es-CO',{day:'numeric',month:'long',timeZone:'America/Bogota'});
+function renderNV(){const L=Object.values(NV).filter(Boolean).sort((a,b)=>String(a.corp).localeCompare(String(b.corp))||nvNum(a)-nvNum(b)),w=!!(db&&canW);
+  $('#nvl').innerHTML=L.length?L.map(x=>`<li><div><b>${esc(CN[x.corp]||'')} · ${esc(x.lab||'Artículo nuevo '+nvNum(x))}</b> · ${esc(x.tema||'')}<div class="arts">${esc(NVST[x.s]||'')}${x.s!=='D'?(x.un?' por unanimidad':(x.si||x.no)?` ${x.si||0} a ${x.no||0}`:''):''}${x.aval?' · con aval':''}${x.bl?' · '+esc(x.bl):''}</div></div>${w?`<div class="ba"><button type="button" class="x" data-nved="${esc(x.key)}">Editar</button><button type="button" class="x" data-nvdel="${esc(x.key)}">Quitar</button></div>`:''}</li>`).join(''):'<li class="who">Todavía no hay artículos nuevos registrados.</li>';
+  $('#nvf').hidden=!w}
+function nvReset(){NVED=null;for(const i of ['nvlab','nvt','nvx','nvres','nvau','nvsi','nvno','nvbl','nvadv'])$('#'+i).value='';$('#nvs').value='A';$('#nvav').checked=true;$('#nvun').checked=false;$('#nvc').disabled=false;$('#nvc').value=corp;$('#nvfh').textContent='Registrar artículo nuevo';$('#nvcancel').hidden=true;$('#nvsave').textContent='Guardar artículo nuevo'}
+function openNV(){$('#nvdlg').hidden=false;$('#nvmsg').textContent='';if(!NVED)nvReset();renderNV();($('#nvf').hidden?$('#nvclose'):$('#nvt')).focus()}
+function nvEdit(k){const x=NV[k];if(!x)return;NVED=k;$('#nvc').value=x.corp;$('#nvc').disabled=true;$('#nvlab').value=x.lab||'';$('#nvt').value=x.tema||'';$('#nvx').value=x.tx||'';$('#nvres').value=x.res||'';$('#nvau').value=x.au||'';$('#nvs').value=x.s||'A';$('#nvav').checked=!!x.aval;$('#nvun').checked=!!x.un;$('#nvsi').value=x.un?'':(x.si??'');$('#nvno').value=x.un?'':(x.no??'');$('#nvbl').value=x.bl||'';$('#nvadv').value=(x.adv||[]).join('\n');
+  $('#nvfh').textContent='Editar: '+(x.lab||'artículo nuevo')+' · '+CN[x.corp];$('#nvcancel').hidden=false;$('#nvsave').textContent='Guardar cambios';$('#nvmsg').textContent='';$('#nvt').focus()}
+$('#qnv').onclick=openNV;
+$('#nvclose').onclick=()=>{$('#nvdlg').hidden=true;$('#qnv').focus()};
+$('#nvcancel').onclick=()=>{nvReset();$('#nvmsg').textContent=''};
+$('#nvdlg').addEventListener('click',async e=>{if(e.target.id==='nvdlg'){$('#nvdlg').hidden=true;return}const d=e.target.dataset||{};
+  if(d.nved){nvEdit(d.nved);return}
+  if(d.nvdel){const b=e.target,x=NV[d.nvdel];if(!x||!db||!canW)return;
+    if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='¿Quitar? Pulse otra vez';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Quitar'}},5000);return}
+    b.disabled=true;try{await db.doc('nv/'+d.nvdel).delete();if(NVED===d.nvdel)nvReset();$('#nvmsg').textContent='Artículo nuevo quitado.';try{await db.collection('log').add({ts:Date.now(),by:me,corp:x.corp,t:`Artículo nuevo quitado: ${x.lab||''} · ${x.tema||''}`,n:null})}catch(err){}}
+    catch(err){$('#nvmsg').textContent='No se pudo quitar ('+(err.code||err.message||'')+').';b.disabled=false}}});
+$('#nvun').addEventListener('change',()=>{const u=$('#nvun').checked;$('#nvsi').disabled=u;$('#nvno').disabled=u});
+$('#nvf').addEventListener('submit',async e=>{e.preventDefault();const M=t=>{$('#nvmsg').textContent=t};
+  if(!db||!canW){M('No se pudo guardar: sin permiso de escritura o sin conexión.');return}
+  const prev=NVED?NV[NVED]:null,c=prev?prev.corp:$('#nvc').value,id=prev?prev.id:nvNext(c),key=c+'-'+id;
+  const tema=$('#nvt').value.trim(),tx=$('#nvx').value.replace(/\r/g,'').trim(),s=$('#nvs').value,un=$('#nvun').checked;
+  const si=un?0:Math.max(0,parseInt($('#nvsi').value,10)||0),no=un?0:Math.max(0,parseInt($('#nvno').value,10)||0);
+  if(!tema){M('Escriba el tema o título.');$('#nvt').focus();return}
+  if(!tx){M('Pegue el texto aprobado.');$('#nvx').focus();return}
+  if(s!=='D'&&!un&&!si&&!no){M('Escriba los votos o marque «Unánime».');$('#nvsi').focus();return}
+  const data={corp:c,id,lab:$('#nvlab').value.trim()||('Artículo nuevo '+id.replace(/\D/g,'')),tema,tx,res:$('#nvres').value.trim(),au:$('#nvau').value.trim(),s,aval:$('#nvav').checked,si,no,un,
+    bl:$('#nvbl').value.trim()||('Artículos nuevos · '+nvHoy()),adv:$('#nvadv').value.split('\n').map(x=>x.trim()).filter(Boolean),ts:Date.now(),by:me,t0:prev?.t0||Date.now()};
+  $('#nvsave').disabled=true;
+  try{await db.doc('nv/'+key).set(data);
+    try{await db.collection('log').add({ts:Date.now(),by:me,corp:c,t:`${prev?'Artículo nuevo editado':'Artículo nuevo registrado'}: ${data.lab} · ${tema} (${NVST[s]}${s!=='D'?(un?' por unanimidad':` ${si} a ${no}`):''}${data.aval?', con aval':''})`,n:null})}catch(err){}
+    M(`${prev?'Cambios guardados':'Guardado'}: ${data.lab} · ${CN[c]}.${s==='A'?' Ya aparece en «Textos aprobados con modificaciones».':''}`);nvReset()}
+  catch(err){M('No se pudo guardar ('+(err.code||err.message||'')+').')}
+  finally{$('#nvsave').disabled=false}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#nvdlg').hidden){$('#nvdlg').hidden=true;$('#qnv').focus()}});
+function tfSig(c){return (TFC[c]?.arts||[]).map(a=>est(TFO[c].o,a.n).s||'').join(',')+'|'+Object.values(NV).map(x=>x.id+x.corp+x.ts+x.s).sort().join(',')}
 function tfRefresh(){if($('#tfdlg').hidden||tfSig(TFCUR)===TFSIG)return;const pan=$('#tfpan'),st=pan.scrollTop,ae=document.activeElement;let key='';
   if(ae&&pan.contains(ae)){const k=['tfcopy','tfart','tfgo','tftop'].find(k=>ae.dataset?.[k]!=null);key=k?`[data-${k}="${ae.dataset[k]}"]`:(ae.id?'#'+CSS.escape(ae.id):'')}
   renderTF(TFCUR);pan.scrollTop=st;if(key){const el=pan.querySelector(key);el&&el.focus({preventScroll:true})}}
-function renderTF(c){const T=TFC[c],ar=T.arts,K=TFK[c];TFSIG=tfSig(c);$('#tft').textContent='Textos aprobados con modificaciones · '+CN[c];
-  $('#tfbody').innerHTML=`<p class="who">${K.PL} · ${esc(T.fecha)}${T.corte?` (corte ${esc(T.corte)})`:''} · ${ar.length} artículos</p>
+function renderTF(c){const T=TFC[c],ar=T.arts,K=TFK[c],nv=nvOf(c).map(nvArt);TFSIG=tfSig(c);$('#tft').textContent='Textos aprobados con modificaciones · '+CN[c];
+  $('#tfbody').innerHTML=`<p class="who">${K.PL} · ${esc(T.fecha)}${T.corte?` (corte ${esc(T.corte)})`:''} · ${ar.length} artículos${nv.length?` y ${nv.length} artículo${nv.length===1?'':'s'} nuevo${nv.length===1?'':'s'}`:''}</p>
 <div class="tfwarn" role="note"><b>Antes de leer:</b> texto consolidado a partir de la ponencia para segundo debate (Gaceta 2012 de 2026) y de las proposiciones avaladas y aprobadas en la plenaria. No es el texto oficial: el definitivo lo expide la Secretaría General ${K.sg} y puede variar en forma y numeración. <mark class="tchg">Resaltado en amarillo</mark>: lo que cambió frente a la ponencia. <del>Tachado</del>: texto de la ponencia que se suprimió. <mark class="tpend">Ámbar</mark>: dato por confirmar.</div>
-<nav class="tfidx" aria-label="Artículos aprobados con modificaciones en ${CN[c]}">${ar.map(a=>`<a href="#${K.pre}-${a.n}" data-tfgo="${a.n}">Art. ${a.n} · ${esc(PLAB[a.n]||a.tema)}</a>`).join('')}</nav>
-${ar.map(a=>tfArt(c,a)).join('')}
-<p class="who" style="margin-top:20px">Fuente: «Texto final consolidado: artículos aprobados con modificaciones»${c==='sen'?' (Senado)':''}, ${K.src}, plenaria${/ y /.test(T.fecha)?'s':''} del ${esc(T.fecha)}${T.corte?`, corte ${esc(T.corte)}`:''}.</p>`}
+<nav class="tfidx" aria-label="Artículos aprobados con modificaciones en ${CN[c]}">${ar.map(a=>`<a href="#${K.pre}-${a.n}" data-tfgo="${a.n}">Art. ${a.n} · ${esc(PLAB[a.n]||a.tema)}</a>`).join('')}${nv.map(a=>`<a href="#${K.pre}-${a.n}" data-tfgo="${a.n}">${esc(a.lab)} · ${esc(a.tema)}</a>`).join('')}</nav>
+${ar.map(a=>tfArt(c,a)).join('')}${nv.length?`<h3 class="tfsec" id="${K.pre}-nuevos">Artículos nuevos aprobados (${nv.length})</h3><p class="who">No estaban en la ponencia: todo su texto es nuevo.</p>${nv.map(a=>tfArt(c,a)).join('')}`:''}
+<p class="who" style="margin-top:20px">Fuente: «Texto final consolidado: artículos aprobados con modificaciones»${c==='sen'?' (Senado)':''}, ${K.src}, plenaria${/ y /.test(T.fecha)?'s':''} del ${esc(T.fecha)}${T.corte?`, corte ${esc(T.corte)}`:''}${/\.$/.test(T.corte||'')?'':'.'}</p>`}
 function tfGo(n){const el=document.getElementById(TFK[TFCUR].pre+'-'+n);if(el){el.scrollIntoView({block:'start'});el.focus({preventScroll:true})}}
 function openTF(c,n){if(!TFC[c])c='cam';TFCUR=c;renderTF(c);$('#tfdlg').hidden=false;if(n)tfGo(n);else{$('#tfpan').scrollTop=0;$('#tfclose').focus()}}
-function closeTF(back=true){$('#tfdlg').hidden=true;if(/^#(textos-camara|textos-senado|tf[cs]-\d+)$/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(back)$('#tfbtn'+(TFCUR==='sen'?'-sen':'')).focus()}
-function tfUI(){for(const c of ['cam','sen']){const b=$('#tfbtn'+(c==='sen'?'-sen':'')),k=TFC[c]?.arts.length||0;if(!b)continue;b.hidden=!k;b.querySelector('.tfn').textContent=k;b.setAttribute('aria-label',`Textos aprobados con modificaciones en ${CN[c]}: ${k} artículos. Consultar los textos`)}
-  $('#tfrow').classList.toggle('two',!!(TFC.cam?.arts.length&&TFC.sen?.arts.length))}
+function closeTF(back=true){$('#tfdlg').hidden=true;if(/^#(textos-camara|textos-senado|tf[cs]-n?\d+)$/.test(location.hash))try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(back)$('#tfbtn'+(TFCUR==='sen'?'-sen':'')).focus()}
+function tfUI(){for(const c of ['cam','sen']){const b=$('#tfbtn'+(c==='sen'?'-sen':'')),k=(TFC[c]?.arts.length||0)+nvOf(c).length;if(!b)continue;b.hidden=!k;b.querySelector('.tfn').textContent=k;b.setAttribute('aria-label',`Textos aprobados con modificaciones en ${CN[c]}: ${k} artículos. Consultar los textos`)}
+  $('#tfrow').classList.toggle('two',!!(((TFC.cam?.arts.length||0)+nvOf('cam').length)&&((TFC.sen?.arts.length||0)+nvOf('sen').length)))}
 $('#tfbtn').onclick=()=>openTF('cam');$('#tfbtn-sen').onclick=()=>openTF('sen');$('#tfclose').onclick=()=>closeTF();
 $('#tfdlg').addEventListener('click',async e=>{if(e.target.id==='tfdlg'){closeTF();return}const d=e.target.dataset||{};
-  if(d.tfgo){e.preventDefault();tfGo(+d.tfgo);return}
+  if(d.tfgo){e.preventDefault();tfGo(/^\d+$/.test(d.tfgo)?+d.tfgo:d.tfgo);return}
   if(d.tftop){$('#tfpan').scrollTop=0;$('#tfclose').focus();return}
   if(d.tfart){closeTF(false);openArt(+d.tfart);return}
-  if(d.tfcopy){const c=TFCUR,a=TFC[c].arts.find(x=>x.n===+d.tfcopy),m=document.getElementById(TFK[c].pre+'m-'+a.n);try{await navigator.clipboard.writeText(tfPlain(c,a));m.textContent='Texto copiado.'}catch(err){m.textContent='No se pudo copiar; seleccione el texto y cópielo.'}}});
+  if(d.tfcopy){const c=TFCUR,a=/^\d+$/.test(d.tfcopy)?TFC[c].arts.find(x=>x.n===+d.tfcopy):nvOf(c).map(nvArt).find(x=>x.n===d.tfcopy),m=document.getElementById(TFK[c].pre+'m-'+a.n);try{await navigator.clipboard.writeText(tfPlain(c,a));m.textContent='Texto copiado.'}catch(err){m.textContent='No se pudo copiar; seleccione el texto y cópielo.'}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#tfdlg').hidden)closeTF()});
 tfUI();
-function routeHash(){const h=decodeURIComponent(location.hash.slice(1)),m=h.match(/^art-(\d{1,3})$/),t=h.match(/^tf([cs])-(\d{1,3})$/);if(h==='textos-camara'||h==='textos-senado'||t){openTF(t?(t[1]==='s'?'sen':'cam'):(h==='textos-senado'?'sen':'cam'),t?+t[2]:0);return}if(m&&ARTS.length){openArt(+m[1]);return}if(h==='pantalla')openTV()}
+function routeHash(){const h=decodeURIComponent(location.hash.slice(1)),m=h.match(/^art-(\d{1,3})$/),t=h.match(/^tf([cs])-(n?\d{1,3})$/);if(h==='textos-camara'||h==='textos-senado'||t){openTF(t?(t[1]==='s'?'sen':'cam'):(h==='textos-senado'?'sen':'cam'),t?(/^\d/.test(t[2])?+t[2]:t[2]):0);return}if(m&&ARTS.length){openArt(+m[1]);return}if(h==='pantalla')openTV()}
 addEventListener('hashchange',routeHash);
 {const rh=setInterval(()=>{if(ARTS.length){clearInterval(rh);routeHash()}},300)}
 segUI();
@@ -2075,9 +2166,10 @@ function renderApr(){const v=$('#v-apr');if(!v||v.hidden)return;const ae=documen
   for(const c of ['cam','sen']){const all=voted(c).filter(x=>['A','M','N'].includes(x.s)),k=s=>all.filter(x=>x.s===s),okN=new Set(CI.ok.filter(o=>['A','M'].includes(o.s)).map(o=>o.n)),sens0=all.filter(x=>['A','M'].includes(x.s)&&(SENS[x.n]?.c||[]).length).sort((a,b)=>a.n-b.n),sens=sens0.filter(x=>!okN.has(x.n)),sAmb=sens0.filter(x=>okN.has(x.n)).map(x=>x.n);
     h+=`<section class="asec"><h3>${CN[c]}: ${all.length} artículo${all.length===1?'':'s'} decidido${all.length===1?'':'s'}</h3>
 <h4>Alertas sobre lo aprobado (${sens.length})</h4>${sens.length?sens.map(x=>aCard(c,x)).join(''):`<p class="who">${Object.keys(SENS).length?(sAmb.length?'Fuera de los aprobados igual en las dos cámaras, ninguno de los artículos marcados como sensibles ha sido aprobado aún en esta cámara.':'Ninguno de los artículos marcados como sensibles ha sido aprobado aún en esta cámara.'):'La clasificación de artículos sensibles aún no está cargada. Los operadores la marcan desde la ficha de cada artículo.'}</p>`}${sAmb.length?`<p class="who">Sensibles ya aprobados igual en las dos cámaras (su análisis está arriba): ${sAmb.map(n=>'art. '+n).join(', ')}.</p>`:''}
-<h4>Aprobados como venían en la ponencia (${k('A').length})</h4>${aChips(c,k('A'))}<h4>Aprobados con modificaciones (${k('M').length})</h4>${(()=>{const inS=new Set(sens.map(x=>x.n)),ms=k('M').sort((a,b)=>a.n-b.n),rest=ms.filter(x=>!inS.has(x.n)),dup=ms.filter(x=>inS.has(x.n)).map(x=>x.n);return (rest.length?rest.map(x=>aCard(c,x)).join(''):'')+(dup.length?`<p class="who">Con su análisis arriba, en «Alertas sobre lo aprobado»: ${dup.map(n=>'art. '+n).join(', ')}.</p>`:'')+(!ms.length?'<p class="who">Ninguno por ahora.</p>':'')})()}<h4>Negados o suprimidos (${k('N').length})</h4>${aChips(c,k('N'))}</section>`}
+<h4>Aprobados como venían en la ponencia (${k('A').length})</h4>${aChips(c,k('A'))}<h4>Aprobados con modificaciones (${k('M').length})</h4>${(()=>{const inS=new Set(sens.map(x=>x.n)),ms=k('M').sort((a,b)=>a.n-b.n),rest=ms.filter(x=>!inS.has(x.n)),dup=ms.filter(x=>inS.has(x.n)).map(x=>x.n);return (rest.length?rest.map(x=>aCard(c,x)).join(''):'')+(dup.length?`<p class="who">Con su análisis arriba, en «Alertas sobre lo aprobado»: ${dup.map(n=>'art. '+n).join(', ')}.</p>`:'')+(!ms.length?'<p class="who">Ninguno por ahora.</p>':'')})()}<h4>Negados o suprimidos (${k('N').length})</h4>${aChips(c,k('N'))}${nvAprH(c)}</section>`}
   const op0=[...v.querySelectorAll('details.xref')].map(d=>d.open);v.innerHTML=h;aimgUI();[...v.querySelectorAll('details.xref')].forEach((d,i)=>{if(op0[i])d.open=true});if(APRED!=null)document.getElementById('aedt')?.focus()}
-$('#v-apr').addEventListener('click',e=>{const t=e.target.closest('[data-tfopen]');if(t)openTF(t.dataset.tfc||'cam',+t.dataset.tfopen)});
+$('#v-apr').addEventListener('click',e=>{const t=e.target.closest('[data-tfopen]');if(t)openTF(t.dataset.tfc||'cam',/^\d+$/.test(t.dataset.tfopen)?+t.dataset.tfopen:t.dataset.tfopen)});
+$('#v-conc').addEventListener('click',e=>{const t=e.target.closest('[data-tfopen]');if(t)openTF(t.dataset.tfc||'cam',t.dataset.tfopen)});
 $('#v-apr').addEventListener('click',async e=>{const d=e.target.dataset||{};if(!db||!canW)return;
   if(d.aedit){APRED=d.aedit;renderApr();return}
   if(d.acancel){APRED=null;renderApr();return}
@@ -2099,7 +2191,7 @@ function renderConc(){
   const tr=r=>`<tr><td>${r.a.n}</td><td>${esc(r.a.tema)}</td><td>${esc(ST[r.c.s])}${r.c.mods?.length?'<br>'+esc(modsTxt(r.c)):''}${r.c.nt?'<br><span class="who">'+esc(r.c.nt)+'</span>':''}</td><td>${esc(ST[r.s.s])}${r.s.mods?.length?'<br>'+esc(modsTxt(r.s)):''}${r.s.nt?'<br><span class="who">'+esc(r.s.nt)+'</span>':''}</td><td>${esc(r.k.t)}</td></tr>`;
   $('#v-conc').innerHTML=`<h2 style="margin:20px 0 6px;font-size:26px">${bad.length} artículo${bad.length===1?'':'s'} requiere${bad.length===1?'':'n'} conciliación</h2><p class="who">${ok.length} coinciden · ${pend} pendientes en alguna plenaria. La comparación supone que ambas plenarias partieron del mismo texto de ponencia; si la del Senado difiere, verifique cada caso. Los artículos aprobados con modificaciones en las dos plenarias salen de conciliación cuando sus textos consolidados son idénticos.</p><div id="cimgph"></div>
   <h3 style="margin-top:18px">Diferencias</h3><div class="scroll"><table class="stack"><thead><tr><th>Art.</th><th>Tema</th><th>Cámara</th><th>Senado</th><th>Resultado</th></tr></thead><tbody>${bad.map(tr).join('')||'<tr><td colspan="5">Sin diferencias registradas.</td></tr>'}</tbody></table></div>
-  <h3 style="margin-top:18px">Proposiciones aditivas aprobadas (posibles artículos nuevos)</h3><div class="scroll"><table class="stack"><thead><tr><th>Corporación</th><th>Art.</th><th>Autor</th><th>Resumen</th></tr></thead><tbody>${nuevos.map(p=>`<tr><td>${esc(CN[p.corp])}</td><td>${esc(p.art)}</td><td>${esc(p.au)}</td><td>${esc(p.tx)}</td></tr>`).join('')||'<tr><td colspan="4">Ninguna registrada.</td></tr>'}</tbody></table></div>
+  ${nvConcH()}<h3 style="margin-top:18px">Proposiciones aditivas aprobadas (posibles artículos nuevos)</h3><div class="scroll"><table class="stack"><thead><tr><th>Corporación</th><th>Art.</th><th>Autor</th><th>Resumen</th></tr></thead><tbody>${nuevos.map(p=>`<tr><td>${esc(CN[p.corp])}</td><td>${esc(p.art)}</td><td>${esc(p.au)}</td><td>${esc(p.tx)}</td></tr>`).join('')||'<tr><td colspan="4">Ninguna registrada.</td></tr>'}</tbody></table></div>
   <h3 style="margin-top:18px">Coinciden</h3><div class="scroll"><table class="stack"><thead><tr><th>Art.</th><th>Tema</th><th>Cámara</th><th>Senado</th><th>Resultado</th></tr></thead><tbody>${ok.map(tr).join('')||'<tr><td colspan="5">Aún ninguno.</td></tr>'}</tbody></table></div>
   <div class="acts"><button class="btn" id="csv">Descargar registro (CSV)</button><button class="btn sec2" id="csvc">Copiar CSV</button></div><p class="msg" id="csvm"></p>`;
   concImgUI();
