@@ -748,12 +748,13 @@ function authUI(u){
   $('#alogout').onclick=()=>AUTH.signOut();
   if(isAdmin)$('#aops').onclick=openOps;
 }
+const GAPI_MSG='No se pudo entrar: esta red no deja conectar con apis.google.com, el servicio que Google usa para iniciar sesión. Entre una vez desde otra red (por ejemplo, con los datos del celular como punto de acceso); después la sesión queda abierta aunque vuelva a esta red.';
 async function gapiOk(){try{await Promise.race([fetch('https://apis.google.com/js/api.js',{mode:'no-cors',cache:'no-store'}),new Promise((_,j)=>setTimeout(()=>j(new Error('t')),6000))]);return true}catch(e){return false}}
 async function login(){
   const p=new firebase.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});
   try{await AUTH.signInWithPopup(p)}catch(e){
-    if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code)){try{await AUTH.signInWithRedirect(p)}catch(e2){whoSet('No se pudo iniciar sesión: '+(e2.code||''))}}
-    else if(['auth/internal-error','auth/network-request-failed'].includes(e.code)&&!(await gapiOk()))whoSet('No se pudo entrar: esta red no deja conectar con apis.google.com, el servicio que Google usa para iniciar sesión. Entre una vez desde otra red (por ejemplo, con los datos del celular como punto de acceso); después la sesión queda abierta aunque vuelva a esta red.');
+    if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/cancelled-popup-request'].includes(e.code)){if(!(await gapiOk())){whoSet(GAPI_MSG);return}try{sessionStorage.setItem('rescate.redir','1')}catch(x){}try{await AUTH.signInWithRedirect(p)}catch(e2){whoSet('No se pudo iniciar sesión: '+(e2.code||''))}}
+    else if(['auth/internal-error','auth/network-request-failed'].includes(e.code)&&!(await gapiOk()))whoSet(GAPI_MSG);
     else if(e.code!=='auth/popup-closed-by-user')whoSet('No se pudo iniciar sesión: '+(e.code||''));
   }
 }
@@ -771,6 +772,7 @@ const who=id=>canW?(names[id]||'Alguien'):'Operador';
   try{FS.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
   if(window.FB_EMU){FS.useEmulator(...FB_EMU.fs);firebase.auth().useEmulator(FB_EMU.auth)}
   AUTH=firebase.auth();
+  try{if(sessionStorage.getItem('rescate.redir')){sessionStorage.removeItem('rescate.redir');AUTH.getRedirectResult().catch(async e=>{if(!(await gapiOk()))whoSet(GAPI_MSG);else whoSet('No se pudo iniciar sesión: '+(e.code||''))})}}catch(x){}
   db=wrapUndo(mkDb(FS));canW=false;setRO(true);
   whoSet('Conectando…');
   const t=setTimeout(()=>whoSet('Sin conexión a los datos en vivo todavía; lo que vea puede estar desactualizado.'),10000);
